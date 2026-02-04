@@ -2,10 +2,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 class ProjectService {
-  // Clé de stockage
   PROJECTS_KEY = '@smartcrochet_projects';
 
-  // Récupérer tous les projets
   getAllProjects = async () => {
     try {
       const projectsJson = await AsyncStorage.getItem(this.PROJECTS_KEY);
@@ -16,23 +14,20 @@ class ProjectService {
     }
   };
 
-  // Récupérer les projets d'un utilisateur
   getUserProjects = async (userId) => {
     try {
       const allProjects = await this.getAllProjects();
       return allProjects.filter(project => project.userId === userId);
     } catch (error) {
-      console.error('❌ Erreur récupération projets utilisateur:', error);
+      console.error('Erreur récupération projets utilisateur:', error);
       return [];
     }
   };
 
-  // Créer un nouveau projet
   createProject = async (projectData) => {
     try {
       const allProjects = await this.getAllProjects();
       
-      // Générer un ID unique
       const projectId = Date.now().toString();
       const newProject = {
         ...projectData,
@@ -41,14 +36,12 @@ class ProjectService {
         updatedAt: new Date().toISOString()
       };
 
-      // Ajouter le projet
       allProjects.push(newProject);
 
-      // Sauvegarder
       await AsyncStorage.setItem(this.PROJECTS_KEY, JSON.stringify(allProjects));
 
-      console.log('✅ Projet créé:', newProject.name);
-      console.log('📊 Total projets:', allProjects.length);
+      console.log('Projet créé:', newProject.name);
+      console.log('Total projets:', allProjects.length);
 
       return { 
         success: true, 
@@ -57,12 +50,11 @@ class ProjectService {
       };
 
     } catch (error) {
-      console.error('❌ Erreur création projet:', error);
+      console.error('Erreur création projet:', error);
       return { success: false, message: 'Erreur lors de la création du projet' };
     }
   };
 
-  // Mettre à jour un projet
   updateProject = async (projectId, updates) => {
     try {
       const allProjects = await this.getAllProjects();
@@ -72,14 +64,12 @@ class ProjectService {
         return { success: false, message: 'Projet non trouvé' };
       }
 
-      // Mettre à jour le projet
       allProjects[projectIndex] = {
         ...allProjects[projectIndex],
         ...updates,
         updatedAt: new Date().toISOString()
       };
 
-      // Sauvegarder
       await AsyncStorage.setItem(this.PROJECTS_KEY, JSON.stringify(allProjects));
 
       return { 
@@ -89,22 +79,20 @@ class ProjectService {
       };
 
     } catch (error) {
-      console.error('❌ Erreur mise à jour projet:', error);
+      console.error('Erreur mise à jour projet:', error);
       return { success: false, message: 'Erreur mise à jour projet' };
     }
   };
 
-  // Supprimer un projet
   deleteProject = async (projectId) => {
     try {
       const allProjects = await this.getAllProjects();
       const filteredProjects = allProjects.filter(p => p.id !== projectId);
 
-      // Sauvegarder
       await AsyncStorage.setItem(this.PROJECTS_KEY, JSON.stringify(filteredProjects));
 
-      console.log('🗑️ Projet supprimé:', projectId);
-      console.log('📊 Projets restants:', filteredProjects.length);
+      console.log('Projet supprimé:', projectId);
+      console.log('Projets restants:', filteredProjects.length);
 
       return { 
         success: true, 
@@ -112,23 +100,21 @@ class ProjectService {
       };
 
     } catch (error) {
-      console.error('❌ Erreur suppression projet:', error);
+      console.error('Erreur suppression projet:', error);
       return { success: false, message: 'Erreur suppression projet' };
     }
   };
 
-  // Obtenir un projet par ID
   getProjectById = async (projectId) => {
     try {
       const allProjects = await this.getAllProjects();
       return allProjects.find(p => p.id === projectId) || null;
     } catch (error) {
-      console.error('❌ Erreur récupération projet:', error);
+      console.error('Erreur récupération projet:', error);
       return null;
     }
   };
 
-  // Ajouter une session à un projet
   addSessionToProject = async (projectId, sessionData) => {
     try {
       const project = await this.getProjectById(projectId);
@@ -139,12 +125,11 @@ class ProjectService {
       const updatedSessions = [...(project.sessions || []), sessionData];
       return await this.updateProject(projectId, { sessions: updatedSessions });
     } catch (error) {
-      console.error('❌ Erreur ajout session:', error);
+      console.error('Erreur ajout session:', error);
       return { success: false, message: 'Erreur ajout session' };
     }
   };
 
-  // Calculer les statistiques d'un projet
   getProjectStats = async (projectId) => {
     try {
       const project = await this.getProjectById(projectId);
@@ -183,6 +168,5 @@ class ProjectService {
   };
 }
 
-// Créer une instance unique
 const projectService = new ProjectService();
 export default projectService;

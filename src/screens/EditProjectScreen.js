@@ -12,6 +12,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
+  ActivityIndicator,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useProjects } from '../contexts/ProjectContext';
@@ -20,11 +21,13 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 export default function EditProjectScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { updateProject, getProjectById } = useProjects();
+  const { updateProject, getProjectById, deleteProject } = useProjects();
   
   const projectId = route.params?.projectId;
-  const initialProjectData = route.params?.projectData || getProjectById(projectId);
-  
+  const [initialProjectData, setInitialProjectData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isUpdating, setIsUpdating] = useState(false);
+
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -37,28 +40,66 @@ export default function EditProjectScreen() {
     notes: '',
     status: 'active'
   });
-  
-  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (initialProjectData) {
-      setFormData({
-        name: initialProjectData.name || '',
-        description: initialProjectData.description || '',
-        hookSize: initialProjectData.hookSize || '5.0',
-        yarnType: initialProjectData.yarnType || '',
-        color: initialProjectData.color || '',
-        targetStitches: initialProjectData.targetStitches ? String(initialProjectData.targetStitches) : '',
-        targetRows: initialProjectData.targetRows ? String(initialProjectData.targetRows) : '',
-        patternUrl: initialProjectData.patternUrl || '',
-        notes: initialProjectData.notes || '',
-        status: initialProjectData.status || 'active'
-      });
-    }
-  }, [initialProjectData]);
+    const loadProjectData = async () => {
+      try {
+        console.log('Chargement projet ID:', projectId);
+        
+        if (route.params?.projectData) {
+          // Données passées en paramètres
+          const project = route.params.projectData;
+          setInitialProjectData(project);
+          setFormData({
+            name: project.name || '',
+            description: project.description || '',
+            hookSize: project.hookSize || project.hook_size || '5.0',
+            yarnType: project.yarnType || project.yarn_type || '',
+            color: project.color || '',
+            targetStitches: project.targetStitches || project.target_stitches ? String(project.targetStitches || project.target_stitches) : '',
+            targetRows: project.targetRows || project.target_rows ? String(project.targetRows || project.target_rows) : '',
+            patternUrl: project.patternUrl || project.pattern_url || '',
+            notes: project.notes || '',
+            status: project.status || 'active'
+          });
+        } else if (projectId) {
+          // Charger depuis la base de données
+          const project = await getProjectById(projectId);
+          if (project) {
+            setInitialProjectData(project);
+            setFormData({
+              name: project.name || '',
+              description: project.description || '',
+              hookSize: project.hookSize || project.hook_size || '5.0',
+              yarnType: project.yarnType || project.yarn_type || '',
+              color: project.color || '',
+              targetStitches: project.targetStitches || project.target_stitches ? String(project.targetStitches || project.target_stitches) : '',
+              targetRows: project.targetRows || project.target_rows ? String(project.targetRows || project.target_rows) : '',
+              patternUrl: project.patternUrl || project.pattern_url || '',
+              notes: project.notes || '',
+              status: project.status || 'active'
+            });
+          } else {
+            Alert.alert('Erreur', 'Projet non trouvé');
+            navigation.goBack();
+          }
+        } else {
+          Alert.alert('Erreur', 'ID de projet manquant');
+          navigation.goBack();
+        }
+      } catch (error) {
+        console.error('Erreur chargement projet:', error);
+        Alert.alert('Erreur', 'Impossible de charger le projet');
+        navigation.goBack();
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadProjectData();
+  }, [projectId, route.params?.projectData]);
 
   const handleUpdateProject = async () => {
-    // Validation
     if (!formData.name.trim()) {
       Alert.alert('Erreur', 'Le nom du projet est requis');
       return;
@@ -69,7 +110,7 @@ export default function EditProjectScreen() {
       return;
     }
 
-    setIsLoading(true);
+    setIsUpdating(true);
 
     try {
       const updates = {
@@ -85,6 +126,7 @@ export default function EditProjectScreen() {
         status: formData.status
       };
 
+      console.log('Mise à jour projet:', projectId, updates);
       const result = await updateProject(projectId, updates);
       
       if (result.success) {
@@ -101,13 +143,13 @@ export default function EditProjectScreen() {
           ]
         );
       } else {
-        Alert.alert('Erreur', result.message);
+        Alert.alert('Erreur', result.message || 'Erreur lors de la mise à jour');
       }
     } catch (error) {
-      Alert.alert('Erreur', 'Une erreur est survenue');
       console.error('Erreur mise à jour projet:', error);
+      Alert.alert('Erreur', 'Une erreur est survenue: ' + error.message);
     } finally {
-      setIsLoading(false);
+      setIsUpdating(false);
     }
   };
 
@@ -117,13 +159,6 @@ export default function EditProjectScreen() {
       [field]: value
     }));
   };
-
-  const hookSizes = ['2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0', '5.5', '6.0', '6.5', '7.0'];
-  const yarnColors = [
-    '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
-    '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
-    '#F8C471', '#82E0AA', '#F1948A', '#D7BDE2'
-  ];
 
   const handleDeleteProject = () => {
     Alert.alert(
@@ -136,14 +171,16 @@ export default function EditProjectScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              const { deleteProject } = useProjects();
               const result = await deleteProject(projectId);
               if (result.success) {
                 Alert.alert('Succès', 'Projet supprimé!', [
                   { text: 'OK', onPress: () => navigation.navigate('Projects') }
                 ]);
+              } else {
+                Alert.alert('Erreur', result.message || 'Impossible de supprimer le projet');
               }
             } catch (error) {
+              console.error('Erreur suppression:', error);
               Alert.alert('Erreur', 'Impossible de supprimer le projet');
             }
           }
@@ -151,6 +188,24 @@ export default function EditProjectScreen() {
       ]
     );
   };
+
+  const hookSizes = ['2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0', '5.5', '6.0', '6.5', '7.0'];
+  const yarnColors = [
+    '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
+    '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
+    '#F8C471', '#82E0AA', '#F1948A', '#D7BDE2'
+  ];
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#f59cd4" />
+          <Text style={styles.loadingText}>Chargement du projet...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -166,7 +221,7 @@ export default function EditProjectScreen() {
             <TouchableOpacity 
               style={styles.backButton}
               onPress={() => navigation.goBack()}
-              disabled={isLoading}
+              disabled={isUpdating}
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
             </TouchableOpacity>
@@ -174,7 +229,7 @@ export default function EditProjectScreen() {
             <TouchableOpacity 
               style={styles.deleteButton}
               onPress={handleDeleteProject}
-              disabled={isLoading}
+              disabled={isUpdating}
             >
               <MaterialCommunityIcons name="trash-can" size={22} color="#FF6B6B" />
             </TouchableOpacity>
@@ -190,7 +245,7 @@ export default function EditProjectScreen() {
                 placeholder="Nom du projet"
                 value={formData.name}
                 onChangeText={(value) => handleInputChange('name', value)}
-                editable={!isLoading}
+                editable={!isUpdating}
               />
             </View>
 
@@ -204,7 +259,7 @@ export default function EditProjectScreen() {
                 onChangeText={(value) => handleInputChange('description', value)}
                 multiline
                 numberOfLines={3}
-                editable={!isLoading}
+                editable={!isUpdating}
               />
             </View>
 
@@ -224,7 +279,7 @@ export default function EditProjectScreen() {
                       formData.hookSize === size && styles.sizeButtonSelected
                     ]}
                     onPress={() => handleInputChange('hookSize', size)}
-                    disabled={isLoading}
+                    disabled={isUpdating}
                   >
                     <Text style={[
                       styles.sizeButtonText,
@@ -245,7 +300,7 @@ export default function EditProjectScreen() {
                 placeholder="Ex: Laine, Coton, Acrylique"
                 value={formData.yarnType}
                 onChangeText={(value) => handleInputChange('yarnType', value)}
-                editable={!isLoading}
+                editable={!isUpdating}
               />
             </View>
 
@@ -266,7 +321,7 @@ export default function EditProjectScreen() {
                       formData.color === color && styles.colorButtonSelected
                     ]}
                     onPress={() => handleInputChange('color', color)}
-                    disabled={isLoading}
+                    disabled={isUpdating}
                   />
                 ))}
               </ScrollView>
@@ -275,7 +330,7 @@ export default function EditProjectScreen() {
                 placeholder="Ou saisissez une couleur"
                 value={formData.color}
                 onChangeText={(value) => handleInputChange('color', value)}
-                editable={!isLoading}
+                editable={!isUpdating}
               />
             </View>
 
@@ -289,7 +344,7 @@ export default function EditProjectScreen() {
                   keyboardType="numeric"
                   value={formData.targetStitches}
                   onChangeText={(value) => handleInputChange('targetStitches', value)}
-                  editable={!isLoading}
+                  editable={!isUpdating}
                 />
               </View>
               
@@ -301,7 +356,7 @@ export default function EditProjectScreen() {
                   keyboardType="numeric"
                   value={formData.targetRows}
                   onChangeText={(value) => handleInputChange('targetRows', value)}
-                  editable={!isLoading}
+                  editable={!isUpdating}
                 />
               </View>
             </View>
@@ -316,7 +371,7 @@ export default function EditProjectScreen() {
                     formData.status === 'active' && styles.statusButtonActive
                   ]}
                   onPress={() => handleInputChange('status', 'active')}
-                  disabled={isLoading}
+                  disabled={isUpdating}
                 >
                   <Text style={[
                     styles.statusButtonText,
@@ -332,7 +387,7 @@ export default function EditProjectScreen() {
                     formData.status === 'completed' && styles.statusButtonCompleted
                   ]}
                   onPress={() => handleInputChange('status', 'completed')}
-                  disabled={isLoading}
+                  disabled={isUpdating}
                 >
                   <Text style={[
                     styles.statusButtonText,
@@ -352,7 +407,7 @@ export default function EditProjectScreen() {
                 placeholder="https://..."
                 value={formData.patternUrl}
                 onChangeText={(value) => handleInputChange('patternUrl', value)}
-                editable={!isLoading}
+                editable={!isUpdating}
               />
             </View>
 
@@ -366,26 +421,26 @@ export default function EditProjectScreen() {
                 onChangeText={(value) => handleInputChange('notes', value)}
                 multiline
                 numberOfLines={4}
-                editable={!isLoading}
+                editable={!isUpdating}
               />
             </View>
 
             {/* Boutons d'action */}
             <View style={styles.actionButtons}>
               <TouchableOpacity 
-                style={[styles.cancelButton, isLoading && styles.buttonDisabled]}
+                style={[styles.cancelButton, isUpdating && styles.buttonDisabled]}
                 onPress={() => navigation.goBack()}
-                disabled={isLoading}
+                disabled={isUpdating}
               >
                 <Text style={styles.cancelButtonText}>Annuler</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
-                style={[styles.updateButton, isLoading && styles.updateButtonDisabled]}
+                style={[styles.updateButton, (isUpdating || !formData.name.trim()) && styles.updateButtonDisabled]}
                 onPress={handleUpdateProject}
-                disabled={isLoading || !formData.name.trim()}
+                disabled={isUpdating || !formData.name.trim()}
               >
-                {isLoading ? (
+                {isUpdating ? (
                   <Text style={styles.updateButtonText}>Mise à jour...</Text>
                 ) : (
                   <>
@@ -402,11 +457,23 @@ export default function EditProjectScreen() {
   );
 }
 
+// Styles (inchangés, sauf l'ajout de loadingContainer)
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
   },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 20,
+    fontSize: 16,
+    color: '#666',
+  },
+  // ... tous les autres styles restent identiques
   keyboardView: {
     flex: 1,
   },
@@ -555,6 +622,7 @@ const styles = StyleSheet.create({
   },
   updateButtonDisabled: {
     backgroundColor: '#b39ddb',
+    opacity: 0.7,
   },
   buttonDisabled: {
     opacity: 0.5,

@@ -1,4 +1,3 @@
-// src/screens/ProjectDetailScreen.js
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -12,41 +11,149 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useProjects } from '../contexts/ProjectContext'; // CHANGÉ: useProjects
+import { useProjects } from '../contexts/ProjectContext'; 
 
 export default function ProjectDetailScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { getProjectById } = useProjects(); // CHANGÉ: useProjects
+  const { getProjectById, updateProject } = useProjects(); 
   const [project, setProject] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+  const [localRowCount, setLocalRowCount] = useState(0);
 
-  const projectId = route.params?.projectId;
+  const projectFromParams = route.params?.project;
+  const projectId = projectFromParams?.id || route.params?.projectId;
 
   useEffect(() => {
-    if (projectId) {
-      loadProject();
-    } else {
-      setIsLoading(false);
-    }
-  }, [projectId]);
-
-  const loadProject = () => {
-    setIsLoading(true);
-    try {
-      const foundProject = getProjectById(projectId);
-      if (foundProject) {
-        setProject(foundProject);
-      } else {
-        Alert.alert('Erreur', 'Projet non trouvé');
-        navigation.goBack();
+    const loadProject = async () => {
+      setIsLoading(true);
+      try {
+        console.log('Chargement projet, ID:', projectId, 'Params:', projectFromParams);
+        
+        if (projectFromParams) {
+          console.log('Projet depuis params:', projectFromParams);
+          setProject(projectFromParams);
+          setLocalRowCount(projectFromParams.rows || projectFromParams.rowCount || 0);
+          setIsLoading(false);
+          return;
+        }
+        
+        if (projectId) {
+          const foundProject = await getProjectById(projectId);
+          console.log('Projet depuis DB:', foundProject);
+          if (foundProject) {
+            setProject(foundProject);
+            setLocalRowCount(foundProject.rows || foundProject.rowCount || 0);
+          } else {
+            Alert.alert('Erreur', 'Projet non trouvé');
+            navigation.goBack();
+          }
+        } else {
+          Alert.alert('Erreur', 'ID de projet manquant');
+          navigation.goBack();
+        }
+      } catch (error) {
+        Alert.alert('Erreur', 'Impossible de charger le projet');
+        console.error('Erreur chargement projet:', error);
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      Alert.alert('Erreur', 'Impossible de charger le projet');
-      console.error('Erreur chargement projet:', error);
-    } finally {
-      setIsLoading(false);
+    };
+
+    loadProject();
+  }, [projectId, projectFromParams]);
+
+  const handleAddRow = async () => {
+    if (isPaused) return;
+    
+    const newRowCount = localRowCount + 1;
+    setLocalRowCount(newRowCount);
+    
+    if (project) {
+      try {
+        const updatedProject = await updateProject(project.id, { 
+          rows: newRowCount,
+          stitches: (project.stitches || 0) + (project.stitchesPerRow || 1),
+          lastUpdated: new Date().toISOString()
+        });
+        
+        if (updatedProject) {
+          setProject(updatedProject);
+        }
+      } catch (error) {
+        console.error('Erreur mise à jour projet:', error);
+      }
     }
+  };
+
+  const handleDecrement = async () => {
+    if (localRowCount > 0 && !isPaused) {
+      const newRowCount = localRowCount - 1;
+      setLocalRowCount(newRowCount);
+      
+      if (project) {
+        try {
+          const updatedProject = await updateProject(project.id, { 
+            rows: newRowCount,
+            stitches: Math.max(0, (project.stitches || 0) - (project.stitchesPerRow || 1)),
+            lastUpdated: new Date().toISOString()
+          });
+          
+          if (updatedProject) {
+            setProject(updatedProject);
+          }
+        } catch (error) {
+          console.error('Erreur mise à jour projet:', error);
+        }
+      }
+    }
+  };
+
+  const handlePause = () => {
+    setIsPaused(!isPaused);
+  };
+
+  const handleReset = () => {
+    Alert.alert(
+      'Réinitialiser le compteur',
+      'Êtes-vous sûr de vouloir remettre le compteur de rangées à zéro?',
+      [
+        { text: 'Annuler', style: 'cancel' },
+        { 
+          text: 'Réinitialiser', 
+          style: 'destructive',
+          onPress: async () => {
+            setLocalRowCount(0);
+            setIsPaused(false);
+            
+            if (project) {
+              try {
+                const updatedProject = await updateProject(project.id, { 
+                  rows: 0,
+                  stitches: 0,
+                  lastUpdated: new Date().toISOString()
+                });
+                
+                if (updatedProject) {
+                  setProject(updatedProject);
+                }
+              } catch (error) {
+                console.error('Erreur réinitialisation:', error);
+              }
+            }
+          }
+        }
+      ]
+    );
+  };
+
+  const handleAddStitches = () => {
+    navigation.navigate('AddStitches', { 
+      projectId: project.id,
+      projectName: project.name,
+      currentStitches: project.stitches || 0
+    });
   };
 
   if (isLoading) {
@@ -77,6 +184,12 @@ export default function ProjectDetailScreen() {
     );
   }
 
+  const totalStitches = project.stitches || 0;
+  const targetStitches = project.targetStitches || project.target_stitches || 0;
+  const progressPercentage = targetStitches > 0 
+    ? Math.min(100, Math.round((totalStitches / targetStitches) * 100)) 
+    : 0;
+
   return (
     <SafeAreaView style={styles.container}>
       {/* En-tête */}
@@ -98,22 +211,160 @@ export default function ProjectDetailScreen() {
             onPress={() => navigation.navigate('EditProject', { 
               projectId: project.id,
               projectData: project 
-    })}>
+            })}
+          >
             <MaterialCommunityIcons name="pencil" size={22} color="#f59cd4" />
           </TouchableOpacity>
         </View>
       </View>
 
       <ScrollView style={styles.content}>
+        {/* Section du compteur de rangées - EN HAUT */}
+        <View style={styles.counterSection}>
+          <Text style={styles.counterTitle}>Compteur de Rangées</Text>
+          
+          {/* Ligne du haut : Bouton Ajouter et Nombre Total */}
+          <View style={styles.topRow}>
+            {/* Bouton pour ajouter une rangée (à gauche) */}
+            <TouchableOpacity 
+              style={[
+                styles.controlButton, 
+                styles.addButton,
+                isPaused && styles.disabledButton
+              ]}
+              onPress={handleAddRow}
+              disabled={isPaused}
+            >
+              <MaterialCommunityIcons 
+                name="plus-circle" 
+                size={32} 
+                color={isPaused ? "#ccc" : "#fff"} 
+              />
+              <Text style={[
+                styles.buttonText,
+                isPaused && styles.disabledText
+              ]}>
+                Ajouter
+              </Text>
+              <Text style={[
+                styles.buttonText,
+                isPaused && styles.disabledText
+              ]}>
+                une rangée
+              </Text>
+            </TouchableOpacity>
+            
+            {/* Affichage du nombre total de rangées (au centre) */}
+            <View style={styles.totalRowsContainer}>
+              <Text style={styles.totalRowsLabel}>RANGÉES</Text>
+              <Text style={[
+                styles.totalRowsNumber,
+                isPaused && styles.pausedNumber
+              ]}>
+                {localRowCount}
+              </Text>
+              <Text style={styles.totalRowsLabel}>TOTALES</Text>
+              {isPaused && (
+                <View style={styles.pausedIndicator}>
+                  <Text style={styles.pausedText}>PAUSE</Text>
+                </View>
+              )}
+            </View>
+            
+            {/* Bouton pour décrémenter (à droite) */}
+            <TouchableOpacity 
+              style={[
+                styles.controlButton, 
+                styles.decrementButton,
+                (localRowCount === 0 || isPaused) && styles.disabledButton
+              ]}
+              onPress={handleDecrement}
+              disabled={localRowCount === 0 || isPaused}
+            >
+              <MaterialCommunityIcons 
+                name="minus-circle" 
+                size={32} 
+                color={(localRowCount === 0 || isPaused) ? "#aaa" : "#fff"} 
+              />
+              <Text style={[
+                styles.buttonText,
+                (localRowCount === 0 || isPaused) && styles.disabledText
+              ]}>
+                Décrémenter
+              </Text>
+            </TouchableOpacity>
+          </View>
+          
+          {/* Ligne du bas : Boutons Pause et Reset */}
+          <View style={styles.bottomRow}>
+            {/* Bouton pause (à gauche) */}
+            <TouchableOpacity 
+              style={[
+                styles.controlButton, 
+                styles.pauseButton,
+                isPaused && styles.pauseButtonActive
+              ]}
+              onPress={handlePause}
+            >
+              <MaterialCommunityIcons 
+                name={isPaused ? "play-circle" : "pause-circle"} 
+                size={32} 
+                color="#fff" 
+              />
+              <Text style={styles.buttonText}>
+                {isPaused ? "Reprendre" : "Pause"}
+              </Text>
+            </TouchableOpacity>
+            
+            {/* Bouton reset (à droite) */}
+            <TouchableOpacity 
+              style={[
+                styles.controlButton, 
+                styles.resetButton,
+                (localRowCount === 0 || isPaused) && styles.disabledButton
+              ]}
+              onPress={handleReset}
+              disabled={localRowCount === 0 || isPaused}
+            >
+              <MaterialCommunityIcons 
+                name="restart" 
+                size={32} 
+                color={(localRowCount === 0 || isPaused) ? "#aaa" : "#fff"} 
+              />
+              <Text style={[
+                styles.buttonText,
+                (localRowCount === 0 || isPaused) && styles.disabledText
+              ]}>
+                Réinitialiser
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Informations supplémentaires */}
+          <View style={styles.counterInfo}>
+            <Text style={styles.infoText}>
+              Points totaux: {project.stitches || 0} points
+            </Text>
+            <Text style={styles.infoText}>
+              Points par rangée: {project.stitchesPerRow || 1} point(s)
+            </Text>
+            {project.lastUpdated && (
+              <Text style={styles.infoTextSmall}>
+                Dernière mise à jour: {new Date(project.lastUpdated).toLocaleString('fr-FR')}
+              </Text>
+            )}
+          </View>
+        </View>
+
         {/* Carte d'information principale */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
             <View style={[
               styles.statusBadge,
-              { backgroundColor: project.status === 'active' ? '#4CAF50' : '#FF9800' }
+              { backgroundColor: (project.status || 'active') === 'active' ? '#4CAF50' : '#FF9800' }
             ]}>
               <Text style={styles.statusText}>
-                {project.status === 'active' ? 'Actif' : 'Terminé'}
+                {(project.status || 'active') === 'active' ? 'Actif' : 'Terminé'}
               </Text>
             </View>
             <Text style={styles.projectId}>ID: {project.id || 'N/A'}</Text>
@@ -133,17 +384,11 @@ export default function ProjectDetailScreen() {
               <MaterialCommunityIcons name="calendar" size={20} color="#666" />
               <Text style={styles.detailLabel}>Créé le</Text>
               <Text style={styles.detailValue}>
-                {project.createdAt ? new Date(project.createdAt).toLocaleDateString('fr-FR') : 'N/A'}
+                {(project.createdAt || project.created_at) 
+                  ? new Date(project.createdAt || project.created_at).toLocaleDateString('fr-FR') 
+                  : 'N/A'}
               </Text>
             </View>
-
-            {project.budget && (
-              <View style={styles.detailItem}>
-                <MaterialCommunityIcons name="cash" size={20} color="#666" />
-                <Text style={styles.detailLabel}>Budget</Text>
-                <Text style={styles.detailValue}>{project.budget} €</Text>
-              </View>
-            )}
 
             <View style={styles.detailItem}>
               <MaterialCommunityIcons name="account" size={20} color="#666" />
@@ -155,9 +400,7 @@ export default function ProjectDetailScreen() {
               <MaterialCommunityIcons name="progress-clock" size={20} color="#666" />
               <Text style={styles.detailLabel}>Progression</Text>
               <Text style={styles.detailValue}>
-                {project.stitches && project.targetStitches 
-                  ? `${Math.round((project.stitches / project.targetStitches) * 100)}%`
-                  : '0%'}
+                {progressPercentage}%
               </Text>
             </View>
           </View>
@@ -171,42 +414,16 @@ export default function ProjectDetailScreen() {
                 <Text style={styles.statLabel}>Points</Text>
               </View>
               <View style={styles.statBox}>
-                <Text style={styles.statNumber}>{project.rows || 0}</Text>
+                <Text style={styles.statNumber}>{localRowCount}</Text>
                 <Text style={styles.statLabel}>Rangs</Text>
               </View>
               <View style={styles.statBox}>
                 <Text style={styles.statNumber}>
-                  {project.targetStitches || '∞'}
+                  {project.targetStitches || project.target_stitches || '∞'}
                 </Text>
-                <Text style={styles.statLabel}>Objectif</Text>
+                <Text style={styles.statLabel}>Objectif points</Text>
               </View>
             </View>
-          </View>
-        </View>
-
-        {/* Section Actions */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Actions rapides</Text>
-          <View style={styles.actionsContainer}>
-            <TouchableOpacity style={styles.actionButton}>
-              <MaterialCommunityIcons name="plus-circle" size={24} color="#f59cd4" />
-              <Text style={styles.actionText}>Ajouter points</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.actionButton}>
-              <MaterialCommunityIcons name="file-document" size={24} color="#f59cd4" />
-              <Text style={styles.actionText}>Documents</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.actionButton}>
-              <MaterialCommunityIcons name="chart-bar" size={24} color="#f59cd4" />
-              <Text style={styles.actionText}>Rapports</Text>
-            </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.actionButton}>
-              <MaterialCommunityIcons name="share-variant" size={24} color="#f59cd4" />
-              <Text style={styles.actionText}>Partager</Text>
-            </TouchableOpacity>
           </View>
         </View>
 
@@ -217,16 +434,20 @@ export default function ProjectDetailScreen() {
             <View style={styles.detailRow}>
               <MaterialCommunityIcons name="needle" size={20} color="#666" />
               <Text style={styles.detailLabelSmall}>Taille crochet:</Text>
-              <Text style={styles.detailValueSmall}>{project.hookSize || 'N/A'} mm</Text>
+              <Text style={styles.detailValueSmall}>
+                {project.hookSize || project.hook_size || '5.0'} mm
+              </Text>
             </View>
             
             <View style={styles.detailRow}>
               <MaterialCommunityIcons name="yarn" size={20} color="#666" />
               <Text style={styles.detailLabelSmall}>Type de fil:</Text>
-              <Text style={styles.detailValueSmall}>{project.yarnType || 'Non spécifié'}</Text>
+              <Text style={styles.detailValueSmall}>
+                {project.yarnType || project.yarn_type || 'Non spécifié'}
+              </Text>
             </View>
             
-            {project.color && (
+            {(project.color) && (
               <View style={styles.detailRow}>
                 <MaterialCommunityIcons name="palette" size={20} color="#666" />
                 <Text style={styles.detailLabelSmall}>Couleur:</Text>
@@ -234,6 +455,24 @@ export default function ProjectDetailScreen() {
                 <Text style={styles.detailValueSmall}>{project.color}</Text>
               </View>
             )}
+
+            {(project.patternUrl || project.pattern_url) && (
+              <View style={styles.detailRow}>
+                <MaterialCommunityIcons name="link" size={20} color="#666" />
+                <Text style={styles.detailLabelSmall}>Modèle:</Text>
+                <Text style={[styles.detailValueSmall, { color: '#2196F3' }]}>
+                  {project.patternUrl || project.pattern_url}
+                </Text>
+              </View>
+            )}
+
+            <View style={styles.detailRow}>
+              <MaterialCommunityIcons name="counter" size={20} color="#666" />
+              <Text style={styles.detailLabelSmall}>Points/rangée:</Text>
+              <Text style={styles.detailValueSmall}>
+                {project.stitchesPerRow || 1}
+              </Text>
+            </View>
           </View>
         </View>
 
@@ -241,9 +480,6 @@ export default function ProjectDetailScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Notes</Text>
-            <TouchableOpacity>
-              <Text style={styles.addButton}>+ Ajouter</Text>
-            </TouchableOpacity>
           </View>
           <View style={styles.notesCard}>
             {project.notes ? (
@@ -261,7 +497,7 @@ export default function ProjectDetailScreen() {
       {/* Bouton d'action flottant */}
       <TouchableOpacity 
         style={styles.floatingButton}
-        onPress={() => alert('Ajouter des points')}
+        onPress={handleAddStitches}
       >
         <MaterialCommunityIcons name="plus" size={28} color="#FFF" />
       </TouchableOpacity>
@@ -343,6 +579,125 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 16,
   },
+  counterSection: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  counterTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  topRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  bottomRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  controlButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+    paddingVertical: 15,
+    paddingHorizontal: 10,
+    width: '30%',
+    minHeight: 100,
+  },
+  addButton: {
+    backgroundColor: '#4CAF50', 
+  },
+  decrementButton: {
+    backgroundColor: '#FF9800', 
+  },
+  pauseButton: {
+    backgroundColor: '#2196F3', 
+  },
+  pauseButtonActive: {
+    backgroundColor: '#4CAF50', 
+  },
+  resetButton: {
+    backgroundColor: '#F44336', 
+  },
+  disabledButton: {
+    backgroundColor: '#e0e0e0',
+  },
+  totalRowsContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '35%',
+  },
+  totalRowsLabel: {
+    fontSize: 12,
+    color: '#666',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    textAlign: 'center',
+  },
+  totalRowsNumber: {
+    fontSize: 48,
+    fontWeight: 'bold',
+    color: '#f59cd4',
+    marginVertical: 5,
+  },
+  pausedNumber: {
+    color: '#ccc',
+  },
+  pausedIndicator: {
+    marginTop: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    backgroundColor: '#FF9800',
+    borderRadius: 10,
+  },
+  pausedText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+  },
+  buttonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  disabledText: {
+    color: '#aaa',
+  },
+  counterInfo: {
+    marginTop: 20,
+    paddingTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+    alignItems: 'center',
+  },
+  infoText: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 5,
+  },
+  infoTextSmall: {
+    fontSize: 12,
+    color: '#999',
+    marginTop: 10,
+    fontStyle: 'italic',
+  },
+  
   card: {
     backgroundColor: '#FFF',
     borderRadius: 12,
@@ -453,35 +808,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 12,
   },
-  addButton: {
-    fontSize: 14,
-    color: '#ffa9df',
-    fontWeight: '500',
-  },
-  actionsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
-  actionButton: {
-    width: '48%',
-    backgroundColor: '#FFF',
-    borderRadius: 8,
-    padding: 16,
-    alignItems: 'center',
-    marginBottom: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  actionText: {
-    marginTop: 8,
-    fontSize: 14,
-    color: '#333',
-    fontWeight: '500',
-  },
   detailsCard: {
     backgroundColor: '#FFF',
     borderRadius: 8,
@@ -558,4 +884,4 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 8,
   },
-});  
+});

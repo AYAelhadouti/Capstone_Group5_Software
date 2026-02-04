@@ -4,13 +4,11 @@ import { Alert } from 'react-native';
 
 export const initDatabase = async () => {
   try {
-    console.log('🔧 Initialisation de la base de données...');
+    console.log('Initialisation de la base de données...');
     
-    // 1. Ouvrir/Créer la base de données
     const db = await SQLite.openDatabaseAsync('SmartCrochetDB');
-    console.log('✅ Base de données ouverte');
+    console.log('Base de données ouverte');
     
-    // 2. Créer la table users
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -20,9 +18,8 @@ export const initDatabase = async () => {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       );
     `);
-    console.log('✅ Table users créée');
+    console.log('Table users créée');
     
-    // 3. Créer la table projects
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS projects (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -36,9 +33,8 @@ export const initDatabase = async () => {
         FOREIGN KEY (user_id) REFERENCES users (id)
       );
     `);
-    console.log('✅ Table projects créée');
+    console.log('Table projects créée');
     
-    // 4. Créer la table sessions
     await db.execAsync(`
       CREATE TABLE IF NOT EXISTS sessions (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,44 +46,40 @@ export const initDatabase = async () => {
         FOREIGN KEY (project_id) REFERENCES projects (id)
       );
     `);
-    console.log('✅ Table sessions créée');
+    console.log('Table sessions créée');
     
-    // 5. Vérifier que ça fonctionne
     const tables = await db.getAllAsync(
       "SELECT name FROM sqlite_master WHERE type='table'"
     );
-    console.log('📊 Tables disponibles:', tables);
+    console.log('Tables disponibles:', tables);
     
-    Alert.alert('✅ Succès', 'Base de données initialisée avec ' + tables.length + ' tables');
+    Alert.alert('Succès', 'Base de données initialisée avec ' + tables.length + ' tables');
     
     return db;
   } catch (error) {
-    console.error('❌ Erreur initialisation DB:', error);
-    Alert.alert('❌ Erreur', 'Impossible d\'initialiser la base de données: ' + error.message);
+    console.error('Erreur initialisation DB:', error);
+    Alert.alert('Erreur', 'Impossible d\'initialiser la base de données: ' + error.message);
     throw error;
   }
 };
 
-// Test rapide
 export const testDatabase = async () => {
   try {
     const db = await initDatabase();
     
-    // Insérer un utilisateur test
     await db.runAsync(
       'INSERT OR IGNORE INTO users (email, password, name) VALUES (?, ?, ?)',
       ['test@smartcrochet.com', 'test123', 'Utilisateur Test']
     );
     
-    // Vérifier l'insertion
     const users = await db.getAllAsync('SELECT * FROM users');
-    console.log('👤 Utilisateurs dans la DB:', users);
+    console.log('Utilisateurs dans la DB:', users);
     
-    Alert.alert('🧪 Test réussi', `Base de données fonctionnelle avec ${users.length} utilisateur(s)`);
+    Alert.alert('Test réussi', `Base de données fonctionnelle avec ${users.length} utilisateur(s)`);
     
     return users;
   } catch (error) {
     console.error('Test échoué:', error);
-    Alert.alert('🧪 Test échoué', error.message);
+    Alert.alert('Test échoué', error.message);
   }
 };

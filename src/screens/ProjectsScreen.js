@@ -16,7 +16,6 @@ import { useNavigation } from '@react-navigation/native';
 import { useProjects } from '../contexts/ProjectContext';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
 
-// Si Swipeable ne fonctionne pas, on utilise une version simple
 const ProjectItem = ({ item, onPress, onDelete }) => {
   const swipeableRef = useRef(null);
   const [isSwiped, setIsSwiped] = useState(false);
@@ -56,7 +55,6 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
     );
   };
 
-  // Version simple si Swipeable ne marche pas
   const SimpleProjectItem = () => (
     <View style={styles.projectCard}>
       <TouchableOpacity 
@@ -141,7 +139,6 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
     </View>
   );
 
-  // Essayez d'abord avec Swipeable, sinon utilisez la version simple
   try {
     return (
       <Swipeable
@@ -193,7 +190,6 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
       </Swipeable>
     );
   } catch (error) {
-    // Fallback à la version simple si Swipeable échoue
     return <SimpleProjectItem />;
   }
 };

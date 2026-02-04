@@ -1,5 +1,5 @@
-// src/screens/CreateProjectScreen.js
-import React, { useState } from 'react';
+// src/screens/CreateProjectScreen.js - VERSION CORRIGÉE
+import React, { useState, useRef } from 'react'; // Ajoutez useRef
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
+  ActivityIndicator, // Ajoutez ActivityIndicator
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useProjects } from '../contexts/ProjectContext';
@@ -34,9 +35,22 @@ export default function CreateProjectScreen({ navigation }) {
   });
   
   const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false); // 🔒 Nouveau state
+  const lastSubmitRef = useRef(0); // 🔒 Pour éviter les soumissions rapides
 
   const handleCreateProject = async () => {
-    // Validation
+    // 🔒 EMPÊCHER LES DOUBLES SOUMISSIONS
+    const now = Date.now();
+    if (now - lastSubmitRef.current < 2000) { // 2 secondes entre les soumissions
+      console.log('⏳ Trop rapide, attendez...');
+      return;
+    }
+    
+    if (isSubmitting) {
+      console.log('⏳ Déjà en cours de soumission...');
+      return;
+    }
+
     if (!formData.name.trim()) {
       Alert.alert('Erreur', 'Veuillez donner un nom à votre projet');
       return;
@@ -47,6 +61,8 @@ export default function CreateProjectScreen({ navigation }) {
       return;
     }
 
+    lastSubmitRef.current = now;
+    setIsSubmitting(true); // 🔒 Bloquer
     setIsLoading(true);
 
     try {
@@ -65,9 +81,12 @@ export default function CreateProjectScreen({ navigation }) {
         status: 'active'
       };
 
+      console.log('🔄 Création projet:', projectData.name);
       const result = await createProject(projectData);
       
       if (result.success) {
+        console.log('✅ Projet créé:', result.project?.id);
+        
         Alert.alert(
           'Succès',
           'Projet créé avec succès!',
@@ -75,7 +94,11 @@ export default function CreateProjectScreen({ navigation }) {
             { 
               text: 'Voir le projet', 
               onPress: () => {
-                navigation.replace('Projects');
+                // ✅ NAVIGUER VERS LE DÉTAIL, PAS REMPLACER
+                navigation.navigate('ProjectDetail', {
+                  projectId: result.project.id,
+                  projectName: result.project.name
+                });
               }
             },
             { 
@@ -106,6 +129,7 @@ export default function CreateProjectScreen({ navigation }) {
       console.error('Erreur création projet:', error);
     } finally {
       setIsLoading(false);
+      setIsSubmitting(false); // 🔓 Débloquer
     }
   };
 
@@ -118,11 +142,10 @@ export default function CreateProjectScreen({ navigation }) {
 
   const hookSizes = ['2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0', '5.5', '6.0', '6.5', '7.0'];
   
-  // FIXED: Removed duplicate color #85c1e9
   const yarnColors = [
     '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
     '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
-    '#F8C471', '#82E0AA', '#F1948A', '#D7BDE2'  // Removed duplicate #85c1e9
+    '#F8C471', '#82E0AA', '#F1948A', '#D7BDE2'  
   ];
 
   return (
@@ -139,7 +162,7 @@ export default function CreateProjectScreen({ navigation }) {
             <TouchableOpacity 
               style={styles.backButton}
               onPress={() => navigation.goBack()}
-              disabled={isLoading}
+              disabled={isLoading || isSubmitting}
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
             </TouchableOpacity>
@@ -157,7 +180,7 @@ export default function CreateProjectScreen({ navigation }) {
                 placeholder="Ex: Écharpe d'hiver"
                 value={formData.name}
                 onChangeText={(value) => handleInputChange('name', value)}
-                editable={!isLoading}
+                editable={!(isLoading || isSubmitting)}
               />
             </View>
 
@@ -171,7 +194,7 @@ export default function CreateProjectScreen({ navigation }) {
                 onChangeText={(value) => handleInputChange('description', value)}
                 multiline
                 numberOfLines={3}
-                editable={!isLoading}
+                editable={!(isLoading || isSubmitting)}
               />
             </View>
 
@@ -185,13 +208,14 @@ export default function CreateProjectScreen({ navigation }) {
               >
                 {hookSizes.map((size, index) => (
                   <TouchableOpacity
-                    key={`hook-${size}-${index}`}  // Added index for uniqueness
+                    key={`hook-${size}-${index}`} 
                     style={[
                       styles.sizeButton,
-                      formData.hookSize === size && styles.sizeButtonSelected
+                      formData.hookSize === size && styles.sizeButtonSelected,
+                      (isLoading || isSubmitting) && styles.buttonDisabled
                     ]}
                     onPress={() => handleInputChange('hookSize', size)}
-                    disabled={isLoading}
+                    disabled={isLoading || isSubmitting}
                   >
                     <Text style={[
                       styles.sizeButtonText,
@@ -212,7 +236,7 @@ export default function CreateProjectScreen({ navigation }) {
                 placeholder="Ex: Laine, Coton, Acrylique"
                 value={formData.yarnType}
                 onChangeText={(value) => handleInputChange('yarnType', value)}
-                editable={!isLoading}
+                editable={!(isLoading || isSubmitting)}
               />
             </View>
 
@@ -226,14 +250,15 @@ export default function CreateProjectScreen({ navigation }) {
               >
                 {yarnColors.map((color, index) => (
                   <TouchableOpacity
-                    key={`color-${color}-${index}`}  // Added index for uniqueness
+                    key={`color-${color}-${index}`} 
                     style={[
                       styles.colorButton,
                       { backgroundColor: color },
-                      formData.color === color && styles.colorButtonSelected
+                      formData.color === color && styles.colorButtonSelected,
+                      (isLoading || isSubmitting) && styles.buttonDisabled
                     ]}
                     onPress={() => handleInputChange('color', color)}
-                    disabled={isLoading}
+                    disabled={isLoading || isSubmitting}
                   />
                 ))}
               </ScrollView>
@@ -242,7 +267,7 @@ export default function CreateProjectScreen({ navigation }) {
                 placeholder="Ou saisissez une couleur"
                 value={formData.color}
                 onChangeText={(value) => handleInputChange('color', value)}
-                editable={!isLoading}
+                editable={!(isLoading || isSubmitting)}
               />
             </View>
 
@@ -256,7 +281,7 @@ export default function CreateProjectScreen({ navigation }) {
                   keyboardType="numeric"
                   value={formData.targetStitches}
                   onChangeText={(value) => handleInputChange('targetStitches', value)}
-                  editable={!isLoading}
+                  editable={!(isLoading || isSubmitting)}
                 />
               </View>
               
@@ -268,7 +293,7 @@ export default function CreateProjectScreen({ navigation }) {
                   keyboardType="numeric"
                   value={formData.targetRows}
                   onChangeText={(value) => handleInputChange('targetRows', value)}
-                  editable={!isLoading}
+                  editable={!(isLoading || isSubmitting)}
                 />
               </View>
             </View>
@@ -281,7 +306,7 @@ export default function CreateProjectScreen({ navigation }) {
                 placeholder="https://..."
                 value={formData.patternUrl}
                 onChangeText={(value) => handleInputChange('patternUrl', value)}
-                editable={!isLoading}
+                editable={!(isLoading || isSubmitting)}
               />
             </View>
 
@@ -295,18 +320,24 @@ export default function CreateProjectScreen({ navigation }) {
                 onChangeText={(value) => handleInputChange('notes', value)}
                 multiline
                 numberOfLines={4}
-                editable={!isLoading}
+                editable={!(isLoading || isSubmitting)}
               />
             </View>
 
             {/* Bouton de création */}
             <TouchableOpacity 
-              style={[styles.createButton, isLoading && styles.createButtonDisabled]}
+              style={[
+                styles.createButton, 
+                (isLoading || isSubmitting || !formData.name.trim()) && styles.createButtonDisabled
+              ]}
               onPress={handleCreateProject}
-              disabled={isLoading || !formData.name.trim()}
+              disabled={isLoading || isSubmitting || !formData.name.trim()}
             >
-              {isLoading ? (
-                <Text style={styles.createButtonText}>Création...</Text>
+              {isLoading || isSubmitting ? (
+                <>
+                  <ActivityIndicator color="#fff" size="small" />
+                  <Text style={styles.createButtonText}>Création en cours...</Text>
+                </>
               ) : (
                 <>
                   <MaterialCommunityIcons name="plus-circle" size={20} color="#fff" />
@@ -321,8 +352,9 @@ export default function CreateProjectScreen({ navigation }) {
             <Text style={styles.examplesTitle}>Idées de projets</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <TouchableOpacity 
-                style={styles.exampleCard}
+                style={[styles.exampleCard, (isLoading || isSubmitting) && styles.buttonDisabled]}
                 onPress={() => {
+                  if (isLoading || isSubmitting) return;
                   setFormData({
                     name: 'Écharpe rayée',
                     description: 'Écharpe en laine avec rayures colorées',
@@ -335,15 +367,16 @@ export default function CreateProjectScreen({ navigation }) {
                     notes: 'Utiliser 2 couleurs alternées'
                   });
                 }}
-                disabled={isLoading}
+                disabled={isLoading || isSubmitting}
               >
                 <MaterialCommunityIcons name="scarf" size={32} color="#45B7D1" />
                 <Text style={styles.exampleText}>Écharpe</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
-                style={styles.exampleCard}
+                style={[styles.exampleCard, (isLoading || isSubmitting) && styles.buttonDisabled]}
                 onPress={() => {
+                  if (isLoading || isSubmitting) return;
                   setFormData({
                     name: 'Couverture bébé',
                     description: 'Petite couverture en coton doux',
@@ -356,15 +389,16 @@ export default function CreateProjectScreen({ navigation }) {
                     notes: 'Point de coquille'
                   });
                 }}
-                disabled={isLoading}
+                disabled={isLoading || isSubmitting}
               >
                 <MaterialCommunityIcons name="baby" size={32} color="#FF6B6B" />
                 <Text style={styles.exampleText}>Couverture</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
-                style={styles.exampleCard}
+                style={[styles.exampleCard, (isLoading || isSubmitting) && styles.buttonDisabled]}
                 onPress={() => {
+                  if (isLoading || isSubmitting) return;
                   setFormData({
                     name: 'Amigurumi ours',
                     description: 'Petit ours en peluche',
@@ -377,7 +411,7 @@ export default function CreateProjectScreen({ navigation }) {
                     notes: 'Remplir avec fibre creuse'
                   });
                 }}
-                disabled={isLoading}
+                disabled={isLoading || isSubmitting}
               >
                 <MaterialCommunityIcons name="teddy-bear" size={32} color="#F7DC6F" />
                 <Text style={styles.exampleText}>Amigurumi</Text>
@@ -459,6 +493,9 @@ const styles = StyleSheet.create({
   sizeButtonSelected: {
     backgroundColor: '#f59cd4',
   },
+  buttonDisabled: {
+    opacity: 0.5,
+  },
   sizeButtonText: {
     fontSize: 14,
     color: '#666',
@@ -502,6 +539,7 @@ const styles = StyleSheet.create({
   },
   createButtonDisabled: {
     backgroundColor: '#f59cd4',
+    opacity: 0.7,
   },
   createButtonText: {
     color: '#fff',

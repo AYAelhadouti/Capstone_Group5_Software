@@ -20,25 +20,39 @@ export const ProjectProvider = ({ children }) => {
   const [selectedProject, setSelectedProject] = useState(null);
 
   useEffect(() => {
-    if (currentUser && databaseService.isDbInitialized) {
-      loadProjects();
-    } else {
-      setProjects([]);
-      setIsLoading(false);
-    }
+    console.log('ProjectContext: currentUser changé', currentUser?.id);
+    loadProjects();
   }, [currentUser]);
 
   const loadProjects = async () => {
     try {
       setIsLoading(true);
-      if (currentUser) {
-        const result = await databaseService.getUserProjects(currentUser.id);
-        if (result.success) {
-          setProjects(result.projects);
-        }
+      console.log('Chargement des projets pour user:', currentUser?.id);
+      
+      if (!currentUser) {
+        console.log('Aucun user connecté, vidage des projets');
+        setProjects([]);
+        setIsLoading(false);
+        return;
+      }
+
+      // Vérifier si la DB est initialisée
+      const dbStatus = await databaseService.checkDatabaseStatus();
+      console.log('Statut DB:', dbStatus);
+      
+      const result = await databaseService.getUserProjects(currentUser.id);
+      console.log('Résultat getUserProjects:', result);
+      
+      if (result.success) {
+        console.log(`${result.projects.length} projets chargés`);
+        setProjects(result.projects || []);
+      } else {
+        console.error('Erreur chargement projets:', result.message);
+        setProjects([]);
       }
     } catch (error) {
-      console.error('Erreur chargement projets:', error);
+      console.error('Erreur dans loadProjects:', error);
+      setProjects([]);
     } finally {
       setIsLoading(false);
     }
@@ -46,25 +60,41 @@ export const ProjectProvider = ({ children }) => {
 
   const createProject = async (projectData) => {
     try {
+      console.log('Création projet appelée:', projectData);
+      
       if (!currentUser) {
         return { success: false, message: 'Utilisateur non connecté' };
       }
 
       const result = await databaseService.createProject(currentUser.id, projectData);
+      console.log('Résultat DB createProject:', result);
       
-      if (result.success) {
-        await loadProjects();
+      if (result.success && result.project) {
+        // Ajouter le nouveau projet à la liste
+        setProjects(prev => {
+          const newProjects = [result.project, ...prev];
+          console.log('Projets après création:', newProjects.length);
+          return newProjects;
+        });
         
-        const projectResult = await databaseService.getProjectById(result.projectId);
-        if (projectResult.success) {
-          return { success: true, project: projectResult.project };
-        }
+        return { 
+          success: true, 
+          project: result.project,
+          message: result.message || 'Projet créé avec succès' 
+        };
       }
       
-      return result;
+      return {
+        success: false,
+        message: result.message || 'Erreur inconnue'
+      };
+      
     } catch (error) {
       console.error('Erreur création projet:', error);
-      return { success: false, message: 'Erreur lors de la création du projet' };
+      return { 
+        success: false, 
+        message: 'Erreur lors de la création du projet: ' + error.message 
+      };
     }
   };
 
@@ -76,9 +106,9 @@ export const ProjectProvider = ({ children }) => {
         await loadProjects();
         
         if (selectedProject && selectedProject.id === projectId) {
-          const projectResult = await databaseService.getProjectById(projectId);
-          if (projectResult.success) {
-            setSelectedProject(projectResult.project);
+          const project = await databaseService.getProjectById(projectId);
+          if (project) {
+            setSelectedProject(project);
           }
         }
       }
@@ -109,6 +139,7 @@ export const ProjectProvider = ({ children }) => {
     }
   };
 
+  // Les autres méthodes restent inchangées
   const startSession = async (projectId) => {
     try {
       const result = await databaseService.startSession(projectId);
@@ -196,6 +227,12 @@ export const ProjectProvider = ({ children }) => {
     }
   };
 
+  console.log('ProjectContext rendu avec:', {
+    currentUser: currentUser?.id,
+    projectsCount: projects.length,
+    isLoading
+  });
+
   const value = {
     projects,
     isLoading,
@@ -214,8 +251,15 @@ export const ProjectProvider = ({ children }) => {
     getUserStatistics,
     loadProjects,
     getProjectById: async (projectId) => {
-      const result = await databaseService.getProjectById(projectId);
-      return result.success ? result.project : null;
+      try {
+        console.log('getProjectById appelé pour:', projectId);
+        const project = await databaseService.getProjectById(projectId);
+        console.log('Projet récupéré:', project);
+        return project;
+      } catch (error) {
+        console.error('Erreur getProjectById:', error);
+        return null;
+      }
     }
   };
 

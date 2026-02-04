@@ -1,4 +1,4 @@
-// src/screens/RegisterScreen.js - VERSION CORRIGÉE
+// src/screens/RegisterScreen.js - VERSION FINALE
 import React, { useState } from 'react';
 import {
   View,
@@ -25,48 +25,163 @@ export default function RegisterScreen({ navigation }) {
     password: '',
     confirmPassword: ''
   });
+  
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  
+  // États pour la validation
+  const [errors, setErrors] = useState({
+    email: '',
+    password: '',
+    confirmPassword: '',
+    name: ''
+  });
+  const [isEmailValid, setIsEmailValid] = useState(false);
+
+  // Fonction de validation Gmail
+  const validateGmail = (email) => {
+    // 1. Vérifier si le champ est vide
+    if (!email.trim()) {
+      setErrors(prev => ({ ...prev, email: 'L\'email est requis' }));
+      setIsEmailValid(false);
+      return false;
+    }
+    
+    // 2. Vérifier le format basique
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setErrors(prev => ({ ...prev, email: 'Format d\'email invalide' }));
+      setIsEmailValid(false);
+      return false;
+    }
+    
+    // 3. Convertir en minuscules
+    const lowerEmail = email.toLowerCase();
+    
+    // 4. Vérifier que c'est un Gmail
+    if (!lowerEmail.endsWith('@gmail.com')) {
+      setErrors(prev => ({ 
+        ...prev, 
+        email: 'Seules les adresses Gmail sont acceptées (ex: votrenom@gmail.com)' 
+      }));
+      setIsEmailValid(false);
+      return false;
+    }
+    
+    // 5. Extraire le nom d'utilisateur
+    const username = lowerEmail.split('@')[0];
+    
+    // 6. Vérifier la longueur (Gmail: 6-30 caractères)
+    if (username.length < 6) {
+      setErrors(prev => ({ 
+        ...prev, 
+        email: 'Le nom d\'utilisateur Gmail doit contenir au moins 6 caractères' 
+      }));
+      setIsEmailValid(false);
+      return false;
+    }
+    
+    if (username.length > 30) {
+      setErrors(prev => ({ 
+        ...prev, 
+        email: 'Le nom d\'utilisateur Gmail ne peut pas dépasser 30 caractères' 
+      }));
+      setIsEmailValid(false);
+      return false;
+    }
+    
+    // 7. Vérifier les caractères autorisés
+    const usernameRegex = /^[a-z0-9][a-z0-9.]*[a-z0-9]$/;
+    if (!usernameRegex.test(username)) {
+      setErrors(prev => ({ 
+        ...prev, 
+        email: 'Caractères autorisés: lettres (a-z), chiffres (0-9), points (.)' 
+      }));
+      setIsEmailValid(false);
+      return false;
+    }
+    
+    // 8. Vérifier les points consécutifs
+    if (username.includes('..')) {
+      setErrors(prev => ({ 
+        ...prev, 
+        email: 'Les points ne peuvent pas être consécutifs' 
+      }));
+      setIsEmailValid(false);
+      return false;
+    }
+    
+    // 9. Si tout est bon
+    setErrors(prev => ({ ...prev, email: '' }));
+    setIsEmailValid(true);
+    return true;
+  };
 
   const handleRegister = async () => {
-    // Validation
-    if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+    // Réinitialiser les erreurs
+    setErrors({
+      email: '',
+      password: '',
+      confirmPassword: '',
+      name: ''
+    });
+    
+    // Valider tous les champs
+    const nameValid = formData.name.trim().length > 0;
+    const emailValid = validateGmail(formData.email);
+    const passwordValid = formData.password.length >= 6;
+    const confirmPasswordValid = formData.password === formData.confirmPassword && formData.confirmPassword.length > 0;
+    
+    // Mettre à jour les messages d'erreur
+    if (!nameValid) {
+      setErrors(prev => ({ ...prev, name: 'Le nom est requis' }));
+    }
+    
+    if (!passwordValid) {
+      setErrors(prev => ({ 
+        ...prev, 
+        password: formData.password.length === 0 ? 'Le mot de passe est requis' : 'Minimum 6 caractères' 
+      }));
+    }
+    
+    if (!confirmPasswordValid) {
+      setErrors(prev => ({ 
+        ...prev, 
+        confirmPassword: formData.confirmPassword.length === 0 
+          ? 'Veuillez confirmer votre mot de passe' 
+          : 'Les mots de passe ne correspondent pas' 
+      }));
+    }
+    
+    // Si validation échoue
+    if (!nameValid || !emailValid || !passwordValid || !confirmPasswordValid) {
+      Alert.alert('Erreur', 'Veuillez corriger les erreurs dans le formulaire');
       return;
     }
-
-    if (formData.password !== formData.confirmPassword) {
-      Alert.alert('Erreur', 'Les mots de passe ne correspondent pas');
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      Alert.alert('Erreur', 'Le mot de passe doit contenir au moins 6 caractères');
-      return;
-    }
-
-    if (!formData.email.includes('@') || !formData.email.includes('.')) {
-      Alert.alert('Erreur', 'Veuillez entrer un email valide');
-      return;
-    }
-
+    
     setIsLoading(true);
-
+    
     try {
-      // CORRECTION: Appeler register avec 3 paramètres SÉPARÉS
       const result = await register(
-        formData.email,     // Premier paramètre: email
-        formData.password,  // Deuxième paramètre: password
-        formData.name       // Troisième paramètre: name
+        formData.email.toLowerCase(),  // Convertir en minuscules
+        formData.password,  
+        formData.name       
       );
-      // NE PAS FAIRE: register({ email: formData.email, password: formData.password, name: formData.name })
       
       if (result.success) {
-        Alert.alert('Succès', result.message);
-        // Navigation automatique via contexte
+        Alert.alert(
+          'Succès', 
+          'Compte créé avec succès! Vous pouvez maintenant vous connecter.',
+          [
+            { 
+              text: 'OK', 
+              onPress: () => navigation.navigate('Login')
+            }
+          ]
+        );
       } else {
-        Alert.alert('Erreur', result.message);
+        Alert.alert('Erreur', result.message || 'Erreur lors de l\'inscription');
       }
     } catch (error) {
       Alert.alert('Erreur', 'Une erreur est survenue lors de l\'inscription');
@@ -81,6 +196,43 @@ export default function RegisterScreen({ navigation }) {
       ...prev,
       [field]: value
     }));
+    
+    // Validation en temps réel
+    if (field === 'email') {
+      validateGmail(value);
+    }
+    
+    // Validation simple des autres champs
+    if (field === 'password') {
+      if (value.length > 0 && value.length < 6) {
+        setErrors(prev => ({ ...prev, password: 'Minimum 6 caractères' }));
+      } else if (value.length >= 6) {
+        setErrors(prev => ({ ...prev, password: '' }));
+      }
+      
+      // Vérifier la correspondance avec la confirmation
+      if (formData.confirmPassword && value !== formData.confirmPassword) {
+        setErrors(prev => ({ ...prev, confirmPassword: 'Les mots de passe ne correspondent pas' }));
+      } else if (formData.confirmPassword && value === formData.confirmPassword) {
+        setErrors(prev => ({ ...prev, confirmPassword: '' }));
+      }
+    }
+    
+    if (field === 'confirmPassword') {
+      if (value && value !== formData.password) {
+        setErrors(prev => ({ ...prev, confirmPassword: 'Les mots de passe ne correspondent pas' }));
+      } else if (value && value === formData.password) {
+        setErrors(prev => ({ ...prev, confirmPassword: '' }));
+      }
+    }
+    
+    if (field === 'name') {
+      if (!value.trim()) {
+        setErrors(prev => ({ ...prev, name: 'Le nom est requis' }));
+      } else {
+        setErrors(prev => ({ ...prev, name: '' }));
+      }
+    }
   };
 
   return (
@@ -111,32 +263,59 @@ export default function RegisterScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Nom complet *</Text>
               <TextInput
-                style={styles.input}
+                style={[styles.input, errors.name && styles.inputError]}
                 placeholder="Votre nom"
                 value={formData.name}
                 onChangeText={(value) => handleInputChange('name', value)}
                 editable={!isLoading}
               />
+              {errors.name ? <Text style={styles.errorText}>{errors.name}</Text> : null}
             </View>
 
             {/* Email */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Email *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="votre@email.com"
-                value={formData.email}
-                onChangeText={(value) => handleInputChange('email', value)}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                editable={!isLoading}
-              />
+              <View style={[styles.emailContainer, errors.email && styles.inputError]}>
+                <TextInput
+                  style={styles.emailInput}
+                  placeholder="votrenom@gmail.com"
+                  value={formData.email}
+                  onChangeText={(value) => handleInputChange('email', value)}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  editable={!isLoading}
+                />
+                {isEmailValid && !errors.email ? (
+                  <MaterialCommunityIcons 
+                    name="check-circle" 
+                    size={24} 
+                    color="#4CAF50" 
+                    style={styles.validationIcon}
+                  />
+                ) : errors.email ? (
+                  <MaterialCommunityIcons 
+                    name="alert-circle" 
+                    size={24} 
+                    color="#FF6B6B" 
+                    style={styles.validationIcon}
+                  />
+                ) : null}
+              </View>
+              {errors.email ? (
+                <Text style={styles.errorText}>{errors.email}</Text>
+              ) : isEmailValid ? (
+                <Text style={styles.successText}>✓ Email Gmail valide</Text>
+              ) : (
+                <Text style={styles.hintText}>
+                  Utilisez une adresse Gmail valide (ex: votrenom@gmail.com)
+                </Text>
+              )}
             </View>
 
             {/* Mot de passe */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Mot de passe *</Text>
-              <View style={styles.passwordContainer}>
+              <View style={[styles.passwordContainer, errors.password && styles.inputError]}>
                 <TextInput
                   style={styles.passwordInput}
                   placeholder="Minimum 6 caractères"
@@ -157,12 +336,19 @@ export default function RegisterScreen({ navigation }) {
                   />
                 </TouchableOpacity>
               </View>
+              {errors.password ? (
+                <Text style={styles.errorText}>{errors.password}</Text>
+              ) : formData.password.length >= 6 ? (
+                <Text style={styles.successText}>✓ Mot de passe valide</Text>
+              ) : (
+                <Text style={styles.hintText}>Minimum 6 caractères</Text>
+              )}
             </View>
 
             {/* Confirmer mot de passe */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Confirmer le mot de passe *</Text>
-              <View style={styles.passwordContainer}>
+              <View style={[styles.passwordContainer, errors.confirmPassword && styles.inputError]}>
                 <TextInput
                   style={styles.passwordInput}
                   placeholder="Répétez votre mot de passe"
@@ -183,13 +369,21 @@ export default function RegisterScreen({ navigation }) {
                   />
                 </TouchableOpacity>
               </View>
+              {errors.confirmPassword ? (
+                <Text style={styles.errorText}>{errors.confirmPassword}</Text>
+              ) : formData.confirmPassword && formData.password === formData.confirmPassword ? (
+                <Text style={styles.successText}>✓ Les mots de passe correspondent</Text>
+              ) : null}
             </View>
 
             {/* Bouton d'inscription */}
             <TouchableOpacity 
-              style={[styles.registerButton, isLoading && styles.registerButtonDisabled]}
+              style={[
+                styles.registerButton, 
+                (isLoading || !isEmailValid) && styles.registerButtonDisabled
+              ]}
               onPress={handleRegister}
-              disabled={isLoading}
+              disabled={isLoading || !isEmailValid}
             >
               {isLoading ? (
                 <ActivityIndicator color="#fff" />
@@ -216,9 +410,14 @@ export default function RegisterScreen({ navigation }) {
           {/* Informations */}
           <View style={styles.infoBox}>
             <MaterialCommunityIcons name="information" size={20} color="#f59cd4" />
-            <Text style={styles.infoText}>
-              Votre mot de passe est stocké de manière sécurisée.
-            </Text>
+            <View style={styles.infoContent}>
+              <Text style={styles.infoTitle}>Informations importantes:</Text>
+              <Text style={styles.infoText}>
+                • Seules les adresses Gmail sont acceptées{'\n'}
+                • Le nom d'utilisateur Gmail doit contenir 6 à 30 caractères{'\n'}
+                • Votre mot de passe est stocké de manière sécurisée
+              </Text>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -262,7 +461,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   inputGroup: {
-    marginBottom: 20,
+    marginBottom: 24,
   },
   label: {
     fontSize: 16,
@@ -277,6 +476,26 @@ const styles = StyleSheet.create({
     padding: 16,
     fontSize: 16,
     backgroundColor: '#f9f9f9',
+  },
+  inputError: {
+    borderColor: '#FF6B6B',
+    borderWidth: 2,
+  },
+  emailContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 12,
+    backgroundColor: '#f9f9f9',
+  },
+  emailInput: {
+    flex: 1,
+    padding: 16,
+    fontSize: 16,
+  },
+  validationIcon: {
+    paddingRight: 16,
   },
   passwordContainer: {
     flexDirection: 'row',
@@ -294,6 +513,25 @@ const styles = StyleSheet.create({
   passwordToggle: {
     padding: 16,
   },
+  errorText: {
+    color: '#FF6B6B',
+    fontSize: 14,
+    marginTop: 6,
+    marginLeft: 4,
+  },
+  successText: {
+    color: '#4CAF50',
+    fontSize: 14,
+    marginTop: 6,
+    marginLeft: 4,
+  },
+  hintText: {
+    color: '#666',
+    fontSize: 13,
+    marginTop: 6,
+    marginLeft: 4,
+    fontStyle: 'italic',
+  },
   registerButton: {
     backgroundColor: '#f59cd4',
     flexDirection: 'row',
@@ -307,6 +545,7 @@ const styles = StyleSheet.create({
   },
   registerButtonDisabled: {
     backgroundColor: '#b39ddb',
+    opacity: 0.7,
   },
   registerButtonText: {
     color: '#fff',
@@ -335,10 +574,18 @@ const styles = StyleSheet.create({
     marginTop: 10,
     gap: 12,
   },
-  infoText: {
+  infoContent: {
     flex: 1,
+  },
+  infoTitle: {
     fontSize: 14,
+    fontWeight: '600',
     color: '#5D4037',
-    lineHeight: 20,
+    marginBottom: 4,
+  },
+  infoText: {
+    fontSize: 13,
+    color: '#5D4037',
+    lineHeight: 18,
   },
 });

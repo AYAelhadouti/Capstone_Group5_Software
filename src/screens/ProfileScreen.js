@@ -12,11 +12,11 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
-import { useProjects } from '../contexts/ProjectContext'; // Ajoutez ceci
+import { useProjects } from '../contexts/ProjectContext';  
 
 export default function ProfileScreen() {
   const { currentUser, logout } = useAuth();
-  const { projects } = useProjects(); // Pour avoir les vraies statistiques
+  const { projects } = useProjects(); 
 
   const handleLogout = () => {
     Alert.alert(
@@ -57,7 +57,7 @@ export default function ProfileScreen() {
     }
   };
 
-  // Calculer les vraies statistiques
+  
   const calculateStats = () => {
     if (!projects || projects.length === 0) {
       return {

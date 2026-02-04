@@ -1,4 +1,4 @@
-// src/services/DatabaseService.js - Version corrigée
+// src/services/DatabaseService.js 
 import * as SQLite from 'expo-sqlite';
 
 class DatabaseService {
@@ -10,20 +10,18 @@ class DatabaseService {
 
   async initializeDatabase() {
     try {
-      console.log('🔧 Initialisation de la base de données...');
+      console.log('Initialisation de la base de données...');
       
-      // 1. Ouvrir la base de données
       this.db = await SQLite.openDatabaseAsync('SmartCrochetDB');
-      console.log('✅ Base de données ouverte');
+      console.log('Base de données ouverte');
       
-      // 2. Créer les tables
       await this.createTables();
       
       this.isInitialized = true;
-      console.log('✅ Base de données initialisée avec succès');
+      console.log('Base de données initialisée avec succès');
       return true;
     } catch (error) {
-      console.error('❌ Erreur initialisation DB:', error);
+      console.error('Erreur initialisation DB:', error);
       this.isInitialized = false;
       throw error;
     }
@@ -31,7 +29,6 @@ class DatabaseService {
 
   async createTables() {
     try {
-      // Table users
       await this.db.execAsync(`
         CREATE TABLE IF NOT EXISTS users (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -41,9 +38,8 @@ class DatabaseService {
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
       `);
-      console.log('✅ Table users créée');
+      console.log('Table users créée');
 
-      // Table projects
       await this.db.execAsync(`
         CREATE TABLE IF NOT EXISTS projects (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -64,9 +60,8 @@ class DatabaseService {
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
       `);
-      console.log('✅ Table projects créée');
+      console.log('Table projects créée');
 
-      // Table sessions
       await this.db.execAsync(`
         CREATE TABLE IF NOT EXISTS sessions (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -79,15 +74,14 @@ class DatabaseService {
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
       `);
-      console.log('✅ Table sessions créée');
+      console.log('Table sessions créée');
 
     } catch (error) {
-      console.error('❌ Erreur création tables:', error);
+      console.error('Erreur création tables:', error);
       throw error;
     }
   }
 
-  // Méthode pour attendre l'initialisation
   async ensureInitialized() {
     if (!this.isInitialized) {
       await this.initPromise;
@@ -95,7 +89,6 @@ class DatabaseService {
     return true;
   }
 
-  // Méthode pour exécuter des requêtes
   async executeSql(sql, params = []) {
     await this.ensureInitialized();
     
@@ -120,9 +113,153 @@ class DatabaseService {
     }
   }
 
-  // === CRUD Méthodes ===
+  async getProjectById(projectId) {
+    try {
+      await this.ensureInitialized();
+      
+      const projects = await this.query(
+        `SELECT * FROM projects WHERE id = ?`,
+        [projectId]
+      );
 
-  // Créer un projet
+      if (projects.length > 0) {
+        return projects[0];
+      }
+      return null;
+    } catch (error) {
+      console.error('Erreur récupération projet:', error);
+      return null;
+    }
+  }
+
+  async deleteProject(projectId) {
+    try {
+      await this.ensureInitialized();
+      
+      console.log('Suppression projet ID:', projectId);
+      
+      await this.executeSql(
+        'DELETE FROM sessions WHERE project_id = ?',
+        [projectId]
+      );
+      
+      const result = await this.executeSql(
+        'DELETE FROM projects WHERE id = ?',
+        [projectId]
+      );
+      
+      console.log('Projet supprimé, lignes affectées:', result.changes);
+      
+      return { 
+        success: true, 
+        message: 'Projet supprimé avec succès',
+        changes: result.changes 
+      };
+      
+    } catch (error) {
+      console.error('Erreur suppression projet:', error);
+      return { 
+        success: false, 
+        message: 'Erreur suppression projet: ' + error.message 
+      };
+    }
+  }
+
+  async updateProject(projectId, updates) {
+    try {
+      await this.ensureInitialized();
+      
+      console.log('Mise à jour projet ID:', projectId, updates);
+      
+      const dbFields = [];
+      const values = [];
+      
+      if (updates.name !== undefined) {
+        dbFields.push('name = ?');
+        values.push(updates.name);
+      }
+      
+      if (updates.description !== undefined) {
+        dbFields.push('description = ?');
+        values.push(updates.description);
+      }
+      
+      if (updates.hookSize !== undefined) {
+        dbFields.push('hook_size = ?');
+        values.push(updates.hookSize);
+      }
+      
+      if (updates.yarnType !== undefined) {
+        dbFields.push('yarn_type = ?');
+        values.push(updates.yarnType);
+      }
+      
+      if (updates.color !== undefined) {
+        dbFields.push('color = ?');
+        values.push(updates.color);
+      }
+      
+      if (updates.targetStitches !== undefined) {
+        dbFields.push('target_stitches = ?');
+        values.push(updates.targetStitches);
+      }
+      
+      if (updates.targetRows !== undefined) {
+        dbFields.push('target_rows = ?');
+        values.push(updates.targetRows);
+      }
+      
+      if (updates.patternUrl !== undefined) {
+        dbFields.push('pattern_url = ?');
+        values.push(updates.patternUrl);
+      }
+      
+      if (updates.notes !== undefined) {
+        dbFields.push('notes = ?');
+        values.push(updates.notes);
+      }
+      
+      if (updates.status !== undefined) {
+        dbFields.push('status = ?');
+        values.push(updates.status);
+      }
+      
+      if (updates.stitches !== undefined) {
+        dbFields.push('stitches = ?');
+        values.push(updates.stitches);
+      }
+      
+      if (updates.rows !== undefined) {
+        dbFields.push('rows = ?');
+        values.push(updates.rows);
+      }
+      
+      if (dbFields.length === 0) {
+        return { success: false, message: 'Aucune mise à jour à effectuer' };
+      }
+      
+      dbFields.push('updated_at = CURRENT_TIMESTAMP');
+      
+      values.push(projectId);
+      
+      const sql = `UPDATE projects SET ${dbFields.join(', ')} WHERE id = ?`;
+      
+      await this.executeSql(sql, values);
+      
+      return { 
+        success: true, 
+        message: 'Projet mis à jour avec succès' 
+      };
+      
+    } catch (error) {
+      console.error('Erreur mise à jour projet:', error);
+      return { 
+        success: false, 
+        message: 'Erreur mise à jour projet: ' + error.message 
+      };
+    }
+  }
+
   async createProject(userId, projectData) {
     try {
       await this.ensureInitialized();
@@ -130,8 +267,8 @@ class DatabaseService {
       const result = await this.executeSql(
         `INSERT INTO projects (
           user_id, name, description, hook_size, yarn_type, color,
-          target_stitches, target_rows, pattern_url, notes, status
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          target_stitches, target_rows, pattern_url, notes, stitches, rows, status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           userId,
           projectData.name,
@@ -143,15 +280,50 @@ class DatabaseService {
           projectData.targetRows || null,
           projectData.patternUrl || '',
           projectData.notes || '',
+          projectData.stitches || 0,
+          projectData.rows || 0,
           projectData.status || 'active'
         ]
       );
 
+      const projects = await this.query(
+        `SELECT * FROM projects WHERE id = ?`,
+        [result.lastInsertRowId]
+      );
+
+      if (projects.length > 0) {
+        const newProject = projects[0];
+        
+        return { 
+          success: true, 
+          project: newProject,
+          message: 'Projet créé avec succès'
+        };
+      }
+      
       return { 
         success: true, 
-        projectId: result.lastInsertRowId,
+        project: { 
+          id: result.lastInsertRowId,
+          user_id: userId,
+          name: projectData.name,
+          description: projectData.description || '',
+          hook_size: projectData.hookSize || '5.0',
+          yarn_type: projectData.yarnType || '',
+          color: projectData.color || '',
+          target_stitches: projectData.targetStitches || null,
+          target_rows: projectData.targetRows || null,
+          pattern_url: projectData.patternUrl || '',
+          notes: projectData.notes || '',
+          stitches: projectData.stitches || 0,
+          rows: projectData.rows || 0,
+          status: projectData.status || 'active',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        },
         message: 'Projet créé avec succès'
       };
+      
     } catch (error) {
       console.error('Erreur création projet:', error);
       return { 
@@ -161,7 +333,6 @@ class DatabaseService {
     }
   }
 
-  // Récupérer les projets d'un utilisateur
   async getUserProjects(userId) {
     try {
       await this.ensureInitialized();
@@ -187,7 +358,6 @@ class DatabaseService {
     }
   }
 
-  // Créer un utilisateur
   async createUser(email, password, name) {
     try {
       await this.ensureInitialized();
@@ -215,7 +385,6 @@ class DatabaseService {
     }
   }
 
-  // Récupérer un utilisateur par email
   async getUserByEmail(email) {
     try {
       await this.ensureInitialized();
@@ -243,7 +412,6 @@ class DatabaseService {
     }
   }
 
-  // Vérifier si la base est initialisée
   async checkDatabaseStatus() {
     try {
       await this.ensureInitialized();
@@ -268,6 +436,7 @@ class DatabaseService {
   }
 }
 
-// Export singleton instance
 const databaseService = new DatabaseService();
 export default databaseService;
+
+

@@ -13,15 +13,12 @@ import {
   Alert,
   ScrollView,
   ActivityIndicator,
-  Image, // ADDED: Import Image component
+  Image, 
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 
-// ADDED: Import your Mainlogo image
-// Assuming your Mainlogo is in the assets folder with extension .png, .jpg, or .jpeg
-// Adjust the path and extension based on your actual file
-// If assets is at project root
+
 import Mainlogo from '../../assets/Mainlogo.png';
 
 export default function LoginScreen({ navigation }) {
@@ -32,7 +29,7 @@ export default function LoginScreen({ navigation }) {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = async () => {
-    // Validation
+    
     if (!email || !password) {
       Alert.alert('Erreur', 'Veuillez remplir tous les champs');
       return;
@@ -50,7 +47,7 @@ export default function LoginScreen({ navigation }) {
       
       if (result.success) {
         Alert.alert('Succès', result.message);
-        // La navigation est automatique via le contexte
+        
       } else {
         Alert.alert('Erreur', result.message);
       }
@@ -213,10 +210,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 50,
   },
-  // ADDED: Style for the logo image
   logoImage: {
-    width: 120, // Adjust based on your logo size
-    height: 120, // Adjust based on your logo size
+    width: 120, 
+    height: 120, 
   },
   title: {
     fontSize: 36,

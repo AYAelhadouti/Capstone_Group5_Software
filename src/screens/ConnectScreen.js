@@ -18,7 +18,6 @@ export default function ConnectScreen() {
     
     bleService.scanForHook((device) => {
       setDevices(prev => {
-        // Avoid duplicates
         if (!prev.some(d => d.id === device.id)) {
           return [...prev, device];
         }
