@@ -45,13 +45,13 @@ class ProjectService {
 
       return { 
         success: true, 
-        message: 'Projet créé avec succès!',
+        message: 'Project created successfully!',
         project: newProject 
       };
 
     } catch (error) {
       console.error('Erreur création projet:', error);
-      return { success: false, message: 'Erreur lors de la création du projet' };
+      return { success: false, message: 'Error creating project' };
     }
   };
 
@@ -61,7 +61,7 @@ class ProjectService {
       const projectIndex = allProjects.findIndex(p => p.id === projectId);
 
       if (projectIndex === -1) {
-        return { success: false, message: 'Projet non trouvé' };
+        return { success: false, message: 'Project not found' };
       }
 
       allProjects[projectIndex] = {
@@ -74,13 +74,13 @@ class ProjectService {
 
       return { 
         success: true, 
-        message: 'Projet mis à jour',
+        message: 'Project updated',
         project: allProjects[projectIndex]
       };
 
     } catch (error) {
       console.error('Erreur mise à jour projet:', error);
-      return { success: false, message: 'Erreur mise à jour projet' };
+      return { success: false, message: 'Error updating project' };
     }
   };
 
@@ -96,12 +96,12 @@ class ProjectService {
 
       return { 
         success: true, 
-        message: 'Projet supprimé avec succès'
+        message: 'Project deleted successfully'
       };
 
     } catch (error) {
       console.error('Erreur suppression projet:', error);
-      return { success: false, message: 'Erreur suppression projet' };
+      return { success: false, message: 'Error deleting project' };
     }
   };
 
@@ -119,14 +119,14 @@ class ProjectService {
     try {
       const project = await this.getProjectById(projectId);
       if (!project) {
-        return { success: false, message: 'Projet non trouvé' };
+        return { success: false, message: 'Project not found' };
       }
 
       const updatedSessions = [...(project.sessions || []), sessionData];
       return await this.updateProject(projectId, { sessions: updatedSessions });
     } catch (error) {
       console.error('Erreur ajout session:', error);
-      return { success: false, message: 'Erreur ajout session' };
+      return { success: false, message: 'Error adding session' };
     }
   };
 

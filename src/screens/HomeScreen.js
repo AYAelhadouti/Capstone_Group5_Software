@@ -78,24 +78,24 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.content}>
           {currentUser ? (
             <>
-              <Text style={styles.welcome}>Bonjour, {currentUser.name}!</Text>
-              <Text style={styles.subtitle}>Prêt à commencer un nouveau projet?</Text>
+              <Text style={styles.welcome}>Hello, {currentUser.name}!</Text>
+              <Text style={styles.subtitle}>Ready to start a new project?</Text>
               
               {/* Vos statistiques (en premier) */}
               <View style={styles.statsCard}>
-                <Text style={styles.statsTitle}>Vos statistiques</Text>
+                <Text style={styles.statsTitle}>Your statistics</Text>
                 <View style={styles.statsRow}>
                   <View style={styles.stat}>
                     <Text style={styles.statNumber}>{currentUser.projects?.length || 0}</Text>
-                    <Text style={styles.statLabel}>Projets</Text>
+                    <Text style={styles.statLabel}>Projects</Text>
                   </View>
                   <View style={styles.stat}>
                     <Text style={styles.statNumber}>{currentUser.totalStitches || 0}</Text>
-                    <Text style={styles.statLabel}>Points</Text>
+                    <Text style={styles.statLabel}>Stitches</Text>
                   </View>
                   <View style={styles.stat}>
                     <Text style={styles.statNumber}>{currentUser.totalHours || 0}</Text>
-                    <Text style={styles.statLabel}>Heures</Text>
+                    <Text style={styles.statLabel}>Hours</Text>
                   </View>
                 </View>
               </View>
@@ -107,7 +107,7 @@ export default function HomeScreen({ navigation }) {
                   onPress={() => navigation.navigate('CreateProject')}
                 >
                   <MaterialCommunityIcons name="folder-plus" size={32} color="#f59cd4" />
-                  <Text style={styles.actionText}>Nouveau projet</Text>
+                  <Text style={styles.actionText}>New project</Text>
                 </TouchableOpacity>
                 
                 <TouchableOpacity 
@@ -115,7 +115,7 @@ export default function HomeScreen({ navigation }) {
                   onPress={() => navigation.navigate('Projects')}
                 >
                   <MaterialCommunityIcons name="view-list" size={32} color="#f59cd4" />
-                  <Text style={styles.actionText}>Mes projets</Text>
+                  <Text style={styles.actionText}>My projects</Text>
                 </TouchableOpacity>
                 
                 <TouchableOpacity 
@@ -123,7 +123,7 @@ export default function HomeScreen({ navigation }) {
                   onPress={() => navigation.navigate('Profile')}
                 >
                   <MaterialCommunityIcons name="account" size={32} color="#f59cd4" />
-                  <Text style={styles.actionText}>Mon profil</Text>
+                  <Text style={styles.actionText}>My profile</Text>
                 </TouchableOpacity>
               </View>
 
@@ -253,21 +253,21 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.notLoggedIn}>
               <Text style={styles.notLoggedInTitle}>SmartCrochet</Text>
               <Text style={styles.notLoggedInText}>
-                Connectez-vous pour commencer à compter vos points de crochet!
+                Sign in to start counting your crochet stitches!
               </Text>
               
               <TouchableOpacity 
                 style={styles.loginButton}
                 onPress={() => navigation.navigate('Login')}
               >
-                <Text style={styles.loginButtonText}>Se connecter</Text>
+                <Text style={styles.loginButtonText}>Sign in</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
                 style={styles.registerButton}
                 onPress={() => navigation.navigate('Register')}
               >
-                <Text style={styles.registerButtonText}>Créer un compte</Text>
+                <Text style={styles.registerButtonText}>Create an account</Text>
               </TouchableOpacity>
             </View>
           )}

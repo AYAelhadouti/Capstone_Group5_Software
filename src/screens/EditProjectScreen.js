@@ -80,16 +80,16 @@ export default function EditProjectScreen() {
               status: project.status || 'active'
             });
           } else {
-            Alert.alert('Erreur', 'Projet non trouvé');
+            Alert.alert('Error', 'Project not found');
             navigation.goBack();
           }
         } else {
-          Alert.alert('Erreur', 'ID de projet manquant');
+          Alert.alert('Error', 'Project ID missing');
           navigation.goBack();
         }
       } catch (error) {
         console.error('Erreur chargement projet:', error);
-        Alert.alert('Erreur', 'Impossible de charger le projet');
+        Alert.alert('Error', 'Unable to load project');
         navigation.goBack();
       } finally {
         setIsLoading(false);
@@ -101,12 +101,12 @@ export default function EditProjectScreen() {
 
   const handleUpdateProject = async () => {
     if (!formData.name.trim()) {
-      Alert.alert('Erreur', 'Le nom du projet est requis');
+      Alert.alert('Error', 'Project name is required');
       return;
     }
 
     if (!projectId) {
-      Alert.alert('Erreur', 'ID du projet manquant');
+      Alert.alert('Error', 'Project ID missing');
       return;
     }
 
@@ -131,8 +131,8 @@ export default function EditProjectScreen() {
       
       if (result.success) {
         Alert.alert(
-          'Succès',
-          'Projet mis à jour avec succès!',
+          'Success',
+          'Project updated successfully!',
           [
             { 
               text: 'OK', 
@@ -143,11 +143,11 @@ export default function EditProjectScreen() {
           ]
         );
       } else {
-        Alert.alert('Erreur', result.message || 'Erreur lors de la mise à jour');
+        Alert.alert('Error', result.message || 'Error updating project');
       }
     } catch (error) {
       console.error('Erreur mise à jour projet:', error);
-      Alert.alert('Erreur', 'Une erreur est survenue: ' + error.message);
+      Alert.alert('Error', 'An error occurred: ' + error.message);
     } finally {
       setIsUpdating(false);
     }
@@ -162,26 +162,26 @@ export default function EditProjectScreen() {
 
   const handleDeleteProject = () => {
     Alert.alert(
-      'Supprimer le projet',
-      'Êtes-vous sûr de vouloir supprimer ce projet ? Cette action est irréversible.',
+      'Delete project',
+      'Are you sure you want to delete this project? This action cannot be undone.',
       [
-        { text: 'Annuler', style: 'cancel' },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Supprimer',
+          text: 'Delete',
           style: 'destructive',
           onPress: async () => {
             try {
               const result = await deleteProject(projectId);
               if (result.success) {
-                Alert.alert('Succès', 'Projet supprimé!', [
+                Alert.alert('Success', 'Project deleted!', [
                   { text: 'OK', onPress: () => navigation.navigate('Projects') }
                 ]);
               } else {
-                Alert.alert('Erreur', result.message || 'Impossible de supprimer le projet');
+                Alert.alert('Error', result.message || 'Unable to delete project');
               }
             } catch (error) {
               console.error('Erreur suppression:', error);
-              Alert.alert('Erreur', 'Impossible de supprimer le projet');
+              Alert.alert('Error', 'Unable to delete project');
             }
           }
         }
@@ -201,7 +201,7 @@ export default function EditProjectScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#f59cd4" />
-          <Text style={styles.loadingText}>Chargement du projet...</Text>
+          <Text style={styles.loadingText}>Loading project...</Text>
         </View>
       </SafeAreaView>
     );
@@ -225,7 +225,7 @@ export default function EditProjectScreen() {
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
             </TouchableOpacity>
-            <Text style={styles.title}>Modifier le projet</Text>
+            <Text style={styles.title}>Edit project</Text>
             <TouchableOpacity 
               style={styles.deleteButton}
               onPress={handleDeleteProject}
@@ -237,12 +237,12 @@ export default function EditProjectScreen() {
 
           {/* Formulaire */}
           <View style={styles.form}>
-            {/* Nom du projet */}
+            {/* Project name */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Nom du projet *</Text>
+              <Text style={styles.label}>Project name *</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Nom du projet"
+                placeholder="Project name"
                 value={formData.name}
                 onChangeText={(value) => handleInputChange('name', value)}
                 editable={!isUpdating}
@@ -254,7 +254,7 @@ export default function EditProjectScreen() {
               <Text style={styles.label}>Description</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="Description du projet..."
+                placeholder="Project description..."
                 value={formData.description}
                 onChangeText={(value) => handleInputChange('description', value)}
                 multiline
@@ -263,9 +263,9 @@ export default function EditProjectScreen() {
               />
             </View>
 
-            {/* Taille de crochet */}
+            {/* Hook size */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Taille de crochet (mm)</Text>
+              <Text style={styles.label}>Hook size (mm)</Text>
               <ScrollView 
                 horizontal 
                 showsHorizontalScrollIndicator={false}
@@ -292,21 +292,21 @@ export default function EditProjectScreen() {
               </ScrollView>
             </View>
 
-            {/* Type de fil */}
+            {/* Yarn type */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Type de fil</Text>
+              <Text style={styles.label}>Yarn type</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Ex: Laine, Coton, Acrylique"
+                placeholder="Ex: Wool, Cotton, Acrylic"
                 value={formData.yarnType}
                 onChangeText={(value) => handleInputChange('yarnType', value)}
                 editable={!isUpdating}
               />
             </View>
 
-            {/* Couleur */}
+            {/* Color */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Couleur</Text>
+              <Text style={styles.label}>Color</Text>
               <ScrollView 
                 horizontal 
                 showsHorizontalScrollIndicator={false}
@@ -327,17 +327,17 @@ export default function EditProjectScreen() {
               </ScrollView>
               <TextInput
                 style={[styles.input, styles.marginTop]}
-                placeholder="Ou saisissez une couleur"
+                placeholder="Or enter a color"
                 value={formData.color}
                 onChangeText={(value) => handleInputChange('color', value)}
                 editable={!isUpdating}
               />
             </View>
 
-            {/* Objectifs */}
+            {/* Goals */}
             <View style={styles.row}>
               <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>Objectif points</Text>
+                <Text style={styles.label}>Target stitches</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="Ex: 1000"
@@ -349,7 +349,7 @@ export default function EditProjectScreen() {
               </View>
               
               <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>Objectif rangs</Text>
+                <Text style={styles.label}>Target rows</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="Ex: 50"
@@ -361,9 +361,9 @@ export default function EditProjectScreen() {
               </View>
             </View>
 
-            {/* Statut */}
+            {/* Status */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Statut du projet</Text>
+              <Text style={styles.label}>Project status</Text>
               <View style={styles.statusContainer}>
                 <TouchableOpacity
                   style={[
@@ -377,7 +377,7 @@ export default function EditProjectScreen() {
                     styles.statusButtonText,
                     formData.status === 'active' && styles.statusButtonTextActive
                   ]}>
-                    Actif
+                    Active
                   </Text>
                 </TouchableOpacity>
                 
@@ -393,15 +393,15 @@ export default function EditProjectScreen() {
                     styles.statusButtonText,
                     formData.status === 'completed' && styles.statusButtonTextCompleted
                   ]}>
-                    Terminé
+                    Completed
                   </Text>
                 </TouchableOpacity>
               </View>
             </View>
 
-            {/* Lien du modèle */}
+            {/* Pattern link */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Lien du modèle (optionnel)</Text>
+              <Text style={styles.label}>Pattern link (optional)</Text>
               <TextInput
                 style={styles.input}
                 placeholder="https://..."
@@ -413,10 +413,10 @@ export default function EditProjectScreen() {
 
             {/* Notes */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Notes supplémentaires</Text>
+              <Text style={styles.label}>Additional notes</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="Ajoutez des notes ici..."
+                placeholder="Add notes here..."
                 value={formData.notes}
                 onChangeText={(value) => handleInputChange('notes', value)}
                 multiline
@@ -425,14 +425,14 @@ export default function EditProjectScreen() {
               />
             </View>
 
-            {/* Boutons d'action */}
+            {/* Action buttons */}
             <View style={styles.actionButtons}>
               <TouchableOpacity 
                 style={[styles.cancelButton, isUpdating && styles.buttonDisabled]}
                 onPress={() => navigation.goBack()}
                 disabled={isUpdating}
               >
-                <Text style={styles.cancelButtonText}>Annuler</Text>
+                <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
@@ -441,11 +441,11 @@ export default function EditProjectScreen() {
                 disabled={isUpdating || !formData.name.trim()}
               >
                 {isUpdating ? (
-                  <Text style={styles.updateButtonText}>Mise à jour...</Text>
+                  <Text style={styles.updateButtonText}>Updating...</Text>
                 ) : (
                   <>
                     <MaterialCommunityIcons name="check" size={20} color="#fff" />
-                    <Text style={styles.updateButtonText}>Mettre à jour</Text>
+                    <Text style={styles.updateButtonText}>Update</Text>
                   </>
                 )}
               </TouchableOpacity>

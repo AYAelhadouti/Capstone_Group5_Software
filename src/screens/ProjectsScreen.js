@@ -33,12 +33,12 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
         onPress={() => {
           swipeableRef.current?.close();
           Alert.alert(
-            'Supprimer le projet',
-            `Êtes-vous sûr de vouloir supprimer "${item.name}" ?`,
+            'Delete project',
+            `Are you sure you want to delete "${item.name}" ?`,
             [
-              { text: 'Annuler', style: 'cancel' },
+              { text: 'Cancel', style: 'cancel' },
               {
-                text: 'Supprimer',
+                text: 'Delete',
                 style: 'destructive',
                 onPress: () => {
                   onDelete(item.id);
@@ -62,17 +62,17 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
         style={styles.projectTouchable}
         onLongPress={() => {
           Alert.alert(
-            'Options du projet',
-            `Que voulez-vous faire avec "${item.name}" ?`,
+            'Project options',
+            `What would you like to do with "${item.name}" ?`,
             [
-              { text: 'Annuler', style: 'cancel' },
+              { text: 'Cancel', style: 'cancel' },
               {
-                text: 'Supprimer',
+                text: 'Delete',
                 style: 'destructive',
                 onPress: () => onDelete(item.id),
               },
               { 
-                text: 'Éditer', 
+                text: 'Edit', 
                 onPress: () => navigation.navigate('EditProject', { projectId: item.id })
               },
             ]
@@ -101,11 +101,11 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
         <View style={styles.projectStats}>
           <View style={styles.statItem}>
             <MaterialCommunityIcons name="needle" size={16} color="#666" />
-            <Text style={styles.statText}>{item.stitches || 0} points</Text>
+            <Text style={styles.statText}>{item.stitches || 0} stitches</Text>
           </View>
           <View style={styles.statItem}>
             <MaterialCommunityIcons name="format-line-spacing" size={16} color="#666" />
-            <Text style={styles.statText}>{item.rows || 0} rangs</Text>
+            <Text style={styles.statText}>{item.rows || 0} rows</Text>
           </View>
           <View style={styles.statItem}>
             <MaterialCommunityIcons name="calendar" size={16} color="#666" />
@@ -121,12 +121,12 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
         style={styles.deleteButtonSmall}
         onPress={() => {
           Alert.alert(
-            'Supprimer le projet',
-            `Êtes-vous sûr de vouloir supprimer "${item.name}" ?`,
+            'Delete project',
+            `Are you sure you want to delete "${item.name}" ?`,
             [
-              { text: 'Annuler', style: 'cancel' },
+              { text: 'Cancel', style: 'cancel' },
               {
-                text: 'Supprimer',
+                text: 'Delete',
                 style: 'destructive',
                 onPress: () => onDelete(item.id),
               },
@@ -172,11 +172,11 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
             <View style={styles.projectStats}>
               <View style={styles.statItem}>
                 <MaterialCommunityIcons name="needle" size={16} color="#666" />
-                <Text style={styles.statText}>{item.stitches || 0} points</Text>
+                <Text style={styles.statText}>{item.stitches || 0} stitches</Text>
               </View>
               <View style={styles.statItem}>
                 <MaterialCommunityIcons name="format-line-spacing" size={16} color="#666" />
-                <Text style={styles.statText}>{item.rows || 0} rangs</Text>
+                <Text style={styles.statText}>{item.rows || 0} rows</Text>
               </View>
               <View style={styles.statItem}>
                 <MaterialCommunityIcons name="calendar" size={16} color="#666" />
@@ -202,12 +202,12 @@ export default function ProjectsScreen() {
     try {
       const result = await deleteProject(projectId);
       if (result.success) {
-        Alert.alert('Succès', 'Projet supprimé avec succès!');
+        Alert.alert('Success', 'Project deleted successfully!');
       } else {
-        Alert.alert('Erreur', result.message || 'Impossible de supprimer le projet');
+        Alert.alert('Error', result.message || 'Unable to delete the project');
       }
     } catch (error) {
-      Alert.alert('Erreur', 'Une erreur est survenue lors de la suppression');
+      Alert.alert('Error', 'An error occurred during deletion');
     }
   };
 
@@ -235,7 +235,7 @@ export default function ProjectsScreen() {
           <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
         </TouchableOpacity>
         
-        <Text style={styles.headerTitle}>Mes Projets</Text>
+        <Text style={styles.headerTitle}>My Projects</Text>
         
         <TouchableOpacity 
           style={styles.addButton}
@@ -248,45 +248,45 @@ export default function ProjectsScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Section Actions Rapides */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Actions Rapides</Text>
+          <Text style={styles.sectionTitle}>Quick actions</Text>
           <View style={styles.actionsContainer}>
             <TouchableOpacity 
               style={styles.actionButton}
               onPress={() => navigation.navigate('CreateProject')}
             >
               <MaterialCommunityIcons name="plus-circle" size={28} color="#f59cd4" />
-              <Text style={styles.actionText}>Nouveau projet</Text>
+              <Text style={styles.actionText}>New project</Text>
             </TouchableOpacity>
             
             <TouchableOpacity 
               style={styles.actionButton}
               onPress={() => {
                 Alert.alert(
-                  'Partager',
-                  'Que souhaitez-vous partager ?',
+                  'Share',
+                  'What do you want to share?',
                   [
-                    { text: 'Annuler', style: 'cancel' },
-                    { text: 'Tous les projets', onPress: () => alert('Partage de tous les projets') },
-                    { text: 'Projet sélectionné', onPress: () => alert('Sélectionnez un projet d\'abord') },
+                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'All projects', onPress: () => alert('Sharing all projects') },
+                    { text: 'Selected project', onPress: () => alert('Select a project first') },
                   ]
                 );
               }}
             >
               <MaterialCommunityIcons name="share-variant" size={28} color="#f59cd4" />
-              <Text style={styles.actionText}>Partager</Text>
+              <Text style={styles.actionText}>Share</Text>
             </TouchableOpacity>
             
             <TouchableOpacity 
               style={styles.actionButton}
-              onPress={() => navigation.navigate('SessionHistory')}
+              onPress={() => navigation.navigate('Session History')}
             >
               <MaterialCommunityIcons name="history" size={28} color="#f59cd4" />
-              <Text style={styles.actionText}>Historique</Text>
+              <Text style={styles.actionText}>History</Text>
             </TouchableOpacity>
             
             <TouchableOpacity 
               style={styles.actionButton}
-              onPress={() => alert('Session en cours')}
+              onPress={() => alert('Current session')}
             >
               <MaterialCommunityIcons name="play-circle" size={28} color="#f59cd4" />
               <Text style={styles.actionText}>Session</Text>
@@ -297,10 +297,10 @@ export default function ProjectsScreen() {
         {/* Section Projets */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Mes Projets ({projects.length})</Text>
+            <Text style={styles.sectionTitle}>My Projects ({projects.length})</Text>
             <TouchableOpacity 
               style={styles.filterButton}
-              onPress={() => alert('Filtrer')}
+              onPress={() => alert('Filter')}
             >
               <MaterialCommunityIcons name="filter" size={20} color="#f59cd4" />
             </TouchableOpacity>
@@ -309,21 +309,21 @@ export default function ProjectsScreen() {
           {isLoading ? (
             <View style={styles.loadingContainer}>
               <MaterialCommunityIcons name="loading" size={40} color="#f59cd4" />
-              <Text style={styles.loadingText}>Chargement des projets...</Text>
+              <Text style={styles.loadingText}>Loading projects...</Text>
             </View>
           ) : projects.length === 0 ? (
             <View style={styles.emptyContainer}>
               <MaterialCommunityIcons name="folder-open" size={80} color="#ddd" />
-              <Text style={styles.emptyTitle}>Aucun projet</Text>
+              <Text style={styles.emptyTitle}>No projects</Text>
               <Text style={styles.emptyText}>
-                Créez votre premier projet pour commencer à compter vos points!
+                Create your first project to start counting your stitches!
               </Text>
               <TouchableOpacity 
                 style={styles.createButton}
                 onPress={() => navigation.navigate('CreateProject')}
               >
                 <MaterialCommunityIcons name="plus" size={20} color="#fff" />
-                <Text style={styles.createButtonText}>Créer un projet</Text>
+                <Text style={styles.createButtonText}>Create a project</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -343,26 +343,26 @@ export default function ProjectsScreen() {
         {/* Section Statistiques Globales */}
         {projects.length > 0 && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Statistiques Globales</Text>
+            <Text style={styles.sectionTitle}>Global statistics</Text>
             <View style={styles.statsCard}>
               <View style={styles.statRow}>
                 <View style={styles.statBox}>
                   <Text style={styles.statNumber}>
                     {projects.reduce((total, project) => total + (project.stitches || 0), 0)}
                   </Text>
-                  <Text style={styles.statLabel}>Points totaux</Text>
+                  <Text style={styles.statLabel}>Total stitches</Text>
                 </View>
                 <View style={styles.statBox}>
                   <Text style={styles.statNumber}>
                     {projects.reduce((total, project) => total + (project.rows || 0), 0)}
                   </Text>
-                  <Text style={styles.statLabel}>Rangs totaux</Text>
+                  <Text style={styles.statLabel}>Total rows</Text>
                 </View>
                 <View style={styles.statBox}>
                   <Text style={styles.statNumber}>
                     {projects.filter(p => p.status === 'active').length}
                   </Text>
-                  <Text style={styles.statLabel}>Projets actifs</Text>
+                  <Text style={styles.statLabel}>Active projects</Text>
                 </View>
               </View>
             </View>
@@ -372,14 +372,14 @@ export default function ProjectsScreen() {
         {/* Section Notes */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Notes Récentes</Text>
+            <Text style={styles.sectionTitle}>Recent notes</Text>
             <TouchableOpacity>
-              <Text style={styles.addButton}>+ Ajouter</Text>
+              <Text style={styles.addButton}>+ Add</Text>
             </TouchableOpacity>
           </View>
           <View style={styles.notesCard}>
             <MaterialCommunityIcons name="note-text" size={40} color="#ddd" />
-            <Text style={styles.noDataText}>Aucune note récente</Text>
+            <Text style={styles.noDataText}>No recent notes</Text>
           </View>
         </View>
       </ScrollView>

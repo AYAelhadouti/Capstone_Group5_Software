@@ -31,12 +31,12 @@ export default function LoginScreen({ navigation }) {
   const handleLogin = async () => {
     
     if (!email || !password) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+      Alert.alert('Error', 'Please fill in all fields');
       return;
     }
 
     if (!email.includes('@') || !email.includes('.')) {
-      Alert.alert('Erreur', 'Veuillez entrer un email valide');
+      Alert.alert('Error', 'Please enter a valid email');
       return;
     }
 
@@ -46,13 +46,13 @@ export default function LoginScreen({ navigation }) {
       const result = await login(email, password);
       
       if (result.success) {
-        Alert.alert('Succès', result.message);
+        Alert.alert('Success', result.message);
         
       } else {
-        Alert.alert('Erreur', result.message);
+        Alert.alert('Error', result.message);
       }
     } catch (error) {
-      Alert.alert('Erreur', 'Une erreur est survenue');
+      Alert.alert('Error', 'An error occurred');
     } finally {
       setIsLoading(false);
     }
@@ -60,14 +60,14 @@ export default function LoginScreen({ navigation }) {
 
   const handleForgotPassword = () => {
     Alert.alert(
-      'Mot de passe oublié',
-      'Entrez votre email pour réinitialiser votre mot de passe',
+      'Forgot password',
+      'Enter your email to reset your password',
       [
-        { text: 'Annuler', style: 'cancel' },
+        { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Envoyer',
+          text: 'Send',
           onPress: () => {
-            Alert.alert('Email envoyé', 'Vérifiez votre boîte mail');
+            Alert.alert('Email sent', 'Check your mailbox');
           }
         }
       ]
@@ -95,11 +95,11 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.subtitle}>Automated Stitch Counting</Text>
           </View>
 
-          {/* Formulaire de connexion */}
+          {/* Login form */}
           <View style={styles.form}>
-            <Text style={styles.formTitle}>Connexion</Text>
+            <Text style={styles.formTitle}>Sign in</Text>
             
-            {/* Champ Email */}
+            {/* Email field */}
             <View style={styles.inputContainer}>
               <MaterialCommunityIcons name="email" size={24} color="#666" style={styles.inputIcon} />
               <TextInput
@@ -115,12 +115,12 @@ export default function LoginScreen({ navigation }) {
               />
             </View>
 
-            {/* Champ Mot de passe */}
+            {/* Password field */}
             <View style={styles.inputContainer}>
               <MaterialCommunityIcons name="lock" size={24} color="#666" style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="Mot de passe"
+                placeholder="Password"
                 placeholderTextColor="#999"
                 value={password}
                 onChangeText={setPassword}
@@ -140,16 +140,16 @@ export default function LoginScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            {/* Mot de passe oublié */}
+            {/* Forgot password */}
             <TouchableOpacity 
               style={styles.forgotPassword} 
               onPress={handleForgotPassword}
               disabled={isLoading}
             >
-              <Text style={styles.forgotPasswordText}>Mot de passe oublié ?</Text>
+              <Text style={styles.forgotPasswordText}>Forgot password?</Text>
             </TouchableOpacity>
 
-            {/* Bouton Connexion */}
+            {/* Login button */}
             <TouchableOpacity 
               style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
               onPress={handleLogin}
@@ -160,26 +160,26 @@ export default function LoginScreen({ navigation }) {
               ) : (
                 <>
                   <MaterialCommunityIcons name="login" size={20} color="#fff" />
-                  <Text style={styles.loginButtonText}>Se connecter</Text>
+                  <Text style={styles.loginButtonText}>Sign in</Text>
                 </>
               )}
             </TouchableOpacity>
 
-            {/* Séparateur */}
+            {/* Separator */}
             <View style={styles.separator}>
               <View style={styles.separatorLine} />
-              <Text style={styles.separatorText}>OU</Text>
+              <Text style={styles.separatorText}>OR</Text>
               <View style={styles.separatorLine} />
             </View>
 
-            {/* Bouton Inscription */}
+            {/* Register button */}
             <TouchableOpacity 
               style={styles.registerButton}
               onPress={() => navigation.navigate('Register')}
               disabled={isLoading}
             >
               <MaterialCommunityIcons name="account-plus" size={20} color="#f59cd4" />
-              <Text style={styles.registerButtonText}>Créer un compte</Text>
+              <Text style={styles.registerButtonText}>Create an account</Text>
             </TouchableOpacity>
             
           </View>

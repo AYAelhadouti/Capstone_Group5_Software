@@ -20,17 +20,17 @@ export default function ProfileScreen() {
 
   const handleLogout = () => {
     Alert.alert(
-      'Déconnexion',
-      'Êtes-vous sûr de vouloir vous déconnecter ?',
+      'Sign out',
+      'Are you sure you want to sign out?',
       [
-        { text: 'Annuler', style: 'cancel' },
+        { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Déconnexion', 
+          text: 'Sign out', 
           style: 'destructive',
           onPress: async () => {
             const result = await logout();
             if (result.success) {
-              Alert.alert('Déconnecté', 'Vous avez été déconnecté avec succès');
+              Alert.alert('Signed out', 'You have been successfully signed out');
             }
           }
         },
@@ -39,11 +39,11 @@ export default function ProfileScreen() {
   };
 
   const handleEditProfile = () => {
-    Alert.alert('Modifier le profil', 'Fonctionnalité à venir!');
+    Alert.alert('Edit profile', 'Feature coming soon!');
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return 'Non disponible';
+    if (!dateString) return 'Not available';
     
     try {
       const date = new Date(dateString);
@@ -53,7 +53,7 @@ export default function ProfileScreen() {
         year: 'numeric'
       });
     } catch (error) {
-      return 'Date invalide';
+      return 'Invalid date';
     }
   };
 
@@ -82,12 +82,12 @@ export default function ProfileScreen() {
         <StatusBar barStyle="dark-content" backgroundColor="#fff" />
         <View style={styles.errorContainer}>
           <MaterialCommunityIcons name="alert-circle" size={64} color="#F44336" />
-          <Text style={styles.errorText}>Utilisateur non connecté</Text>
+          <Text style={styles.errorText}>User not signed in</Text>
           <TouchableOpacity 
             style={styles.loginButton}
             onPress={() => navigation.navigate('Login')}
           >
-            <Text style={styles.loginButtonText}>Se connecter</Text>
+            <Text style={styles.loginButtonText}>Sign in</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -99,7 +99,7 @@ export default function ProfileScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Header du profil */}
+        {/* Profile header */}
         <View style={styles.profileHeader}>
           <View style={styles.avatarContainer}>
             <View style={styles.avatar}>
@@ -110,119 +110,119 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           </View>
           
-          <Text style={styles.userName}>{currentUser.name || 'Utilisateur'}</Text>
-          <Text style={styles.userEmail}>{currentUser.email || 'Email non disponible'}</Text>
+          <Text style={styles.userName}>{currentUser.name || 'User'}</Text>
+          <Text style={styles.userEmail}>{currentUser.email || 'Email not available'}</Text>
           
           <View style={styles.statsContainer}>
             <View style={styles.statItem}>
               <Text style={styles.statNumber}>{stats.totalProjects}</Text>
-              <Text style={styles.statLabel}>Projets</Text>
+              <Text style={styles.statLabel}>Projects</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Text style={styles.statNumber}>{stats.totalStitches}</Text>
-              <Text style={styles.statLabel}>Points</Text>
+              <Text style={styles.statLabel}>Stitches</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Text style={styles.statNumber}>{stats.completedProjects}</Text>
-              <Text style={styles.statLabel}>Terminés</Text>
+              <Text style={styles.statLabel}>Completed</Text>
             </View>
           </View>
         </View>
 
-        {/* Section du compte */}
+        {/* Account section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Mon compte</Text>
+          <Text style={styles.sectionTitle}>My account</Text>
           
           <TouchableOpacity style={styles.menuItem} onPress={handleEditProfile}>
             <MaterialCommunityIcons name="account-edit" size={24} color="#666" />
-            <Text style={styles.menuText}>Modifier le profil</Text>
+            <Text style={styles.menuText}>Edit profile</Text>
             <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
           </TouchableOpacity>
           
-          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Changer mot de passe', 'Fonctionnalité à venir!')}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Change password', 'Feature coming soon!')}>
             <MaterialCommunityIcons name="lock" size={24} color="#666" />
-            <Text style={styles.menuText}>Changer le mot de passe</Text>
+            <Text style={styles.menuText}>Change password</Text>
             <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Notifications', 'Fonctionnalité à venir!')}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Notifications', 'Feature coming soon!')}>
             <MaterialCommunityIcons name="bell" size={24} color="#666" />
             <Text style={styles.menuText}>Notifications</Text>
             <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
           </TouchableOpacity>
         </View>
 
-        {/* Section des projets */}
+        {/* Projects section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Mes projets</Text>
+          <Text style={styles.sectionTitle}>My projects</Text>
           
-          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Projets', 'Fonctionnalité à venir!')}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Projects', 'Feature coming soon!')}>
             <MaterialCommunityIcons name="folder" size={24} color="#666" />
-            <Text style={styles.menuText}>Voir tous mes projets</Text>
+            <Text style={styles.menuText}>View all my projects</Text>
             <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
           </TouchableOpacity>
           
-          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Statistiques', 'Fonctionnalité à venir!')}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Statistics', 'Feature coming soon!')}>
             <MaterialCommunityIcons name="chart-bar" size={24} color="#666" />
-            <Text style={styles.menuText}>Statistiques détaillées</Text>
+            <Text style={styles.menuText}>Detailed statistics</Text>
             <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
           </TouchableOpacity>
         </View>
 
-        {/* Informations compte */}
+        {/* Account information */}
         <View style={styles.accountInfo}>
-          <Text style={styles.infoTitle}>Informations du compte</Text>
+          <Text style={styles.infoTitle}>Account information</Text>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Membre depuis:</Text>
+            <Text style={styles.infoLabel}>Member since:</Text>
             <Text style={styles.infoValue}>
               {formatDate(currentUser.createdAt || currentUser.created_at)}
             </Text>
           </View>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>ID utilisateur:</Text>
+            <Text style={styles.infoLabel}>User ID:</Text>
             <Text style={styles.infoValue}>
               {currentUser.id ? `USER-${currentUser.id.toString().padStart(6, '0')}` : 'N/A'}
             </Text>
           </View>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Email vérifié:</Text>
+            <Text style={styles.infoLabel}>Email verified:</Text>
             <View style={styles.verifiedBadge}>
               <MaterialCommunityIcons name="check-circle" size={16} color="#4CAF50" />
-              <Text style={styles.verifiedText}>Oui</Text>
+              <Text style={styles.verifiedText}>Yes</Text>
             </View>
           </View>
         </View>
 
-        {/* Section Aide */}
+        {/* Help & Support section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Aide & Support</Text>
+          <Text style={styles.sectionTitle}>Help & Support</Text>
           
-          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Aide', 'Fonctionnalité à venir!')}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Help', 'Feature coming soon!')}>
             <MaterialCommunityIcons name="help-circle" size={24} color="#666" />
-            <Text style={styles.menuText}>Centre d'aide</Text>
+            <Text style={styles.menuText}>Help center</Text>
             <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
           </TouchableOpacity>
           
-          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Contact', 'Fonctionnalité à venir!')}>
+          <TouchableOpacity style={styles.menuItem} onPress={() => Alert.alert('Contact', 'Feature coming soon!')}>
             <MaterialCommunityIcons name="email" size={24} color="#666" />
-            <Text style={styles.menuText}>Nous contacter</Text>
+            <Text style={styles.menuText}>Contact us</Text>
             <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
           </TouchableOpacity>
         </View>
 
-        {/* Bouton de déconnexion */}
+        {/* Logout button */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <MaterialCommunityIcons name="logout" size={24} color="#F44336" />
-          <Text style={styles.logoutText}>Se déconnecter</Text>
+          <Text style={styles.logoutText}>Sign out</Text>
         </TouchableOpacity>
 
         {/* Version */}
         <View style={styles.footer}>
           <Text style={styles.version}>SmartCrochet v1.0.0</Text>
-          <TouchableOpacity onPress={() => Alert.alert('Mentions légales', 'Fonctionnalité à venir!')}>
-            <Text style={styles.legalLink}>Mentions légales</Text>
+          <TouchableOpacity onPress={() => Alert.alert('Legal notice', 'Feature coming soon!')}>
+            <Text style={styles.legalLink}>Legal notice</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

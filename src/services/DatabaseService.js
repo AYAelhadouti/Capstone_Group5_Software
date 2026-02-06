@@ -152,7 +152,7 @@ class DatabaseService {
       
       return { 
         success: true, 
-        message: 'Projet supprimé avec succès',
+        message: 'Project deleted successfully',
         changes: result.changes 
       };
       
@@ -160,7 +160,7 @@ class DatabaseService {
       console.error('Erreur suppression projet:', error);
       return { 
         success: false, 
-        message: 'Erreur suppression projet: ' + error.message 
+        message: 'Error deleting project: ' + error.message 
       };
     }
   }
@@ -235,7 +235,7 @@ class DatabaseService {
       }
       
       if (dbFields.length === 0) {
-        return { success: false, message: 'Aucune mise à jour à effectuer' };
+        return { success: false, message: 'No updates to perform' };
       }
       
       dbFields.push('updated_at = CURRENT_TIMESTAMP');
@@ -248,14 +248,14 @@ class DatabaseService {
       
       return { 
         success: true, 
-        message: 'Projet mis à jour avec succès' 
+        message: 'Project updated successfully' 
       };
       
     } catch (error) {
       console.error('Erreur mise à jour projet:', error);
       return { 
         success: false, 
-        message: 'Erreur mise à jour projet: ' + error.message 
+        message: 'Error updating project: ' + error.message 
       };
     }
   }
@@ -297,7 +297,7 @@ class DatabaseService {
         return { 
           success: true, 
           project: newProject,
-          message: 'Projet créé avec succès'
+          message: 'Project created successfully'
         };
       }
       
@@ -321,14 +321,14 @@ class DatabaseService {
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
         },
-        message: 'Projet créé avec succès'
+        message: 'Project created successfully'
       };
       
     } catch (error) {
       console.error('Erreur création projet:', error);
       return { 
         success: false, 
-        message: 'Erreur création projet: ' + error.message 
+        message: 'Error creating project: ' + error.message 
       };
     }
   }
@@ -375,7 +375,7 @@ class DatabaseService {
       if (error.message.includes('UNIQUE')) {
         return { 
           success: false, 
-          message: 'Cet email est déjà utilisé' 
+          message: 'This email is already in use' 
         };
       }
       return { 
@@ -402,7 +402,7 @@ class DatabaseService {
       }
       return { 
         success: false, 
-        message: 'Utilisateur non trouvé' 
+        message: 'User not found' 
       };
     } catch (error) {
       return { 

@@ -52,12 +52,12 @@ export default function CreateProjectScreen({ navigation }) {
     }
 
     if (!formData.name.trim()) {
-      Alert.alert('Erreur', 'Veuillez donner un nom à votre projet');
+      Alert.alert('Error', 'Please give your project a name');
       return;
     }
 
     if (!currentUser) {
-      Alert.alert('Erreur', 'Vous devez être connecté pour créer un projet');
+      Alert.alert('Error', 'You must be logged in to create a project');
       return;
     }
 
@@ -88,11 +88,11 @@ export default function CreateProjectScreen({ navigation }) {
         console.log('✅ Projet créé:', result.project?.id);
         
         Alert.alert(
-          'Succès',
-          'Projet créé avec succès!',
+          'Success',
+          'Project created successfully!',
           [
             { 
-              text: 'Voir le projet', 
+              text: 'View project', 
               onPress: () => {
                 // ✅ NAVIGUER VERS LE DÉTAIL, PAS REMPLACER
                 navigation.navigate('ProjectDetail', {
@@ -102,7 +102,7 @@ export default function CreateProjectScreen({ navigation }) {
               }
             },
             { 
-              text: 'Créer un autre', 
+              text: 'Create another', 
               onPress: () => {
                 // Réinitialiser le formulaire
                 setFormData({
@@ -122,10 +122,10 @@ export default function CreateProjectScreen({ navigation }) {
           ]
         );
       } else {
-        Alert.alert('Erreur', result.message);
+        Alert.alert('Error', result.message);
       }
     } catch (error) {
-      Alert.alert('Erreur', 'Une erreur est survenue');
+      Alert.alert('Error', 'An error occurred');
       console.error('Erreur création projet:', error);
     } finally {
       setIsLoading(false);
@@ -166,18 +166,18 @@ export default function CreateProjectScreen({ navigation }) {
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
             </TouchableOpacity>
-            <Text style={styles.title}>Nouveau projet</Text>
+            <Text style={styles.title}>New project</Text>
             <View style={styles.headerSpacer} />
           </View>
 
           {/* Formulaire */}
           <View style={styles.form}>
-            {/* Nom du projet */}
+            {/* Project name */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Nom du projet *</Text>
+              <Text style={styles.label}>Project name *</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Ex: Écharpe d'hiver"
+                placeholder="Ex: Winter scarf"
                 value={formData.name}
                 onChangeText={(value) => handleInputChange('name', value)}
                 editable={!(isLoading || isSubmitting)}
@@ -189,7 +189,7 @@ export default function CreateProjectScreen({ navigation }) {
               <Text style={styles.label}>Description</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="Décrivez votre projet..."
+                placeholder="Describe your project..."
                 value={formData.description}
                 onChangeText={(value) => handleInputChange('description', value)}
                 multiline
@@ -198,9 +198,9 @@ export default function CreateProjectScreen({ navigation }) {
               />
             </View>
 
-            {/* Taille de crochet */}
+            {/* Hook size */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Taille de crochet (mm)</Text>
+              <Text style={styles.label}>Hook size (mm)</Text>
               <ScrollView 
                 horizontal 
                 showsHorizontalScrollIndicator={false}
@@ -228,21 +228,21 @@ export default function CreateProjectScreen({ navigation }) {
               </ScrollView>
             </View>
 
-            {/* Type de fil */}
+            {/* Yarn type */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Type de fil</Text>
+              <Text style={styles.label}>Yarn type</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Ex: Laine, Coton, Acrylique"
+                placeholder="Ex: Wool, Cotton, Acrylic"
                 value={formData.yarnType}
                 onChangeText={(value) => handleInputChange('yarnType', value)}
                 editable={!(isLoading || isSubmitting)}
               />
             </View>
 
-            {/* Couleur */}
+            {/* Color */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Couleur</Text>
+              <Text style={styles.label}>Color</Text>
               <ScrollView 
                 horizontal 
                 showsHorizontalScrollIndicator={false}
@@ -264,17 +264,17 @@ export default function CreateProjectScreen({ navigation }) {
               </ScrollView>
               <TextInput
                 style={[styles.input, styles.marginTop]}
-                placeholder="Ou saisissez une couleur"
+                placeholder="Or enter a color"
                 value={formData.color}
                 onChangeText={(value) => handleInputChange('color', value)}
                 editable={!(isLoading || isSubmitting)}
               />
             </View>
 
-            {/* Objectifs */}
+            {/* Goals */}
             <View style={styles.row}>
               <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>Objectif points</Text>
+                <Text style={styles.label}>Target stitches</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="Ex: 1000"
@@ -286,7 +286,7 @@ export default function CreateProjectScreen({ navigation }) {
               </View>
               
               <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>Objectif rangs</Text>
+                <Text style={styles.label}>Target rows</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="Ex: 50"
@@ -298,9 +298,9 @@ export default function CreateProjectScreen({ navigation }) {
               </View>
             </View>
 
-            {/* Lien du modèle */}
+            {/* Pattern link */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Lien du modèle (optionnel)</Text>
+              <Text style={styles.label}>Pattern link (optional)</Text>
               <TextInput
                 style={styles.input}
                 placeholder="https://..."
@@ -312,10 +312,10 @@ export default function CreateProjectScreen({ navigation }) {
 
             {/* Notes */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Notes supplémentaires</Text>
+              <Text style={styles.label}>Additional notes</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="Ajoutez des notes ici..."
+                placeholder="Add notes here..."
                 value={formData.notes}
                 onChangeText={(value) => handleInputChange('notes', value)}
                 multiline
@@ -336,41 +336,41 @@ export default function CreateProjectScreen({ navigation }) {
               {isLoading || isSubmitting ? (
                 <>
                   <ActivityIndicator color="#fff" size="small" />
-                  <Text style={styles.createButtonText}>Création en cours...</Text>
+                  <Text style={styles.createButtonText}>Creating...</Text>
                 </>
               ) : (
                 <>
                   <MaterialCommunityIcons name="plus-circle" size={20} color="#fff" />
-                  <Text style={styles.createButtonText}>Créer le projet</Text>
+                  <Text style={styles.createButtonText}>Create project</Text>
                 </>
               )}
             </TouchableOpacity>
           </View>
 
-          {/* Exemples de projets */}
+          {/* Project examples */}
           <View style={styles.examples}>
-            <Text style={styles.examplesTitle}>Idées de projets</Text>
+            <Text style={styles.examplesTitle}>Project ideas</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <TouchableOpacity 
                 style={[styles.exampleCard, (isLoading || isSubmitting) && styles.buttonDisabled]}
                 onPress={() => {
                   if (isLoading || isSubmitting) return;
                   setFormData({
-                    name: 'Écharpe rayée',
-                    description: 'Écharpe en laine avec rayures colorées',
+                    name: 'Striped scarf',
+                    description: 'Wool scarf with colored stripes',
                     hookSize: '6.0',
-                    yarnType: 'Laine',
+                    yarnType: 'Wool',
                     color: '#45B7D1',
                     targetStitches: '200',
                     targetRows: '60',
                     patternUrl: '',
-                    notes: 'Utiliser 2 couleurs alternées'
+                    notes: 'Use 2 alternating colors'
                   });
                 }}
                 disabled={isLoading || isSubmitting}
               >
                 <MaterialCommunityIcons name="scarf" size={32} color="#45B7D1" />
-                <Text style={styles.exampleText}>Écharpe</Text>
+                <Text style={styles.exampleText}>Scarf</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
@@ -378,21 +378,21 @@ export default function CreateProjectScreen({ navigation }) {
                 onPress={() => {
                   if (isLoading || isSubmitting) return;
                   setFormData({
-                    name: 'Couverture bébé',
-                    description: 'Petite couverture en coton doux',
+                    name: 'Baby blanket',
+                    description: 'Small soft cotton blanket',
                     hookSize: '4.0',
-                    yarnType: 'Coton',
+                    yarnType: 'Cotton',
                     color: '#FF6B6B',
                     targetStitches: '150',
                     targetRows: '80',
                     patternUrl: '',
-                    notes: 'Point de coquille'
+                    notes: 'Shell stitch'
                   });
                 }}
                 disabled={isLoading || isSubmitting}
               >
                 <MaterialCommunityIcons name="baby" size={32} color="#FF6B6B" />
-                <Text style={styles.exampleText}>Couverture</Text>
+                <Text style={styles.exampleText}>Blanket</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
@@ -400,15 +400,15 @@ export default function CreateProjectScreen({ navigation }) {
                 onPress={() => {
                   if (isLoading || isSubmitting) return;
                   setFormData({
-                    name: 'Amigurumi ours',
-                    description: 'Petit ours en peluche',
+                    name: 'Teddy bear amigurumi',
+                    description: 'Small stuffed bear',
                     hookSize: '3.0',
-                    yarnType: 'Acrylique',
+                    yarnType: 'Acrylic',
                     color: '#F7DC6F',
                     targetStitches: '500',
                     targetRows: '',
                     patternUrl: '',
-                    notes: 'Remplir avec fibre creuse'
+                    notes: 'Stuff with hollow fiber'
                   });
                 }}
                 disabled={isLoading || isSubmitting}

@@ -46,15 +46,15 @@ export default function ProjectDetailScreen() {
             setProject(foundProject);
             setLocalRowCount(foundProject.rows || foundProject.rowCount || 0);
           } else {
-            Alert.alert('Erreur', 'Projet non trouvé');
+            Alert.alert('Error', 'Project not found');
             navigation.goBack();
           }
         } else {
-          Alert.alert('Erreur', 'ID de projet manquant');
+          Alert.alert('Error', 'Project ID missing');
           navigation.goBack();
         }
       } catch (error) {
-        Alert.alert('Erreur', 'Impossible de charger le projet');
+        Alert.alert('Error', 'Unable to load project');
         console.error('Erreur chargement projet:', error);
       } finally {
         setIsLoading(false);
@@ -116,12 +116,12 @@ export default function ProjectDetailScreen() {
 
   const handleReset = () => {
     Alert.alert(
-      'Réinitialiser le compteur',
-      'Êtes-vous sûr de vouloir remettre le compteur de rangées à zéro?',
+      'Reset counter',
+      'Are you sure you want to reset the row counter to zero?',
       [
-        { text: 'Annuler', style: 'cancel' },
+        { text: 'Cancel', style: 'cancel' },
         { 
-          text: 'Réinitialiser', 
+          text: 'Reset', 
           style: 'destructive',
           onPress: async () => {
             setLocalRowCount(0);
@@ -161,7 +161,7 @@ export default function ProjectDetailScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color="#f59cd4" />
-          <Text style={styles.loadingText}>Chargement du projet...</Text>
+          <Text style={styles.loadingText}>Loading project...</Text>
         </View>
       </SafeAreaView>
     );
@@ -172,12 +172,12 @@ export default function ProjectDetailScreen() {
       <SafeAreaView style={styles.container}>
         <View style={styles.errorContainer}>
           <MaterialCommunityIcons name="alert-circle" size={60} color="#FF9800" />
-          <Text style={styles.errorText}>Projet non trouvé</Text>
+          <Text style={styles.errorText}>Project not found</Text>
           <TouchableOpacity 
             style={styles.backButtonLarge}
             onPress={() => navigation.goBack()}
           >
-            <Text style={styles.backButtonText}>Retour</Text>
+            <Text style={styles.backButtonText}>Back</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -202,7 +202,7 @@ export default function ProjectDetailScreen() {
         </TouchableOpacity>
         
         <Text style={styles.headerTitle} numberOfLines={1}>
-          {project.name || 'Nom du projet'}
+          {project.name || 'Project name'}
         </Text>
         
         <View style={styles.headerRight}>
@@ -221,7 +221,7 @@ export default function ProjectDetailScreen() {
       <ScrollView style={styles.content}>
         {/* Section du compteur de rangées - EN HAUT */}
         <View style={styles.counterSection}>
-          <Text style={styles.counterTitle}>Compteur de Rangées</Text>
+          <Text style={styles.counterTitle}>Row Counter</Text>
           
           {/* Ligne du haut : Bouton Ajouter et Nombre Total */}
           <View style={styles.topRow}>
@@ -244,29 +244,29 @@ export default function ProjectDetailScreen() {
                 styles.buttonText,
                 isPaused && styles.disabledText
               ]}>
-                Ajouter
+                Add
               </Text>
               <Text style={[
                 styles.buttonText,
                 isPaused && styles.disabledText
               ]}>
-                une rangée
+                Row
               </Text>
             </TouchableOpacity>
             
             {/* Affichage du nombre total de rangées (au centre) */}
             <View style={styles.totalRowsContainer}>
-              <Text style={styles.totalRowsLabel}>RANGÉES</Text>
+              <Text style={styles.totalRowsLabel}>ROWS</Text>
               <Text style={[
                 styles.totalRowsNumber,
                 isPaused && styles.pausedNumber
               ]}>
                 {localRowCount}
               </Text>
-              <Text style={styles.totalRowsLabel}>TOTALES</Text>
+              <Text style={styles.totalRowsLabel}>TOTAL</Text>
               {isPaused && (
                 <View style={styles.pausedIndicator}>
-                  <Text style={styles.pausedText}>PAUSE</Text>
+                  <Text style={styles.pausedText}>PAUSED</Text>
                 </View>
               )}
             </View>
@@ -290,7 +290,7 @@ export default function ProjectDetailScreen() {
                 styles.buttonText,
                 (localRowCount === 0 || isPaused) && styles.disabledText
               ]}>
-                Décrémenter
+                Decrease
               </Text>
             </TouchableOpacity>
           </View>
@@ -312,7 +312,7 @@ export default function ProjectDetailScreen() {
                 color="#fff" 
               />
               <Text style={styles.buttonText}>
-                {isPaused ? "Reprendre" : "Pause"}
+                {isPaused ? "Continue" : "Pause"}
               </Text>
             </TouchableOpacity>
             
@@ -335,7 +335,7 @@ export default function ProjectDetailScreen() {
                 styles.buttonText,
                 (localRowCount === 0 || isPaused) && styles.disabledText
               ]}>
-                Réinitialiser
+                Reset
               </Text>
             </TouchableOpacity>
           </View>
@@ -343,14 +343,14 @@ export default function ProjectDetailScreen() {
           {/* Informations supplémentaires */}
           <View style={styles.counterInfo}>
             <Text style={styles.infoText}>
-              Points totaux: {project.stitches || 0} points
+              Total stitches: {project.stitches || 0} stitches
             </Text>
             <Text style={styles.infoText}>
-              Points par rangée: {project.stitchesPerRow || 1} point(s)
+              Stitches per row: {project.stitchesPerRow || 1} stitch(es)
             </Text>
             {project.lastUpdated && (
               <Text style={styles.infoTextSmall}>
-                Dernière mise à jour: {new Date(project.lastUpdated).toLocaleString('fr-FR')}
+                Last updated: {new Date(project.lastUpdated).toLocaleString('en-US')}
               </Text>
             )}
           </View>
@@ -364,13 +364,13 @@ export default function ProjectDetailScreen() {
               { backgroundColor: (project.status || 'active') === 'active' ? '#4CAF50' : '#FF9800' }
             ]}>
               <Text style={styles.statusText}>
-                {(project.status || 'active') === 'active' ? 'Actif' : 'Terminé'}
+                {(project.status || 'active') === 'active' ? 'Active' : 'Completed'}
               </Text>
             </View>
             <Text style={styles.projectId}>ID: {project.id || 'N/A'}</Text>
           </View>
 
-          <Text style={styles.projectName}>{project.name || 'Nom du projet'}</Text>
+          <Text style={styles.projectName}>{project.name || 'Project name'}</Text>
           
           {project.description && (
             <View style={styles.descriptionSection}>
@@ -382,7 +382,7 @@ export default function ProjectDetailScreen() {
           <View style={styles.detailsGrid}>
             <View style={styles.detailItem}>
               <MaterialCommunityIcons name="calendar" size={20} color="#666" />
-              <Text style={styles.detailLabel}>Créé le</Text>
+              <Text style={styles.detailLabel}>Created</Text>
               <Text style={styles.detailValue}>
                 {(project.createdAt || project.created_at) 
                   ? new Date(project.createdAt || project.created_at).toLocaleDateString('fr-FR') 
@@ -392,13 +392,13 @@ export default function ProjectDetailScreen() {
 
             <View style={styles.detailItem}>
               <MaterialCommunityIcons name="account" size={20} color="#666" />
-              <Text style={styles.detailLabel}>Propriétaire</Text>
-              <Text style={styles.detailValue}>Vous</Text>
+              <Text style={styles.detailLabel}>Owner</Text>
+              <Text style={styles.detailValue}>You</Text>
             </View>
 
             <View style={styles.detailItem}>
               <MaterialCommunityIcons name="progress-clock" size={20} color="#666" />
-              <Text style={styles.detailLabel}>Progression</Text>
+              <Text style={styles.detailLabel}>Progress</Text>
               <Text style={styles.detailValue}>
                 {progressPercentage}%
               </Text>
@@ -407,33 +407,33 @@ export default function ProjectDetailScreen() {
 
           {/* Statistiques du projet */}
           <View style={styles.projectStatsSection}>
-            <Text style={styles.sectionTitle}>Statistiques</Text>
+            <Text style={styles.sectionTitle}>Statistics</Text>
             <View style={styles.statsRow}>
               <View style={styles.statBox}>
                 <Text style={styles.statNumber}>{project.stitches || 0}</Text>
-                <Text style={styles.statLabel}>Points</Text>
+                <Text style={styles.statLabel}>Stitches</Text>
               </View>
               <View style={styles.statBox}>
                 <Text style={styles.statNumber}>{localRowCount}</Text>
-                <Text style={styles.statLabel}>Rangs</Text>
+                <Text style={styles.statLabel}>Rows</Text>
               </View>
               <View style={styles.statBox}>
                 <Text style={styles.statNumber}>
                   {project.targetStitches || project.target_stitches || '∞'}
                 </Text>
-                <Text style={styles.statLabel}>Objectif points</Text>
+                <Text style={styles.statLabel}>Target stitches</Text>
               </View>
             </View>
           </View>
         </View>
 
-        {/* Section Détails */}
+        {/* Project Details section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Détails du projet</Text>
+          <Text style={styles.sectionTitle}>Project details</Text>
           <View style={styles.detailsCard}>
             <View style={styles.detailRow}>
               <MaterialCommunityIcons name="needle" size={20} color="#666" />
-              <Text style={styles.detailLabelSmall}>Taille crochet:</Text>
+              <Text style={styles.detailLabelSmall}>Hook size:</Text>
               <Text style={styles.detailValueSmall}>
                 {project.hookSize || project.hook_size || '5.0'} mm
               </Text>
@@ -441,16 +441,16 @@ export default function ProjectDetailScreen() {
             
             <View style={styles.detailRow}>
               <MaterialCommunityIcons name="yarn" size={20} color="#666" />
-              <Text style={styles.detailLabelSmall}>Type de fil:</Text>
+              <Text style={styles.detailLabelSmall}>Yarn type:</Text>
               <Text style={styles.detailValueSmall}>
-                {project.yarnType || project.yarn_type || 'Non spécifié'}
+                {project.yarnType || project.yarn_type || 'Not specified'}
               </Text>
             </View>
             
             {(project.color) && (
               <View style={styles.detailRow}>
                 <MaterialCommunityIcons name="palette" size={20} color="#666" />
-                <Text style={styles.detailLabelSmall}>Couleur:</Text>
+                <Text style={styles.detailLabelSmall}>Color:</Text>
                 <View style={[styles.colorDot, { backgroundColor: project.color }]} />
                 <Text style={styles.detailValueSmall}>{project.color}</Text>
               </View>
@@ -459,7 +459,7 @@ export default function ProjectDetailScreen() {
             {(project.patternUrl || project.pattern_url) && (
               <View style={styles.detailRow}>
                 <MaterialCommunityIcons name="link" size={20} color="#666" />
-                <Text style={styles.detailLabelSmall}>Modèle:</Text>
+                <Text style={styles.detailLabelSmall}>Pattern:</Text>
                 <Text style={[styles.detailValueSmall, { color: '#2196F3' }]}>
                   {project.patternUrl || project.pattern_url}
                 </Text>
@@ -468,7 +468,7 @@ export default function ProjectDetailScreen() {
 
             <View style={styles.detailRow}>
               <MaterialCommunityIcons name="counter" size={20} color="#666" />
-              <Text style={styles.detailLabelSmall}>Points/rangée:</Text>
+              <Text style={styles.detailLabelSmall}>Stitches/row:</Text>
               <Text style={styles.detailValueSmall}>
                 {project.stitchesPerRow || 1}
               </Text>
@@ -476,7 +476,7 @@ export default function ProjectDetailScreen() {
           </View>
         </View>
 
-        {/* Section Notes */}
+        {/* Notes section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Notes</Text>
@@ -486,8 +486,8 @@ export default function ProjectDetailScreen() {
               <Text style={styles.notesText}>{project.notes}</Text>
             ) : (
               <>
-                <Text style={styles.noDataText}>Aucune note pour le moment</Text>
-                <Text style={styles.hintText}>Ajoutez des notes importantes sur votre projet</Text>
+                <Text style={styles.noDataText}>No notes yet</Text>
+                <Text style={styles.hintText}>Add important notes about your project</Text>
               </>
             )}
           </View>

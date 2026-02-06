@@ -43,7 +43,7 @@ export default function RegisterScreen({ navigation }) {
   const validateGmail = (email) => {
     // 1. Vérifier si le champ est vide
     if (!email.trim()) {
-      setErrors(prev => ({ ...prev, email: 'L\'email est requis' }));
+      setErrors(prev => ({ ...prev, email: 'Email is required' }));
       setIsEmailValid(false);
       return false;
     }
@@ -51,7 +51,7 @@ export default function RegisterScreen({ navigation }) {
     // 2. Vérifier le format basique
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setErrors(prev => ({ ...prev, email: 'Format d\'email invalide' }));
+      setErrors(prev => ({ ...prev, email: 'Invalid email format' }));
       setIsEmailValid(false);
       return false;
     }
@@ -63,7 +63,7 @@ export default function RegisterScreen({ navigation }) {
     if (!lowerEmail.endsWith('@gmail.com')) {
       setErrors(prev => ({ 
         ...prev, 
-        email: 'Seules les adresses Gmail sont acceptées (ex: votrenom@gmail.com)' 
+        email: 'Only Gmail addresses are accepted (ex: yourname@gmail.com)' 
       }));
       setIsEmailValid(false);
       return false;
@@ -76,7 +76,7 @@ export default function RegisterScreen({ navigation }) {
     if (username.length < 6) {
       setErrors(prev => ({ 
         ...prev, 
-        email: 'Le nom d\'utilisateur Gmail doit contenir au moins 6 caractères' 
+        email: 'Gmail username must be at least 6 characters long' 
       }));
       setIsEmailValid(false);
       return false;
@@ -85,7 +85,7 @@ export default function RegisterScreen({ navigation }) {
     if (username.length > 30) {
       setErrors(prev => ({ 
         ...prev, 
-        email: 'Le nom d\'utilisateur Gmail ne peut pas dépasser 30 caractères' 
+        email: 'Gmail username cannot exceed 30 characters' 
       }));
       setIsEmailValid(false);
       return false;
@@ -96,7 +96,7 @@ export default function RegisterScreen({ navigation }) {
     if (!usernameRegex.test(username)) {
       setErrors(prev => ({ 
         ...prev, 
-        email: 'Caractères autorisés: lettres (a-z), chiffres (0-9), points (.)' 
+        email: 'Allowed characters: letters (a-z), numbers (0-9), dots (.)' 
       }));
       setIsEmailValid(false);
       return false;
@@ -106,7 +106,7 @@ export default function RegisterScreen({ navigation }) {
     if (username.includes('..')) {
       setErrors(prev => ({ 
         ...prev, 
-        email: 'Les points ne peuvent pas être consécutifs' 
+        email: 'Dots cannot be consecutive' 
       }));
       setIsEmailValid(false);
       return false;
@@ -135,13 +135,13 @@ export default function RegisterScreen({ navigation }) {
     
     // Mettre à jour les messages d'erreur
     if (!nameValid) {
-      setErrors(prev => ({ ...prev, name: 'Le nom est requis' }));
+      setErrors(prev => ({ ...prev, name: 'Name is required' }));
     }
     
     if (!passwordValid) {
       setErrors(prev => ({ 
         ...prev, 
-        password: formData.password.length === 0 ? 'Le mot de passe est requis' : 'Minimum 6 caractères' 
+        password: formData.password.length === 0 ? 'Password is required' : 'Minimum 6 characters' 
       }));
     }
     
@@ -149,14 +149,14 @@ export default function RegisterScreen({ navigation }) {
       setErrors(prev => ({ 
         ...prev, 
         confirmPassword: formData.confirmPassword.length === 0 
-          ? 'Veuillez confirmer votre mot de passe' 
-          : 'Les mots de passe ne correspondent pas' 
+          ? 'Please confirm your password'
+          : 'Passwords do not match' 
       }));
     }
     
     // Si validation échoue
     if (!nameValid || !emailValid || !passwordValid || !confirmPasswordValid) {
-      Alert.alert('Erreur', 'Veuillez corriger les erreurs dans le formulaire');
+      Alert.alert('Error', 'Please correct the errors in the form');
       return;
     }
     
@@ -171,8 +171,8 @@ export default function RegisterScreen({ navigation }) {
       
       if (result.success) {
         Alert.alert(
-          'Succès', 
-          'Compte créé avec succès! Vous pouvez maintenant vous connecter.',
+          'Success', 
+          'Account created successfully! You can now sign in.',
           [
             { 
               text: 'OK', 
@@ -181,10 +181,10 @@ export default function RegisterScreen({ navigation }) {
           ]
         );
       } else {
-        Alert.alert('Erreur', result.message || 'Erreur lors de l\'inscription');
+        Alert.alert('Error', result.message || 'Error during registration');
       }
     } catch (error) {
-      Alert.alert('Erreur', 'Une erreur est survenue lors de l\'inscription');
+      Alert.alert('Error', 'An error occurred during registration');
       console.error('Erreur inscription:', error);
     } finally {
       setIsLoading(false);
@@ -205,14 +205,14 @@ export default function RegisterScreen({ navigation }) {
     // Validation simple des autres champs
     if (field === 'password') {
       if (value.length > 0 && value.length < 6) {
-        setErrors(prev => ({ ...prev, password: 'Minimum 6 caractères' }));
+        setErrors(prev => ({ ...prev, password: 'Minimum 6 characters' }));
       } else if (value.length >= 6) {
         setErrors(prev => ({ ...prev, password: '' }));
       }
       
       // Vérifier la correspondance avec la confirmation
       if (formData.confirmPassword && value !== formData.confirmPassword) {
-        setErrors(prev => ({ ...prev, confirmPassword: 'Les mots de passe ne correspondent pas' }));
+        setErrors(prev => ({ ...prev, confirmPassword: 'Passwords do not match' }));
       } else if (formData.confirmPassword && value === formData.confirmPassword) {
         setErrors(prev => ({ ...prev, confirmPassword: '' }));
       }
@@ -220,7 +220,7 @@ export default function RegisterScreen({ navigation }) {
     
     if (field === 'confirmPassword') {
       if (value && value !== formData.password) {
-        setErrors(prev => ({ ...prev, confirmPassword: 'Les mots de passe ne correspondent pas' }));
+        setErrors(prev => ({ ...prev, confirmPassword: 'Passwords do not match' }));
       } else if (value && value === formData.password) {
         setErrors(prev => ({ ...prev, confirmPassword: '' }));
       }
@@ -253,7 +253,7 @@ export default function RegisterScreen({ navigation }) {
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
             </TouchableOpacity>
-            <Text style={styles.title}>Créer un compte</Text>
+            <Text style={styles.title}>Create an account</Text>
             <View style={styles.headerSpacer} />
           </View>
 
@@ -261,10 +261,10 @@ export default function RegisterScreen({ navigation }) {
           <View style={styles.form}>
             {/* Nom */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Nom complet *</Text>
+              <Text style={styles.label}>Full name *</Text>
               <TextInput
                 style={[styles.input, errors.name && styles.inputError]}
-                placeholder="Votre nom"
+                placeholder="Your name"
                 value={formData.name}
                 onChangeText={(value) => handleInputChange('name', value)}
                 editable={!isLoading}
@@ -278,7 +278,7 @@ export default function RegisterScreen({ navigation }) {
               <View style={[styles.emailContainer, errors.email && styles.inputError]}>
                 <TextInput
                   style={styles.emailInput}
-                  placeholder="votrenom@gmail.com"
+                  placeholder="yourname@gmail.com"
                   value={formData.email}
                   onChangeText={(value) => handleInputChange('email', value)}
                   keyboardType="email-address"
@@ -304,21 +304,21 @@ export default function RegisterScreen({ navigation }) {
               {errors.email ? (
                 <Text style={styles.errorText}>{errors.email}</Text>
               ) : isEmailValid ? (
-                <Text style={styles.successText}>✓ Email Gmail valide</Text>
+                <Text style={styles.successText}>✓ Valid Gmail address</Text>
               ) : (
                 <Text style={styles.hintText}>
-                  Utilisez une adresse Gmail valide (ex: votrenom@gmail.com)
+                  Use a valid Gmail address (ex: yourname@gmail.com)
                 </Text>
               )}
             </View>
 
             {/* Mot de passe */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Mot de passe *</Text>
+              <Text style={styles.label}>Password *</Text>
               <View style={[styles.passwordContainer, errors.password && styles.inputError]}>
                 <TextInput
                   style={styles.passwordInput}
-                  placeholder="Minimum 6 caractères"
+                  placeholder="Minimum 6 characters"
                   value={formData.password}
                   onChangeText={(value) => handleInputChange('password', value)}
                   secureTextEntry={!showPassword}
@@ -339,7 +339,7 @@ export default function RegisterScreen({ navigation }) {
               {errors.password ? (
                 <Text style={styles.errorText}>{errors.password}</Text>
               ) : formData.password.length >= 6 ? (
-                <Text style={styles.successText}>✓ Mot de passe valide</Text>
+                <Text style={styles.successText}>✓ Valid password</Text>
               ) : (
                 <Text style={styles.hintText}>Minimum 6 caractères</Text>
               )}
@@ -347,11 +347,11 @@ export default function RegisterScreen({ navigation }) {
 
             {/* Confirmer mot de passe */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Confirmer le mot de passe *</Text>
+              <Text style={styles.label}>Confirm password *</Text>
               <View style={[styles.passwordContainer, errors.confirmPassword && styles.inputError]}>
                 <TextInput
                   style={styles.passwordInput}
-                  placeholder="Répétez votre mot de passe"
+                  placeholder="Repeat your password"
                   value={formData.confirmPassword}
                   onChangeText={(value) => handleInputChange('confirmPassword', value)}
                   secureTextEntry={!showConfirmPassword}
@@ -372,7 +372,7 @@ export default function RegisterScreen({ navigation }) {
               {errors.confirmPassword ? (
                 <Text style={styles.errorText}>{errors.confirmPassword}</Text>
               ) : formData.confirmPassword && formData.password === formData.confirmPassword ? (
-                <Text style={styles.successText}>✓ Les mots de passe correspondent</Text>
+                <Text style={styles.successText}>✓ Passwords match</Text>
               ) : null}
             </View>
 
@@ -390,7 +390,7 @@ export default function RegisterScreen({ navigation }) {
               ) : (
                 <>
                   <MaterialCommunityIcons name="account-plus" size={20} color="#fff" />
-                  <Text style={styles.registerButtonText}>S'inscrire</Text>
+                  <Text style={styles.registerButtonText}>Sign up</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -402,7 +402,7 @@ export default function RegisterScreen({ navigation }) {
               disabled={isLoading}
             >
               <Text style={styles.loginLinkText}>
-                Déjà un compte? <Text style={styles.loginLinkBold}>Se connecter</Text>
+                Already have an account? <Text style={styles.loginLinkBold}>Sign in</Text>
               </Text>
             </TouchableOpacity>
           </View>
