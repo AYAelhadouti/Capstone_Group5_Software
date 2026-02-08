@@ -1,4 +1,4 @@
-// src/screens/HomeScreen.js - VERSION AVEC ALERTE RESET ET BOUTONS GRISÉS EN PAUSE
+// src/screens/HomeScreen.js - VERSION AVEC REMOVE ET PAUSE/RESET DANS STITCH AREA
 import React from 'react';
 import {
   View,
@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   ScrollView,
   Alert,
+  TextInput,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
@@ -17,17 +18,34 @@ export default function HomeScreen({ navigation }) {
   const { currentUser } = useAuth();
   
   const [totalRows, setTotalRows] = React.useState(0);
+  const [totalStitches, setTotalStitches] = React.useState(0);
   const [isPaused, setIsPaused] = React.useState(false);
+  const [isEditingRows, setIsEditingRows] = React.useState(false);
+  const [isEditingStitches, setIsEditingStitches] = React.useState(false);
+  const [tempRowValue, setTempRowValue] = React.useState('0');
+  const [tempStitchValue, setTempStitchValue] = React.useState('0');
 
   const handleAddRow = () => {
     if (isPaused) return; 
     setTotalRows(prev => prev + 1);
   };
 
-  const handleDecrement = () => {
+  const handleRemoveRow = () => {
     if (isPaused) return; 
     if (totalRows > 0) {
       setTotalRows(prev => prev - 1);
+    }
+  };
+
+  const handleAddStitch = () => {
+    if (isPaused) return; 
+    setTotalStitches(prev => prev + 1);
+  };
+
+  const handleRemoveStitch = () => {
+    if (isPaused) return; 
+    if (totalStitches > 0) {
+      setTotalStitches(prev => prev - 1);
     }
   };
 
@@ -35,25 +53,58 @@ export default function HomeScreen({ navigation }) {
     setIsPaused(prev => !prev);
   };
 
-  const handleReset = () => {
+  const handleResetAll = () => {
     Alert.alert(
-      'Reset Counter',
-      'Are you sure you want to reset the row counter to zero?',
+      'Reset All Counters',
+      'Are you sure you want to reset both counters to zero?',
       [
         {
           text: 'Cancel',
           style: 'cancel',
         },
         {
-          text: 'Reset',
+          text: 'Reset All',
           style: 'destructive',
           onPress: () => {
             setTotalRows(0);
+            setTotalStitches(0);
             setIsPaused(false);
           },
         },
       ]
     );
+  };
+
+  const handleEditRows = () => {
+    if (isPaused) return;
+    setTempRowValue(totalRows.toString());
+    setIsEditingRows(true);
+  };
+
+  const handleSaveRows = () => {
+    const newValue = parseInt(tempRowValue) || 0;
+    setTotalRows(newValue);
+    setIsEditingRows(false);
+  };
+
+  const handleCancelEditRows = () => {
+    setIsEditingRows(false);
+  };
+
+  const handleEditStitches = () => {
+    if (isPaused) return;
+    setTempStitchValue(totalStitches.toString());
+    setIsEditingStitches(true);
+  };
+
+  const handleSaveStitches = () => {
+    const newValue = parseInt(tempStitchValue) || 0;
+    setTotalStitches(newValue);
+    setIsEditingStitches(false);
+  };
+
+  const handleCancelEditStitches = () => {
+    setIsEditingStitches(false);
   };
 
   return (
@@ -127,13 +178,13 @@ export default function HomeScreen({ navigation }) {
                 </TouchableOpacity>
               </View>
 
-              {/* Section des 4 boutons comme dans le screenshot - APRÈS les statistiques et les 3 boutons */}
+              {/* COMPTEUR DE RANGÉES (EN HAUT) */}
               <View style={styles.counterSection}>
-                <Text style={styles.counterTitle}>Rows Counter</Text>
+                <Text style={styles.counterTitle}>Row Counter</Text>
                 
                 {/* Ligne du haut : Bouton Ajouter et Nombre Total */}
                 <View style={styles.topRow}>
-                  {/* Bouton pour ajouter manuellement une rangée (à gauche) */}
+                  {/* Bouton pour ajouter une rangée (à gauche) */}
                   <TouchableOpacity 
                     style={[
                       styles.controlButton, 
@@ -162,31 +213,60 @@ export default function HomeScreen({ navigation }) {
                     </Text>
                   </TouchableOpacity>
                   
-                  {/* Affichage du nombre total de rangées (au centre) */}
-                  <View style={styles.totalRowsContainer}>
-                    <Text style={styles.totalRowsLabel}>TOTAL</Text>
-                    <Text style={[
-                      styles.totalRowsNumber,
-                      isPaused && styles.pausedNumber
-                    ]}>
-                      {totalRows}
-                    </Text>
-                    <Text style={styles.totalRowsLabel}>ROWS</Text>
-                    {isPaused && (
-                      <View style={styles.pausedIndicator}>
-                        <Text style={styles.pausedText}>PAUSED</Text>
+                  {/* Affichage du nombre total de rangées (au centre) - ÉDITABLE */}
+                  <TouchableOpacity 
+                    style={styles.totalContainer}
+                    onPress={handleEditRows}
+                    disabled={isPaused}
+                  >
+                    <Text style={styles.totalLabel}>TOTAL</Text>
+                    {isEditingRows ? (
+                      <View style={styles.editContainer}>
+                        <TextInput
+                          style={styles.editInput}
+                          value={tempRowValue}
+                          onChangeText={setTempRowValue}
+                          keyboardType="numeric"
+                          autoFocus
+                          maxLength={6}
+                        />
+                        <View style={styles.editButtons}>
+                          <TouchableOpacity 
+                            style={styles.saveButton} 
+                            onPress={handleSaveRows}
+                          >
+                            <Text style={styles.saveButtonText}>✓</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity 
+                            style={styles.cancelButton} 
+                            onPress={handleCancelEditRows}
+                          >
+                            <Text style={styles.cancelButtonText}>✗</Text>
+                          </TouchableOpacity>
+                        </View>
                       </View>
+                    ) : (
+                      <Text style={[
+                        styles.totalNumber,
+                        isPaused && styles.pausedNumber
+                      ]}>
+                        {totalRows}
+                      </Text>
                     )}
-                  </View>
+                    <Text style={styles.totalLabel}>ROWS</Text>
+                    {!isEditingRows && (
+                      <Text style={styles.editHint}>Tap to edit</Text>
+                    )}
+                  </TouchableOpacity>
                   
-                  {/* Bouton pour décrémenter (à droite) */}
+                  {/* Bouton remove row (à droite) */}
                   <TouchableOpacity 
                     style={[
                       styles.controlButton, 
-                      styles.decrementButton,
+                      styles.removeButton,
                       (totalRows === 0 || isPaused) && styles.disabledButton
                     ]}
-                    onPress={handleDecrement}
+                    onPress={handleRemoveRow}
                     disabled={totalRows === 0 || isPaused}
                   >
                     <MaterialCommunityIcons 
@@ -198,12 +278,130 @@ export default function HomeScreen({ navigation }) {
                       styles.buttonText,
                       (totalRows === 0 || isPaused) && styles.disabledText
                     ]}>
-                      Remove Row
+                      Remove
+                    </Text>
+                    <Text style={[
+                      styles.buttonText,
+                      (totalRows === 0 || isPaused) && styles.disabledText
+                    ]}>
+                      Row
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* COMPTEUR DE POINTS (EN BAS) AVEC PAUSE ET RESET ALL */}
+              <View style={[styles.counterSection, styles.stitchCounterSection]}>
+                <Text style={styles.counterTitle}>Stitch Counter</Text>
+                
+                {/* Ligne du haut : Bouton Ajouter et Nombre Total */}
+                <View style={styles.topRow}>
+                  {/* Bouton pour ajouter un point (à gauche) */}
+                  <TouchableOpacity 
+                    style={[
+                      styles.controlButton, 
+                      styles.addStitchButton,
+                      isPaused && styles.pausedButton
+                    ]}
+                    onPress={handleAddStitch}
+                    disabled={isPaused}
+                  >
+                    <MaterialCommunityIcons 
+                      name="plus-circle" 
+                      size={32} 
+                      color={isPaused ? "#ccc" : "#fff"} 
+                    />
+                    <Text style={[
+                      styles.buttonText,
+                      isPaused && styles.pausedButtonText
+                    ]}>
+                      Add
+                    </Text>
+                    <Text style={[
+                      styles.buttonText,
+                      isPaused && styles.pausedButtonText
+                    ]}>
+                      Stitch
+                    </Text>
+                  </TouchableOpacity>
+                  
+                  {/* Affichage du nombre total de points (au centre) - ÉDITABLE */}
+                  <TouchableOpacity 
+                    style={styles.totalContainer}
+                    onPress={handleEditStitches}
+                    disabled={isPaused}
+                  >
+                    <Text style={styles.totalLabel}>TOTAL</Text>
+                    {isEditingStitches ? (
+                      <View style={styles.editContainer}>
+                        <TextInput
+                          style={styles.editInput}
+                          value={tempStitchValue}
+                          onChangeText={setTempStitchValue}
+                          keyboardType="numeric"
+                          autoFocus
+                          maxLength={6}
+                        />
+                        <View style={styles.editButtons}>
+                          <TouchableOpacity 
+                            style={styles.saveButton} 
+                            onPress={handleSaveStitches}
+                          >
+                            <Text style={styles.saveButtonText}>✓</Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity 
+                            style={styles.cancelButton} 
+                            onPress={handleCancelEditStitches}
+                          >
+                            <Text style={styles.cancelButtonText}>✗</Text>
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    ) : (
+                      <Text style={[
+                        styles.totalNumber,
+                        isPaused && styles.pausedNumber
+                      ]}>
+                        {totalStitches}
+                      </Text>
+                    )}
+                    <Text style={styles.totalLabel}>STITCHES</Text>
+                    {!isEditingStitches && (
+                      <Text style={styles.editHint}>Tap to edit</Text>
+                    )}
+                  </TouchableOpacity>
+                  
+                  {/* Bouton remove stitch (à droite) */}
+                  <TouchableOpacity 
+                    style={[
+                      styles.controlButton, 
+                      styles.removeStitchButton,
+                      (totalStitches === 0 || isPaused) && styles.disabledButton
+                    ]}
+                    onPress={handleRemoveStitch}
+                    disabled={totalStitches === 0 || isPaused}
+                  >
+                    <MaterialCommunityIcons 
+                      name="minus-circle" 
+                      size={32} 
+                      color={(totalStitches === 0 || isPaused) ? "#aaa" : "#fff"} 
+                    />
+                    <Text style={[
+                      styles.buttonText,
+                      (totalStitches === 0 || isPaused) && styles.disabledText
+                    ]}>
+                      Remove
+                    </Text>
+                    <Text style={[
+                      styles.buttonText,
+                      (totalStitches === 0 || isPaused) && styles.disabledText
+                    ]}>
+                      Stitch
                     </Text>
                   </TouchableOpacity>
                 </View>
                 
-                {/* Ligne du bas : Boutons Pause et Reset */}
+                {/* Ligne du bas : Boutons Pause et Reset All */}
                 <View style={styles.bottomRow}>
                   {/* Bouton pause (à gauche) */}
                   <TouchableOpacity 
@@ -224,50 +422,67 @@ export default function HomeScreen({ navigation }) {
                     </Text>
                   </TouchableOpacity>
                   
-                  {/* Bouton reset (à droite) */}
+                  {/* Indicateur Pause (au centre) */}
+                  <View style={styles.pauseIndicatorContainer}>
+                    {isPaused && (
+                      <View style={styles.pausedIndicator}>
+                        <Text style={styles.pausedText}>PAUSED</Text>
+                      </View>
+                    )}
+                  </View>
+                  
+                  {/* Bouton reset all (à droite) */}
                   <TouchableOpacity 
                     style={[
                       styles.controlButton, 
-                      styles.resetButton,
-                      (totalRows === 0 || isPaused) && styles.disabledButton
+                      styles.resetAllButton,
+                      (totalRows === 0 && totalStitches === 0) && styles.disabledButton
                     ]}
-                    onPress={handleReset}
-                    disabled={totalRows === 0 || isPaused}
+                    onPress={handleResetAll}
+                    disabled={totalRows === 0 && totalStitches === 0}
                   >
                     <MaterialCommunityIcons 
-                      name="restart" 
+                      name="delete-sweep" 
                       size={32} 
-                      color={(totalRows === 0 || isPaused) ? "#aaa" : "#fff"} 
+                      color={(totalRows === 0 && totalStitches === 0) ? "#aaa" : "#fff"} 
                     />
                     <Text style={[
                       styles.buttonText,
-                      (totalRows === 0 || isPaused) && styles.disabledText
+                      (totalRows === 0 && totalStitches === 0) && styles.disabledText
                     ]}>
                       Reset
+                    </Text>
+                    <Text style={[
+                      styles.buttonText,
+                      (totalRows === 0 && totalStitches === 0) && styles.disabledText
+                    ]}>
+                      All
                     </Text>
                   </TouchableOpacity>
                 </View>
               </View>
+
+              
             </>
           ) : (
             <View style={styles.notLoggedIn}>
               <Text style={styles.notLoggedInTitle}>SmartCrochet</Text>
               <Text style={styles.notLoggedInText}>
-                Sign in to start counting your crochet stitches!
+                Connectez-vous pour commencer à compter vos points de crochet!
               </Text>
               
               <TouchableOpacity 
                 style={styles.loginButton}
                 onPress={() => navigation.navigate('Login')}
               >
-                <Text style={styles.loginButtonText}>Sign in</Text>
+                <Text style={styles.loginButtonText}>Se connecter</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
                 style={styles.registerButton}
                 onPress={() => navigation.navigate('Register')}
               >
-                <Text style={styles.registerButtonText}>Create an account</Text>
+                <Text style={styles.registerButtonText}>Créer un compte</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -316,7 +531,6 @@ const styles = StyleSheet.create({
     color: '#666',
     marginBottom: 30,
   },
-  
   statsCard: {
     backgroundColor: '#fff',
     borderRadius: 16,
@@ -351,12 +565,11 @@ const styles = StyleSheet.create({
     color: '#666',
     marginTop: 4,
   },
-  
   quickActions: {
     flexDirection: 'row',
     justifyContent: 'space-around',
     flexWrap: 'wrap',
-    marginBottom: 30,
+    marginBottom: 25,
     gap: 16,
   },
   actionButton: {
@@ -390,6 +603,9 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
+  stitchCounterSection: {
+    marginTop: 10,
+  },
   counterTitle: {
     fontSize: 18,
     fontWeight: '600',
@@ -401,89 +617,211 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 15,
   },
   bottomRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginTop: 15,
   },
   controlButton: {
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    paddingVertical: 15,
-    paddingHorizontal: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
     width: '30%',
     minHeight: 100,
   },
+  // Styles pour le compteur de rangées
   addButton: {
-    backgroundColor: '#a5eca8', 
+    backgroundColor: '#a5eca8',
   },
-  decrementButton: {
-    backgroundColor: '#fad69f', 
+  removeButton: {
+    backgroundColor: '#fa7d78',
   },
+  // Styles pour le compteur de points
+  addStitchButton: {
+    backgroundColor: '#a5eca8',
+  },
+  removeStitchButton: {
+    backgroundColor: '#fa7d78',
+  },
+  // Styles pour les boutons communs (dans stitch area)
   pauseButton: {
-    backgroundColor: '#b1d4f1', 
+    backgroundColor: '#b1d4f1',
   },
   pauseButtonActive: {
-    backgroundColor: '#a5eca8', 
+    backgroundColor: '#a5eca8',
   },
-  resetButton: {
-    backgroundColor: '#eaa9a4', 
+  resetAllButton: {
+    backgroundColor: '#fbd880',
   },
   disabledButton: {
     backgroundColor: '#e0e0e0',
   },
   pausedButton: {
-    backgroundColor: '#e0e0e0', 
+    backgroundColor: '#e0e0e0',
   },
-  totalRowsContainer: {
+  totalContainer: {
     alignItems: 'center',
     justifyContent: 'center',
     width: '35%',
+    paddingVertical: 10,
   },
-  totalRowsLabel: {
+  totalLabel: {
     fontSize: 12,
     color: '#666',
     fontWeight: '600',
     textTransform: 'uppercase',
     textAlign: 'center',
   },
-  totalRowsNumber: {
+  totalNumber: {
     fontSize: 48,
     fontWeight: 'bold',
     color: '#f59cd4',
     marginVertical: 5,
   },
   pausedNumber: {
-    color: '#ccc', 
+    color: '#ccc',
+  },
+  editHint: {
+    fontSize: 10,
+    color: '#999',
+    fontStyle: 'italic',
+    marginTop: 5,
+  },
+  editContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 5,
+  },
+  editInput: {
+    fontSize: 40,
+    fontWeight: 'bold',
+    color: '#f59cd4',
+    borderWidth: 2,
+    borderColor: '#f59cd4',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    textAlign: 'center',
+    minWidth: 100,
+    backgroundColor: '#fff',
+  },
+  editButtons: {
+    flexDirection: 'row',
+    marginTop: 8,
+    gap: 10,
+  },
+  saveButton: {
+    backgroundColor: '#4CAF50',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saveButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  cancelButton: {
+    backgroundColor: '#F44336',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
   buttonText: {
     color: '#fff',
     fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
-    marginTop: 8,
+    marginTop: 6,
   },
   pausedButtonText: {
-    color: '#aaa', 
+    color: '#aaa',
   },
   disabledText: {
     color: '#aaa',
   },
+  pauseIndicatorContainer: {
+    width: '35%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pausedIndicator: {
-    marginTop: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingHorizontal: 15,
+    paddingVertical: 6,
     backgroundColor: '#FF9800',
-    borderRadius: 12,
+    borderRadius: 15,
   },
   pausedText: {
     color: '#fff',
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: 'bold',
     textTransform: 'uppercase',
+  },
+  notesSection: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    marginTop: 10,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  notesHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  notesTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginLeft: 8,
+  },
+  notesContent: {
+    backgroundColor: '#F8F9FA',
+    borderRadius: 10,
+    padding: 15,
+  },
+  noteItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  noteText: {
+    fontSize: 14,
+    color: '#555',
+    marginLeft: 10,
+    flex: 1,
+  },
+  noteBold: {
+    fontWeight: '600',
+    color: '#333',
+  },
+  noteTip: {
+    fontSize: 12,
+    color: '#666',
+    fontStyle: 'italic',
+    marginTop: 15,
+    paddingTop: 15,
+    borderTopWidth: 1,
+    borderTopColor: '#E0E0E0',
   },
   notLoggedIn: {
     flex: 1,
