@@ -1,7 +1,7 @@
 // src/contexts/ProjectContext.js
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import { useAuth } from './AuthContext';
-import databaseService from '../services/DatabaseService';
+import databaseService from '../services/database/DatabaseService';
 
 const ProjectContext = createContext();
 
