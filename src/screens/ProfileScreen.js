@@ -181,12 +181,6 @@ export default function ProfileScreen() {
             </Text>
           </View>
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>User ID:</Text>
-            <Text style={styles.infoValue}>
-              {currentUser.id ? `USER-${currentUser.id.toString().padStart(6, '0')}` : 'N/A'}
-            </Text>
-          </View>
-          <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>Email verified:</Text>
             <View style={styles.verifiedBadge}>
               <MaterialCommunityIcons name="check-circle" size={16} color="#4CAF50" />

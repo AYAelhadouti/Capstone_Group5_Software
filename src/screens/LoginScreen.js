@@ -1,5 +1,5 @@
 // src/screens/LoginScreen.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,30 +13,36 @@ import {
   Alert,
   ScrollView,
   ActivityIndicator,
-  Image, 
+  Image,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 
-
 import Mainlogo from '../../assets/Mainlogo.png';
 
 export default function LoginScreen({ navigation }) {
-  const { login } = useAuth();
+  const { login, needsVerification, pendingEmail, resendVerificationEmail } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  // Pre-fill email if coming from verification screen
+  useEffect(() => {
+    if (pendingEmail) {
+      setEmail(pendingEmail);
+    }
+  }, [pendingEmail]);
 
   const handleLogin = async () => {
-    
     if (!email || !password) {
-      Alert.alert('Error', 'Please fill in all fields');
+      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
       return;
     }
 
     if (!email.includes('@') || !email.includes('.')) {
-      Alert.alert('Error', 'Please enter a valid email');
+      Alert.alert('Erreur', 'Veuillez entrer un email valide');
       return;
     }
 
@@ -46,31 +52,95 @@ export default function LoginScreen({ navigation }) {
       const result = await login(email, password);
       
       if (result.success) {
-        Alert.alert('Success', result.message);
-        
+        // Success - user is logged in and verified
+        Alert.alert('Succès', 'Connexion réussie!');
+        // Navigation will be handled by your app's main navigator
+        // based on the currentUser state in AuthContext
+      } else if (result.requiresVerification) {
+        // Email not verified - show specific message and offer options
+        Alert.alert(
+          'Email non vérifié',
+          'Veuillez vérifier votre email avant de vous connecter. Un lien de vérification a été envoyé à votre adresse.',
+          [
+            {
+              text: 'Renvoyer l\'email',
+              onPress: () => handleResendVerification(result.email || email),
+            },
+            {
+              text: 'Vérifier maintenant',
+              onPress: () => navigation.navigate('EmailVerification', { 
+                email: result.email || email 
+              }),
+            },
+            { text: 'OK', style: 'cancel' },
+          ]
+        );
       } else {
-        Alert.alert('Error', result.message);
+        // Other error (wrong password, etc.)
+        Alert.alert('Erreur', result.message || 'Erreur de connexion');
       }
     } catch (error) {
-      Alert.alert('Error', 'An error occurred');
+      Alert.alert('Erreur', 'Une erreur est survenue');
+      console.error('Login error:', error);
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleResendVerification = async (emailToResend) => {
+    if (!emailToResend) {
+      Alert.alert('Erreur', 'Email non spécifié');
+      return;
+    }
+
+    setResending(true);
+    try {
+      const result = await resendVerificationEmail(emailToResend);
+      if (result.success) {
+        Alert.alert(
+          'Email envoyé',
+          'Un nouvel email de vérification a été envoyé. Vérifiez votre boîte de réception.',
+          [
+            {
+              text: 'OK',
+              onPress: () => navigation.navigate('EmailVerification', { 
+                email: emailToResend 
+              }),
+            }
+          ]
+        );
+      } else {
+        Alert.alert('Erreur', result.message || 'Erreur lors de l\'envoi');
+      }
+    } catch (error) {
+      Alert.alert('Erreur', 'Impossible d\'envoyer l\'email');
+    } finally {
+      setResending(false);
+    }
+  };
+
   const handleForgotPassword = () => {
-    Alert.alert(
-      'Forgot password',
-      'Enter your email to reset your password',
+    Alert.prompt(
+      'Mot de passe oublié',
+      'Entrez votre email pour réinitialiser votre mot de passe',
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: 'Annuler', style: 'cancel' },
         {
-          text: 'Send',
-          onPress: () => {
-            Alert.alert('Email sent', 'Check your mailbox');
+          text: 'Envoyer',
+          onPress: async (email) => {
+            if (!email || !email.includes('@')) {
+              Alert.alert('Erreur', 'Email invalide');
+              return;
+            }
+            
+            // TODO: Implement password reset with Supabase
+            // This will be added in a separate update
+            Alert.alert('Info', 'Fonctionnalité à venir');
           }
         }
-      ]
+      ],
+      'plain-text',
+      email
     );
   };
 
@@ -85,7 +155,6 @@ export default function LoginScreen({ navigation }) {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Logo/Header */}
           <View style={styles.header}>
-            {/* CHANGED: Replaced MaterialCommunityIcons with your Mainlogo image */}
             <Image 
               source={Mainlogo} 
               style={styles.logoImage}
@@ -97,7 +166,7 @@ export default function LoginScreen({ navigation }) {
 
           {/* Login form */}
           <View style={styles.form}>
-            <Text style={styles.formTitle}>Sign in</Text>
+            <Text style={styles.formTitle}>Connexion</Text>
             
             {/* Email field */}
             <View style={styles.inputContainer}>
@@ -120,7 +189,7 @@ export default function LoginScreen({ navigation }) {
               <MaterialCommunityIcons name="lock" size={24} color="#666" style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="Password"
+                placeholder="Mot de passe"
                 placeholderTextColor="#999"
                 value={password}
                 onChangeText={setPassword}
@@ -146,8 +215,24 @@ export default function LoginScreen({ navigation }) {
               onPress={handleForgotPassword}
               disabled={isLoading}
             >
-              <Text style={styles.forgotPasswordText}>Forgot password?</Text>
+              <Text style={styles.forgotPasswordText}>Mot de passe oublié?</Text>
             </TouchableOpacity>
+
+            {/* Resend verification link - only shown if needsVerification */}
+            {needsVerification && pendingEmail && (
+              <View style={styles.verificationBanner}>
+                <MaterialCommunityIcons name="email-alert" size={20} color="#f59cd4" />
+                <Text style={styles.verificationText}>
+                  Email non vérifié. 
+                  <Text 
+                    style={styles.resendLink}
+                    onPress={() => handleResendVerification(pendingEmail)}
+                  >
+                    {' '}Renvoyer la vérification
+                  </Text>
+                </Text>
+              </View>
+            )}
 
             {/* Login button */}
             <TouchableOpacity 
@@ -160,7 +245,7 @@ export default function LoginScreen({ navigation }) {
               ) : (
                 <>
                   <MaterialCommunityIcons name="login" size={20} color="#fff" />
-                  <Text style={styles.loginButtonText}>Sign in</Text>
+                  <Text style={styles.loginButtonText}>Se connecter</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -168,7 +253,7 @@ export default function LoginScreen({ navigation }) {
             {/* Separator */}
             <View style={styles.separator}>
               <View style={styles.separatorLine} />
-              <Text style={styles.separatorText}>OR</Text>
+              <Text style={styles.separatorText}>OU</Text>
               <View style={styles.separatorLine} />
             </View>
 
@@ -179,15 +264,27 @@ export default function LoginScreen({ navigation }) {
               disabled={isLoading}
             >
               <MaterialCommunityIcons name="account-plus" size={20} color="#f59cd4" />
-              <Text style={styles.registerButtonText}>Create an account</Text>
+              <Text style={styles.registerButtonText}>Créer un compte</Text>
             </TouchableOpacity>
-            
-          </View>
 
-          {/* Informations */}
-          
+            {/* Verification info for new users */}
+            <View style={styles.infoBox}>
+              <MaterialCommunityIcons name="information" size={20} color="#f59cd4" />
+              <Text style={styles.infoText}>
+                Nouveau? Après votre inscription, vérifiez votre email pour activer votre compte.
+              </Text>
+            </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      {/* Loading overlay for resend */}
+      {resending && (
+        <View style={styles.loadingOverlay}>
+          <ActivityIndicator size="large" color="#f59cd4" />
+          <Text style={styles.loadingText}>Envoi de l'email...</Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -211,8 +308,8 @@ const styles = StyleSheet.create({
     marginBottom: 50,
   },
   logoImage: {
-    width: 120, 
-    height: 120, 
+    width: 120,
+    height: 120,
   },
   title: {
     fontSize: 36,
@@ -275,6 +372,25 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
   },
+  verificationBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFF3E0',
+    padding: 12,
+    borderRadius: 8,
+    marginBottom: 16,
+    gap: 8,
+  },
+  verificationText: {
+    flex: 1,
+    fontSize: 14,
+    color: '#E65100',
+  },
+  resendLink: {
+    color: '#f59cd4',
+    fontWeight: 'bold',
+    textDecorationLine: 'underline',
+  },
   loginButton: {
     backgroundColor: '#f59cd4',
     flexDirection: 'row',
@@ -324,28 +440,36 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
-  demoButton: {
-    alignItems: 'center',
-    padding: 12,
-  },
-  demoText: {
-    color: '#666',
-    fontSize: 14,
-    fontStyle: 'italic',
-  },
   infoBox: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     backgroundColor: '#F3E5F5',
     borderRadius: 12,
-    padding: 16,
-    marginTop: 24,
+    padding: 12,
+    marginTop: 16,
     gap: 12,
   },
   infoText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 13,
     color: '#5D4037',
-    lineHeight: 20,
+    lineHeight: 18,
+  },
+  loadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1000,
+  },
+  loadingText: {
+    marginTop: 12,
+    fontSize: 16,
+    color: '#f59cd4',
+    fontWeight: '500',
   },
 });

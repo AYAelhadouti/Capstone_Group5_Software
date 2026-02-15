@@ -6,16 +6,17 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { ProjectProvider } from './src/contexts/ProjectContext';
+import './src/lib/polyfills';
 
+// Imports
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
-
+import OTPVerificationScreen from './src/screens/OTPVerificationScreen'; // ✅ AJOUTER CET IMPORT
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ProjectsScreen from './src/screens/ProjectsScreen';
 import PatternScreen from './src/screens/PatternScreen';
 import AnalyticsScreen from './src/screens/AnalyticsScreen';
-
 import CreateProjectScreen from './src/screens/CreateProjectScreen';
 import EditProjectScreen from './src/screens/EditProjectScreen'; 
 import ProjectDetailScreen from './src/screens/ProjectDetailScreen';
@@ -65,46 +66,11 @@ function MainTabs() {
         headerShown: false,
       })}
     >
-      <Tab.Screen 
-        name="Home" 
-        component={HomeScreen} 
-        options={{ 
-          title: 'Accueil',
-          tabBarLabel: 'Accueil'
-        }} 
-      />
-      <Tab.Screen 
-        name="Projects" 
-        component={ProjectsScreen} 
-        options={{ 
-          title: 'Projets',
-          tabBarLabel: 'Projets'
-        }} 
-      />
-      <Tab.Screen 
-        name="Pattern" 
-        component={PatternScreen} 
-        options={{ 
-          title: 'Modèles',
-          tabBarLabel: 'Modèles'
-        }} 
-      />
-      <Tab.Screen 
-        name="Analytics" 
-        component={AnalyticsScreen} 
-        options={{ 
-          title: 'Statistiques',
-          tabBarLabel: 'Stats'
-        }} 
-      />
-      <Tab.Screen 
-        name="Profile" 
-        component={ProfileScreen} 
-        options={{ 
-          title: 'Profil',
-          tabBarLabel: 'Profil'
-        }} 
-      />
+      <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Accueil', tabBarLabel: 'Accueil' }} />
+      <Tab.Screen name="Projects" component={ProjectsScreen} options={{ title: 'Projets', tabBarLabel: 'Projets' }} />
+      <Tab.Screen name="Pattern" component={PatternScreen} options={{ title: 'Modèles', tabBarLabel: 'Modèles' }} />
+      <Tab.Screen name="Analytics" component={AnalyticsScreen} options={{ title: 'Statistiques', tabBarLabel: 'Stats' }} />
+      <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profil', tabBarLabel: 'Profil' }} />
     </Tab.Navigator>
   );
 }
@@ -126,56 +92,17 @@ function AppNavigation() {
       >
         {!currentUser ? (
           <>
-            <Stack.Screen 
-              name="Login" 
-              component={LoginScreen}
-              options={{
-                animationTypeForReplace: !currentUser ? 'pop' : 'push',
-              }}
-            />
-            <Stack.Screen 
-              name="Register" 
-              component={RegisterScreen}
-              options={{
-                presentation: 'modal',
-                gestureEnabled: true,
-              }}
-            />
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Register" component={RegisterScreen} />
+            {/* ✅ AJOUTER CETTE LIGNE - C'EST CE QUI MANQUAIT ! */}
+            <Stack.Screen name="OTPVerification" component={OTPVerificationScreen} />
           </>
         ) : (
           <>
-            <Stack.Screen 
-              name="Main" 
-              component={MainTabs}
-              options={{
-                gestureEnabled: false,
-              }}
-            />
-            <Stack.Screen 
-              name="CreateProject" 
-              component={CreateProjectScreen}
-              options={{
-                presentation: 'modal',
-                gestureEnabled: true,
-              }}
-            />
-            {/* ÉCRAN EDITPROJECT AJOUTÉ */}
-            <Stack.Screen 
-              name="EditProject" 
-              component={EditProjectScreen}
-              options={{
-                presentation: 'modal',
-                gestureEnabled: true,
-              }}
-            />
-            <Stack.Screen 
-              name="ProjectDetail" 
-              component={ProjectDetailScreen}
-              options={{
-                presentation: 'card',
-                gestureEnabled: true,
-              }}
-            />
+            <Stack.Screen name="Main" component={MainTabs} options={{ gestureEnabled: false }} />
+            <Stack.Screen name="CreateProject" component={CreateProjectScreen} options={{ presentation: 'modal' }} />
+            <Stack.Screen name="EditProject" component={EditProjectScreen} options={{ presentation: 'modal' }} />
+            <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={{ presentation: 'card' }} />
           </>
         )}
       </Stack.Navigator>
@@ -206,4 +133,3 @@ const styles = StyleSheet.create({
     color: '#666',
   },
 });
-

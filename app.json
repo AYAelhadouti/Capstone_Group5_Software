@@ -7,13 +7,20 @@
     "icon": "./assets/Mainlogo.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
+    "scheme": "crochetcounter",
     "splash": {
       "image": "./assets/Mainlogo.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.CrochetCounter",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -28,7 +35,8 @@
     },
     "plugins": [
       "expo-ble",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-web-browser"
     ]
   }
 }
