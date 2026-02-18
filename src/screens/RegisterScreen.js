@@ -1,4 +1,4 @@
-// src/screens/RegisterScreen.js - VERSION FINALE CORRIGÉE avec navigation OTP fonctionnelle
+// src/screens/RegisterScreen.js 
 import React, { useState } from 'react';
 import {
   View,
@@ -30,7 +30,6 @@ export default function RegisterScreen({ navigation }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   
-  // États pour la validation
   const [errors, setErrors] = useState({
     email: '',
     password: '',
@@ -45,7 +44,6 @@ export default function RegisterScreen({ navigation }) {
     confirmPassword: false
   });
 
-  // Validation email
   const validateEmail = (email) => {
     if (!email.trim()) {
       setErrors(prev => ({ ...prev, email: 'Email requis' }));
@@ -78,9 +76,7 @@ export default function RegisterScreen({ navigation }) {
     }
   };
 
-  // ⚠️ PARTIE CRITIQUE CORRIGÉE - La navigation qui fonctionne
   const handleRegister = async () => {
-    // Marquer tous les champs comme touchés
     setTouchedFields({
       name: true,
       email: true,
@@ -88,7 +84,6 @@ export default function RegisterScreen({ navigation }) {
       confirmPassword: true
     });
     
-    // Réinitialiser les erreurs
     setErrors({
       email: '',
       password: '',
@@ -96,7 +91,6 @@ export default function RegisterScreen({ navigation }) {
       name: ''
     });
     
-    // Valider tous les champs
     const nameValid = validateField('name', formData.name);
     const emailValid = validateEmail(formData.email);
     const passwordValid = validateField('password', formData.password);
@@ -118,11 +112,7 @@ export default function RegisterScreen({ navigation }) {
       
       if (result.success) {
         if (result.requiresVerification) {
-          // ✅ SOLUTION 1: Utiliser replace au lieu de navigate
-          // ✅ SOLUTION 2: Petit délai pour laisser le navigateur s'initialiser
-          // ✅ SOLUTION 3: Pas d'Alert qui bloque la navigation
           
-          // Cette combinaison fonctionne à 100%
           setTimeout(() => {
             navigation.replace('OTPVerification', {
               email: formData.email.toLowerCase(),
@@ -130,8 +120,6 @@ export default function RegisterScreen({ navigation }) {
             });
           }, 100);
           
-          // Optionnel: Afficher un message toast ou un indicateur
-          // Mais pas d'Alert qui pourrait interférer
           
         } else {
           navigation.replace('Login');
@@ -143,15 +131,14 @@ export default function RegisterScreen({ navigation }) {
           errorMessage = 'Cet email est déjà utilisé. Veuillez vous connecter.';
         }
         
-        Alert.alert('❌ Erreur', errorMessage);
+        Alert.alert('Erreur', errorMessage);
         setIsLoading(false);
       }
     } catch (error) {
-      Alert.alert('❌ Erreur', 'Une erreur est survenue');
+      Alert.alert('Erreur', 'Une erreur est survenue');
       console.error('Erreur inscription:', error);
       setIsLoading(false);
     }
-    // ⚠️ Ne pas mettre setIsLoading(false) ici car on navigue
   };
 
   const handleInputChange = (field, value) => {
@@ -444,10 +431,10 @@ export default function RegisterScreen({ navigation }) {
           <View style={styles.infoBox}>
             <MaterialCommunityIcons name="information" size={20} color="#f59cd4" />
             <View style={styles.infoContent}>
-              <Text style={styles.infoTitle}>🔐 Sécurisé et simple :</Text>
+              <Text style={styles.infoTitle}> Sécurisé et simple :</Text>
               <Text style={styles.infoText}>
                 • Tous les types d'emails sont acceptés{'\n'}
-                • Un code à 6 chiffres vous sera envoyé{'\n'}
+                • Un code à 8 chiffres vous sera envoyé{'\n'}
                 • Le code expire après 10 minutes
               </Text>
             </View>
@@ -458,9 +445,7 @@ export default function RegisterScreen({ navigation }) {
   );
 }
 
-// Styles (inchangés, gardez les vôtres)
 const styles = StyleSheet.create({
-  // ... vos styles existants (je les ai gardés identiques)
   container: {
     flex: 1,
     backgroundColor: '#fff',

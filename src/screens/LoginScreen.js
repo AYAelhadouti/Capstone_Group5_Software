@@ -28,7 +28,6 @@ export default function LoginScreen({ navigation }) {
   const [isLoading, setIsLoading] = useState(false);
   const [resending, setResending] = useState(false);
 
-  // Pre-fill email if coming from verification screen
   useEffect(() => {
     if (pendingEmail) {
       setEmail(pendingEmail);
@@ -52,12 +51,8 @@ export default function LoginScreen({ navigation }) {
       const result = await login(email, password);
       
       if (result.success) {
-        // Success - user is logged in and verified
         Alert.alert('Succès', 'Connexion réussie!');
-        // Navigation will be handled by your app's main navigator
-        // based on the currentUser state in AuthContext
       } else if (result.requiresVerification) {
-        // Email not verified - show specific message and offer options
         Alert.alert(
           'Email non vérifié',
           'Veuillez vérifier votre email avant de vous connecter. Un lien de vérification a été envoyé à votre adresse.',
@@ -76,7 +71,6 @@ export default function LoginScreen({ navigation }) {
           ]
         );
       } else {
-        // Other error (wrong password, etc.)
         Alert.alert('Erreur', result.message || 'Erreur de connexion');
       }
     } catch (error) {
@@ -133,8 +127,6 @@ export default function LoginScreen({ navigation }) {
               return;
             }
             
-            // TODO: Implement password reset with Supabase
-            // This will be added in a separate update
             Alert.alert('Info', 'Fonctionnalité à venir');
           }
         }
@@ -267,13 +259,7 @@ export default function LoginScreen({ navigation }) {
               <Text style={styles.registerButtonText}>Créer un compte</Text>
             </TouchableOpacity>
 
-            {/* Verification info for new users */}
-            <View style={styles.infoBox}>
-              <MaterialCommunityIcons name="information" size={20} color="#f59cd4" />
-              <Text style={styles.infoText}>
-                Nouveau? Après votre inscription, vérifiez votre email pour activer votre compte.
-              </Text>
-            </View>
+            
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

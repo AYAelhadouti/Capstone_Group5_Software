@@ -1,4 +1,4 @@
-// OTPVerificationScreen.js - Version corrigée pour 8 chiffres
+// OTPVerificationScreen.js 
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
@@ -18,8 +18,7 @@ import { supabase } from '../lib/supabase';
 
 export default function OTPVerificationScreen({ navigation, route }) {
   const { user, signInWithOTP } = useAuth();
-  // ✅ CHANGÉ DE 6 À 8 CHIFFRES
-  const [otp, setOtp] = useState(['', '', '', '', '', '', '', '']); // 8 chiffres
+  const [otp, setOtp] = useState(['', '', '', '', '', '', '', '']); 
   const [timer, setTimer] = useState(60);
   const [canResend, setCanResend] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -31,7 +30,6 @@ export default function OTPVerificationScreen({ navigation, route }) {
   const isSignUp = route.params?.isSignUp || false;
 
   useEffect(() => {
-    // Vérifier que l'email est présent
     if (!email) {
       Alert.alert(
         'Erreur',
@@ -60,7 +58,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
     if (verified) {
       const redirectTimer = setTimeout(() => {
         if (isSignUp) {
-          navigation.replace('Onboarding'); // ou 'Main' selon votre flux
+          navigation.replace('Onboarding'); 
         } else {
           navigation.replace('Main');
         }
@@ -77,7 +75,6 @@ export default function OTPVerificationScreen({ navigation, route }) {
     newOtp[index] = sanitizedText;
     setOtp(newOtp);
 
-    // ✅ CHANGÉ DE 5 À 7 POUR 8 CHIFFRES
     if (sanitizedText && index < 7) {
       inputRefs.current[index + 1].focus();
     }
@@ -91,21 +88,20 @@ export default function OTPVerificationScreen({ navigation, route }) {
 
   const handlePaste = (text) => {
     const digits = text.replace(/[^0-9]/g, '').split('');
-    // ✅ CHANGÉ DE 6 À 8
     if (digits.length === 8) {
       const newOtp = [...otp];
       digits.forEach((digit, index) => {
         if (index < 8) newOtp[index] = digit;
       });
       setOtp(newOtp);
-      inputRefs.current[7].focus(); // ✅ DERNIER INDEX = 7
+      inputRefs.current[7].focus(); 
     }
   };
 
   const verifyOTP = async () => {
     const otpCode = otp.join('');
     
-    // ✅ CHANGÉ DE 6 À 8
+    
     if (otpCode.length !== 8) {
       Alert.alert('Erreur', 'Veuillez entrer le code à 8 chiffres');
       return;
@@ -125,12 +121,12 @@ export default function OTPVerificationScreen({ navigation, route }) {
       if (data) {
         setVerified(true);
         Alert.alert(
-          '✅ Succès',
+          'Succès',
           'Votre email a été vérifié avec succès !'
         );
       }
     } catch (error) {
-      console.error('❌ Erreur de vérification:', error);
+      console.error(' Erreur de vérification:', error);
       Alert.alert(
         'Erreur',
         error.message === 'Token has expired or is invalid'
@@ -138,7 +134,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
           : 'Code invalide. Veuillez réessayer.'
       );
       
-      setOtp(['', '', '', '', '', '', '', '']); // ✅ 8 CHAMPS VIDES
+      setOtp(['', '', '', '', '', '', '', '']); 
       inputRefs.current[0]?.focus();
     } finally {
       setVerifying(false);
@@ -179,7 +175,6 @@ export default function OTPVerificationScreen({ navigation, route }) {
   if (verified) {
     return (
       <View style={styles.container}>
-        <MaterialCommunityIcons name="check-circle" size={80} color="#4CAF50" />
         <Text style={styles.successTitle}>Email vérifié !</Text>
         <Text style={styles.successText}>
           Votre email a été vérifié avec succès.
@@ -280,7 +275,6 @@ export default function OTPVerificationScreen({ navigation, route }) {
   );
 }
 
-// 🎨 Styles - MIS À JOUR POUR 8 CHIFFRES
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -321,11 +315,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginVertical: 20,
     gap: 8,
-    flexWrap: 'wrap', // ✅ POUR ÉVITER LE DÉBORDEMENT SUR PETITS ÉCRANS
+    flexWrap: 'wrap', 
     paddingHorizontal: 10,
   },
   otpInput: {
-    width: 45, // ✅ LÉGÈREMENT PLUS PETIT POUR 8 CHIFFRES
+    width: 45, 
     height: 55,
     borderWidth: 2,
     borderColor: '#e0e0e0',
