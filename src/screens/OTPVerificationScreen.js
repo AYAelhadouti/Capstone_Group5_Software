@@ -179,7 +179,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
         <Text style={styles.successText}>
           Votre email a été vérifié avec succès.
         </Text>
-        <ActivityIndicator size="small" color="#f59cd4" style={styles.redirectSpinner} />
+        <ActivityIndicator size="small" color="#dc267f" style={styles.redirectSpinner} />
         <Text style={styles.redirectText}>Redirection en cours...</Text>
       </View>
     );
@@ -195,7 +195,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.content}>
-          <MaterialCommunityIcons name="email-lock" size={80} color="#f59cd4" />
+          <MaterialCommunityIcons name="email-lock" size={80} color="#dc267f" />
           
           <Text style={styles.title}>Vérification par code</Text>
           
@@ -246,7 +246,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
             ) : (
               <TouchableOpacity onPress={resendOTP} disabled={resending}>
                 {resending ? (
-                  <ActivityIndicator size="small" color="#f59cd4" />
+                  <ActivityIndicator size="small" color="#dc267f" />
                 ) : (
                   <Text style={styles.resendText}>Renvoyer le code</Text>
                 )}
@@ -255,7 +255,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
           </View>
 
           <View style={styles.infoBox}>
-            <MaterialCommunityIcons name="information" size={20} color="#f59cd4" />
+            <MaterialCommunityIcons name="information" size={20} color="#dc267f" />
             <Text style={styles.infoText}>
               • Vérifiez vos spams si nécessaire{'\n'}
               • Le code expire dans 10 minutes{'\n'}
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   },
   email: {
     fontWeight: 'bold',
-    color: '#f59cd4',
+    color: '#dc267f',
     fontSize: 16,
   },
   otpContainer: {
@@ -331,11 +331,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#f9f9f9',
   },
   otpInputFilled: {
-    borderColor: '#f59cd4',
+    borderColor: '#dc267f',
     backgroundColor: '#fff',
   },
   verifyButton: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     paddingHorizontal: 40,
     paddingVertical: 15,
     borderRadius: 12,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   resendText: {
-    color: '#f59cd4',
+    color: '#dc267f',
     fontSize: 16,
     fontWeight: '500',
     textDecorationLine: 'underline',
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
   },
   redirectText: {
     fontSize: 14,
-    color: '#f59cd4',
+    color: '#dc267f',
     marginTop: 10,
     fontStyle: 'italic',
   },

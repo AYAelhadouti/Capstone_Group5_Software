@@ -1,4 +1,4 @@
-// src/screens/HomeScreen.js - VERSION AVEC REMOVE ET PAUSE/RESET DANS STITCH AREA
+// src/screens/HomeScreen.js 
 import React from 'react';
 import {
   View,
@@ -109,7 +109,7 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f59cd4" />
+      <StatusBar barStyle="dark-content" backgroundColor="#dc267f" />
       
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Header */}
@@ -157,7 +157,7 @@ export default function HomeScreen({ navigation }) {
                   style={styles.actionButton}
                   onPress={() => navigation.navigate('CreateProject')}
                 >
-                  <MaterialCommunityIcons name="folder-plus" size={32} color="#f59cd4" />
+                  <MaterialCommunityIcons name="folder-plus" size={32} color="#dc267f" />
                   <Text style={styles.actionText}>New project</Text>
                 </TouchableOpacity>
                 
@@ -165,7 +165,7 @@ export default function HomeScreen({ navigation }) {
                   style={styles.actionButton}
                   onPress={() => navigation.navigate('Projects')}
                 >
-                  <MaterialCommunityIcons name="view-list" size={32} color="#f59cd4" />
+                  <MaterialCommunityIcons name="view-list" size={32} color="#dc267f" />
                   <Text style={styles.actionText}>My projects</Text>
                 </TouchableOpacity>
                 
@@ -173,7 +173,7 @@ export default function HomeScreen({ navigation }) {
                   style={styles.actionButton}
                   onPress={() => navigation.navigate('Profile')}
                 >
-                  <MaterialCommunityIcons name="account" size={32} color="#f59cd4" />
+                  <MaterialCommunityIcons name="account" size={32} color="#dc267f" />
                   <Text style={styles.actionText}>My profile</Text>
                 </TouchableOpacity>
               </View>
@@ -501,7 +501,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   header: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#f59cd4',
+    color: '#dc267f',
   },
   statLabel: {
     fontSize: 14,
@@ -634,29 +634,26 @@ const styles = StyleSheet.create({
     width: '30%',
     minHeight: 100,
   },
-  // Styles pour le compteur de rangées
   addButton: {
-    backgroundColor: '#a5eca8',
+    backgroundColor: '#27A37E',
   },
   removeButton: {
-    backgroundColor: '#fa7d78',
+    backgroundColor: '#e15554',
   },
-  // Styles pour le compteur de points
   addStitchButton: {
-    backgroundColor: '#a5eca8',
+    backgroundColor: '#27A37E',
   },
   removeStitchButton: {
-    backgroundColor: '#fa7d78',
+    backgroundColor: '#e15554',
   },
-  // Styles pour les boutons communs (dans stitch area)
   pauseButton: {
-    backgroundColor: '#b1d4f1',
+    backgroundColor: '#5DA9E9',
   },
   pauseButtonActive: {
-    backgroundColor: '#a5eca8',
+    backgroundColor: '#27A37E',
   },
   resetAllButton: {
-    backgroundColor: '#fbd880',
+    backgroundColor: '#FDCA40',
   },
   disabledButton: {
     backgroundColor: '#e0e0e0',
@@ -680,7 +677,7 @@ const styles = StyleSheet.create({
   totalNumber: {
     fontSize: 48,
     fontWeight: 'bold',
-    color: '#f59cd4',
+    color: '#dc267f',
     marginVertical: 5,
   },
   pausedNumber: {
@@ -700,9 +697,9 @@ const styles = StyleSheet.create({
   editInput: {
     fontSize: 40,
     fontWeight: 'bold',
-    color: '#f59cd4',
+    color: '#dc267f',
     borderWidth: 2,
-    borderColor: '#f59cd4',
+    borderColor: '#dc267f',
     borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -716,7 +713,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   saveButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#27A37E',
     width: 30,
     height: 30,
     borderRadius: 15,
@@ -845,7 +842,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   loginButton: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     paddingHorizontal: 32,
     paddingVertical: 16,
     borderRadius: 12,
@@ -861,7 +858,7 @@ const styles = StyleSheet.create({
   registerButton: {
     backgroundColor: '#fff',
     borderWidth: 2,
-    borderColor: '#f59cd4',
+    borderColor: '#dc267f',
     paddingHorizontal: 32,
     paddingVertical: 16,
     borderRadius: 12,
@@ -869,7 +866,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   registerButtonText: {
-    color: '#f59cd4',
+    color: '#dc267f',
     fontSize: 18,
     fontWeight: 'bold',
   },

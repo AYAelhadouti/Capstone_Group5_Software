@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   loginButton: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     paddingHorizontal: 32,
     paddingVertical: 12,
     borderRadius: 8,
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   legalLink: {
-    color: '#f59cd4',
+    color: '#dc267f',
     fontSize: 12,
     textDecorationLine: 'underline',
   },

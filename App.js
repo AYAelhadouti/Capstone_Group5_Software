@@ -11,7 +11,7 @@ import './src/lib/polyfills';
 // Imports
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
-import OTPVerificationScreen from './src/screens/OTPVerificationScreen'; // ✅ AJOUTER CET IMPORT
+import OTPVerificationScreen from './src/screens/OTPVerificationScreen'; 
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ProjectsScreen from './src/screens/ProjectsScreen';
@@ -54,7 +54,7 @@ function MainTabs() {
           
           return <MaterialCommunityIcons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#f59cd4', 
+        tabBarActiveTintColor: '#dc267f', 
         tabBarInactiveTintColor: '#999',
         tabBarStyle: {
           backgroundColor: '#fff',

@@ -213,7 +213,7 @@ export default function LoginScreen({ navigation }) {
             {/* Resend verification link - only shown if needsVerification */}
             {needsVerification && pendingEmail && (
               <View style={styles.verificationBanner}>
-                <MaterialCommunityIcons name="email-alert" size={20} color="#f59cd4" />
+                <MaterialCommunityIcons name="email-alert" size={20} color="#dc267f" />
                 <Text style={styles.verificationText}>
                   Email non vérifié. 
                   <Text 
@@ -255,7 +255,7 @@ export default function LoginScreen({ navigation }) {
               onPress={() => navigation.navigate('Register')}
               disabled={isLoading}
             >
-              <MaterialCommunityIcons name="account-plus" size={20} color="#f59cd4" />
+              <MaterialCommunityIcons name="account-plus" size={20} color="#dc267f" />
               <Text style={styles.registerButtonText}>Créer un compte</Text>
             </TouchableOpacity>
 
@@ -267,7 +267,7 @@ export default function LoginScreen({ navigation }) {
       {/* Loading overlay for resend */}
       {resending && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#f59cd4" />
+          <ActivityIndicator size="large" color="#dc267f" />
           <Text style={styles.loadingText}>Envoi de l'email...</Text>
         </View>
       )}
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   forgotPasswordText: {
-    color: '#f59cd4',
+    color: '#dc267f',
     fontSize: 14,
     fontWeight: '500',
   },
@@ -373,12 +373,12 @@ const styles = StyleSheet.create({
     color: '#E65100',
   },
   resendLink: {
-    color: '#f59cd4',
+    color: '#dc267f',
     fontWeight: 'bold',
     textDecorationLine: 'underline',
   },
   loginButton: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
   },
   registerButton: {
     borderWidth: 2,
-    borderColor: '#f59cd4',
+    borderColor: '#dc267f',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   registerButtonText: {
-    color: '#f59cd4',
+    color: '#dc267f',
     fontSize: 18,
     fontWeight: 'bold',
   },
@@ -455,7 +455,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#f59cd4',
+    color: '#dc267f',
     fontWeight: '500',
   },
 });

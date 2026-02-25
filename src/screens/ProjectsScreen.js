@@ -80,7 +80,7 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
         }}
       >
         <View style={styles.projectHeader}>
-          <MaterialCommunityIcons name="folder" size={24} color="#f59cd4" />
+          <MaterialCommunityIcons name="folder" size={24} color="#dc267f" />
           <Text style={styles.projectName} numberOfLines={1}>{item.name}</Text>
           <View style={[
             styles.statusBadge,
@@ -151,7 +151,7 @@ const ProjectItem = ({ item, onPress, onDelete }) => {
         <View style={styles.projectCard}>
           <TouchableOpacity onPress={onPress} style={styles.projectTouchable}>
             <View style={styles.projectHeader}>
-              <MaterialCommunityIcons name="folder" size={24} color="#f59cd4" />
+              <MaterialCommunityIcons name="folder" size={24} color="#dc267f" />
               <Text style={styles.projectName} numberOfLines={1}>{item.name}</Text>
               <View style={[
                 styles.statusBadge,
@@ -254,7 +254,7 @@ export default function ProjectsScreen() {
               style={styles.actionButton}
               onPress={() => navigation.navigate('CreateProject')}
             >
-              <MaterialCommunityIcons name="plus-circle" size={28} color="#f59cd4" />
+              <MaterialCommunityIcons name="plus-circle" size={28} color="#dc267f" />
               <Text style={styles.actionText}>New project</Text>
             </TouchableOpacity>
             
@@ -272,7 +272,7 @@ export default function ProjectsScreen() {
                 );
               }}
             >
-              <MaterialCommunityIcons name="share-variant" size={28} color="#f59cd4" />
+              <MaterialCommunityIcons name="share-variant" size={28} color="#dc267f" />
               <Text style={styles.actionText}>Share</Text>
             </TouchableOpacity>
             
@@ -280,7 +280,7 @@ export default function ProjectsScreen() {
               style={styles.actionButton}
               onPress={() => navigation.navigate('Session History')}
             >
-              <MaterialCommunityIcons name="history" size={28} color="#f59cd4" />
+              <MaterialCommunityIcons name="history" size={28} color="#dc267f" />
               <Text style={styles.actionText}>History</Text>
             </TouchableOpacity>
             
@@ -288,7 +288,7 @@ export default function ProjectsScreen() {
               style={styles.actionButton}
               onPress={() => alert('Current session')}
             >
-              <MaterialCommunityIcons name="play-circle" size={28} color="#f59cd4" />
+              <MaterialCommunityIcons name="play-circle" size={28} color="#dc267f" />
               <Text style={styles.actionText}>Session</Text>
             </TouchableOpacity>
           </View>
@@ -302,13 +302,13 @@ export default function ProjectsScreen() {
               style={styles.filterButton}
               onPress={() => alert('Filter')}
             >
-              <MaterialCommunityIcons name="filter" size={20} color="#f59cd4" />
+              <MaterialCommunityIcons name="filter" size={20} color="#dc267f" />
             </TouchableOpacity>
           </View>
 
           {isLoading ? (
             <View style={styles.loadingContainer}>
-              <MaterialCommunityIcons name="loading" size={40} color="#f59cd4" />
+              <MaterialCommunityIcons name="loading" size={40} color="#dc267f" />
               <Text style={styles.loadingText}>Loading projects...</Text>
             </View>
           ) : projects.length === 0 ? (
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   addButton: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     width: 40,
     height: 40,
     borderRadius: 20,
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   createButton: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -633,7 +633,7 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#f59cd4',
+    color: '#dc267f',
     marginBottom: 4,
   },
   statLabel: {
@@ -671,7 +671,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 8,

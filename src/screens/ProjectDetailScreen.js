@@ -160,7 +160,7 @@ export default function ProjectDetailScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#f59cd4" />
+          <ActivityIndicator size="large" color="#dc267f" />
           <Text style={styles.loadingText}>Loading project...</Text>
         </View>
       </SafeAreaView>
@@ -213,7 +213,7 @@ export default function ProjectDetailScreen() {
               projectData: project 
             })}
           >
-            <MaterialCommunityIcons name="pencil" size={22} color="#f59cd4" />
+            <MaterialCommunityIcons name="pencil" size={22} color="#dc267f" />
           </TouchableOpacity>
         </View>
       </View>
@@ -533,7 +533,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   backButtonLarge: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
   totalRowsNumber: {
     fontSize: 48,
     fontWeight: 'bold',
-    color: '#f59cd4',
+    color: '#dc267f',
     marginVertical: 5,
   },
   pausedNumber: {
@@ -792,7 +792,7 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#f59cd4',
+    color: '#dc267f',
   },
   statLabel: {
     fontSize: 14,
@@ -875,7 +875,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 8,

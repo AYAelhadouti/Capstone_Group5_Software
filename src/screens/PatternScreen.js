@@ -59,15 +59,15 @@ export default function PatternScreen() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Notes</Text>
           <View style={styles.notesContainer}>
-            <MaterialCommunityIcons name="note-text" size={24} color="#f59cd4" />
+            <MaterialCommunityIcons name="note-text" size={24} color="#dc267f" />
             <Text style={styles.notesText}>Using chunky yarn with 6mm hook</Text>
           </View>
           <View style={styles.notesContainer}>
-            <MaterialCommunityIcons name="palette" size={24} color="#f59cd4" />
+            <MaterialCommunityIcons name="palette" size={24} color="#dc267f" />
             <Text style={styles.notesText}>Color: Sky Blue</Text>
           </View>
           <View style={styles.notesContainer}>
-            <MaterialCommunityIcons name="ruler" size={24} color="#f59cd4" />
+            <MaterialCommunityIcons name="ruler" size={24} color="#dc267f" />
             <Text style={styles.notesText}>Target size: 40x60 inches</Text>
           </View>
         </View>
@@ -133,7 +133,7 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 36,
     fontWeight: 'bold',
-    color: '#f59cd4',
+    color: '#dc267f',
   },
   statLabel: {
     fontSize: 14,
@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   chartItem: {
     width: 40,
     height: 40,
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     borderRadius: 6,
     alignItems: 'center',
     justifyContent: 'center',
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     color: '#fff',
     textAlign: 'center',
     lineHeight: 30,

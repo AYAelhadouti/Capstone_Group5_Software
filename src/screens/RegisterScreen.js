@@ -429,7 +429,7 @@ export default function RegisterScreen({ navigation }) {
 
           {/* Informations OTP */}
           <View style={styles.infoBox}>
-            <MaterialCommunityIcons name="information" size={20} color="#f59cd4" />
+            <MaterialCommunityIcons name="information" size={20} color="#dc267f" />
             <View style={styles.infoContent}>
               <Text style={styles.infoTitle}> Sécurisé et simple :</Text>
               <Text style={styles.infoText}>
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     width: 45,
   },
   registerButton: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
     marginTop: 24,
     marginBottom: 16,
     gap: 8,
-    shadowColor: '#f59cd4',
+    shadowColor: '#dc267f',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -595,7 +595,7 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   loginLinkBold: {
-    color: '#f59cd4',
+    color: '#dc267f',
     fontWeight: '600',
   },
   infoBox: {
