@@ -192,7 +192,7 @@ export default function EditProjectScreen() {
   const hookSizes = ['2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0', '5.5', '6.0', '6.5', '7.0'];
   const yarnColors = [
     '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
-    '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
+    '#dc267f', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
     '#F8C471', '#82E0AA', '#F1948A', '#D7BDE2'
   ];
 
@@ -200,7 +200,7 @@ export default function EditProjectScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#f59cd4" />
+          <ActivityIndicator size="large" color="#dc267f" />
           <Text style={styles.loadingText}>Loading project...</Text>
         </View>
       </SafeAreaView>
@@ -536,7 +536,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   sizeButtonSelected: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
   },
   sizeButtonText: {
     fontSize: 14,
@@ -612,7 +612,7 @@ const styles = StyleSheet.create({
   },
   updateButton: {
     flex: 2,
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

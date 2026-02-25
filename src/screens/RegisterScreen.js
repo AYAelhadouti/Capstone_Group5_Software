@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   registerButtonDisabled: {
-    backgroundColor: '#f0b3dd',
+    backgroundColor: '#dc267f',
     shadowOpacity: 0.1,
     elevation: 2,
   },

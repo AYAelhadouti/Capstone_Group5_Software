@@ -144,7 +144,7 @@ export default function CreateProjectScreen({ navigation }) {
   
   const yarnColors = [
     '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
-    '#DDA0DD', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
+    '#dc267f', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
     '#F8C471', '#82E0AA', '#F1948A', '#D7BDE2'  
   ];
 
@@ -491,7 +491,7 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   sizeButtonSelected: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
   },
   buttonDisabled: {
     opacity: 0.5,
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   createButton: {
-    backgroundColor: '#ffa9df',
+    backgroundColor: '#dc267f',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -538,7 +538,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   createButtonDisabled: {
-    backgroundColor: '#f59cd4',
+    backgroundColor: '#dc267f',
     opacity: 0.7,
   },
   createButtonText: {

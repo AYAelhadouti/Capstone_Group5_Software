@@ -33,10 +33,10 @@ const AnalyticsScreen = () => {
   };
 
   const pieChartData = [
-    { name: 'Scarf', population: 35, color: '#ffa9df', legendFontColor: '#333' },
-    { name: 'Blanket', population: 25, color: '#eac58d', legendFontColor: '#333' },
-    { name: 'Amigurumi', population: 20, color: '#a6c5a7', legendFontColor: '#333' },
-    { name: 'Other', population: 20, color: '#94c5ed', legendFontColor: '#333' },
+    { name: 'Scarf', population: 35, color: '#dc267f', legendFontColor: '#333' },
+    { name: 'Blanket', population: 25, color: '#e18b0a', legendFontColor: '#333' },
+    { name: 'Amigurumi', population: 20, color: '#065d09', legendFontColor: '#333' },
+    { name: 'Other', population: 20, color: '#2092ef', legendFontColor: '#333' },
   ];
 
   const chartConfig = {
@@ -52,7 +52,7 @@ const AnalyticsScreen = () => {
     propsForDots: {
       r: '6',
       strokeWidth: '2',
-      stroke: '#ffa9df'
+      stroke: '#dc267f'
     }
   };
 
@@ -113,19 +113,19 @@ const AnalyticsScreen = () => {
         <View style={styles.statsGrid}>
           <Card style={styles.statCard}>
             <Card.Content style={styles.statContent}>
-              <MaterialCommunityIcons name="speedometer" size={32} color="#ffa9df" />
+              <MaterialCommunityIcons name="speedometer" size={32} color="#dc267f" />
               <Text style={styles.statValue}>12.5</Text>
               <Text style={styles.statLabel}>Stitches/min</Text>
-              <ProgressBar progress={0.75} color="#ffa9df" style={styles.statProgress} />
+              <ProgressBar progress={0.75} color="#dc267f" style={styles.statProgress} />
             </Card.Content>
           </Card>
           
           <Card style={styles.statCard}>
             <Card.Content style={styles.statContent}>
-              <MaterialCommunityIcons name="check-circle" size={32} color="#4CAF50" />
+              <MaterialCommunityIcons name="check-circle" size={32} color="#07750b" />
               <Text style={styles.statValue}>98%</Text>
               <Text style={styles.statLabel}>Accuracy</Text>
-              <ProgressBar progress={0.98} color="#4CAF50" style={styles.statProgress} />
+              <ProgressBar progress={0.98} color="#0a610d" style={styles.statProgress} />
             </Card.Content>
           </Card>
           
@@ -179,7 +179,7 @@ const AnalyticsScreen = () => {
               <View style={styles.goalInfo}>
                 <Text style={styles.goalTitle}>Complete Scarf Project</Text>
                 <Text style={styles.goalProgress}>75% complete</Text>
-                <ProgressBar progress={0.75} color="#ffa9df" style={styles.goalBar} />
+                <ProgressBar progress={0.75} color="#dc267f" style={styles.goalBar} />
               </View>
               <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
             </View>
@@ -188,7 +188,7 @@ const AnalyticsScreen = () => {
               <View style={styles.goalInfo}>
                 <Text style={styles.goalTitle}>Reach 15 stitches/min</Text>
                 <Text style={styles.goalProgress}>83% complete</Text>
-                <ProgressBar progress={0.83} color="#4CAF50" style={styles.goalBar} />
+                <ProgressBar progress={0.83} color="#06700a" style={styles.goalBar} />
               </View>
               <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
             </View>

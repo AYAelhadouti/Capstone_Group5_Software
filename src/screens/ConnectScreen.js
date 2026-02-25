@@ -86,7 +86,7 @@ export default function ConnectScreen() {
       {isScanning && (
         <Card style={styles.scanningCard}>
           <Card.Content style={styles.scanningContent}>
-            <ActivityIndicator size="large" color="#f59cd4" />
+            <ActivityIndicator size="large" color="#dc267f" />
             <Text style={styles.scanningText}>Looking for crochet hook...</Text>
             <Text style={styles.scanningHint}>
               Make sure your hook is powered on and in pairing mode

@@ -103,7 +103,7 @@ export default function ProfileScreen() {
         <View style={styles.profileHeader}>
           <View style={styles.avatarContainer}>
             <View style={styles.avatar}>
-              <MaterialCommunityIcons name="account" size={60} color="#ffa9df" />
+              <MaterialCommunityIcons name="account" size={60} color="#dc267f" />
             </View>
             <TouchableOpacity style={styles.editAvatarButton} onPress={handleEditProfile}>
               <MaterialCommunityIcons name="pencil" size={20} color="#fff" />
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: '#ffa9df',
+    backgroundColor: '#dc267f',
     width: 36,
     height: 36,
     borderRadius: 18,
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#ffa9df',
+    color: '#dc267f',
   },
   statLabel: {
     fontSize: 14,
