@@ -9,14 +9,16 @@ import ForgotPasswordScreen from '../screens/ForgotPasswordScreen';
 import MainTabNavigator from './MainTabNavigator';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import ProjectDetailsScreen from '../screens/ProjectDetailsScreen';
+import ProjectDetailScreen from '../screens/ProjectDetailScreen';
 import EditProjectScreen from '../screens/EditProjectScreen';
+import CreateSubprojectScreen from '../screens/Createsubprojectscreen';
+import SubprojectDetailScreen from '../screens/Subprojectdetailscreen';
 
 const Stack = createNativeStackNavigator();
 
 export default function AppNavigator() {
   return (
     <Stack.Navigator
-      // CORRECTION: Changé de "Splash" à "Login" car l'écran Splash n'existe pas
       initialRouteName="Login"
       screenOptions={{
         headerStyle: {
@@ -26,11 +28,10 @@ export default function AppNavigator() {
         headerTitleStyle: {
           fontWeight: '600',
         },
-        // Animation par défaut pour tous les écrans
         animation: 'slide_from_right',
       }}
     >
-      {/* Écrans d'authentification */}
+      {/* Auth screens */}
       <Stack.Screen 
         name="Login" 
         component={LoginScreen} 
@@ -43,13 +44,11 @@ export default function AppNavigator() {
         options={{ headerShown: false }}
       />
       
-      {/* Écran de vérification OTP */}
       <Stack.Screen 
         name="OTPVerification" 
         component={OTPVerificationScreen} 
         options={{ 
           headerShown: false,
-          // Animation différente pour l'OTP (meilleure UX)
           animation: 'slide_from_bottom',
         }}
       />
@@ -64,29 +63,27 @@ export default function AppNavigator() {
         }}
       />
       
-      {/* Écran d'onboarding (après première connexion) */}
+      {/* Onboarding */}
       <Stack.Screen 
         name="Onboarding" 
         component={OnboardingScreen} 
         options={{ 
           headerShown: false,
-          // Empêcher de revenir en arrière pendant l'onboarding
           gestureEnabled: false,
         }}
       />
       
-      {/* Navigation principale (après authentification) */}
+      {/* Main app */}
       <Stack.Screen 
         name="Main" 
         component={MainTabNavigator} 
         options={{ 
           headerShown: false,
-          // Empêcher de revenir à l'écran de login
           gestureEnabled: false,
         }}
       />
       
-      {/* Écrans de projet */}
+      {/* Project screens */}
       <Stack.Screen 
         name="ProjectDetails" 
         component={ProjectDetailsScreen} 
@@ -95,6 +92,12 @@ export default function AppNavigator() {
           headerBackTitle: 'Retour',
           headerBackVisible: true,
         }}
+      />
+
+      <Stack.Screen 
+        name="ProjectDetail" 
+        component={ProjectDetailScreen} 
+        options={{ headerShown: false }}
       />
       
       <Stack.Screen 
@@ -107,7 +110,24 @@ export default function AppNavigator() {
           animation: 'slide_from_bottom',
         }}
       />
-      
+
+      {/* Subproject screens */}
+      <Stack.Screen 
+        name="CreateSubproject" 
+        component={CreateSubprojectScreen} 
+        options={{ 
+          headerShown: false,
+          animation: 'slide_from_bottom',
+          presentation: 'modal',
+        }}
+      />
+
+      <Stack.Screen 
+        name="SubprojectDetail" 
+        component={SubprojectDetailScreen} 
+        options={{ headerShown: false }}
+      />
+
     </Stack.Navigator>
   );
 }

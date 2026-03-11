@@ -31,9 +31,6 @@ export default function EditProjectScreen() {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    hookSize: '5.0',
-    yarnType: '',
-    color: '',
     targetStitches: '',
     targetRows: '',
     patternUrl: '',
@@ -53,9 +50,6 @@ export default function EditProjectScreen() {
           setFormData({
             name: project.name || '',
             description: project.description || '',
-            hookSize: project.hookSize || project.hook_size || '5.0',
-            yarnType: project.yarnType || project.yarn_type || '',
-            color: project.color || '',
             targetStitches: project.targetStitches || project.target_stitches ? String(project.targetStitches || project.target_stitches) : '',
             targetRows: project.targetRows || project.target_rows ? String(project.targetRows || project.target_rows) : '',
             patternUrl: project.patternUrl || project.pattern_url || '',
@@ -70,9 +64,6 @@ export default function EditProjectScreen() {
             setFormData({
               name: project.name || '',
               description: project.description || '',
-              hookSize: project.hookSize || project.hook_size || '5.0',
-              yarnType: project.yarnType || project.yarn_type || '',
-              color: project.color || '',
               targetStitches: project.targetStitches || project.target_stitches ? String(project.targetStitches || project.target_stitches) : '',
               targetRows: project.targetRows || project.target_rows ? String(project.targetRows || project.target_rows) : '',
               patternUrl: project.patternUrl || project.pattern_url || '',
@@ -116,9 +107,6 @@ export default function EditProjectScreen() {
       const updates = {
         name: formData.name.trim(),
         description: formData.description.trim(),
-        hookSize: formData.hookSize || '5.0',
-        yarnType: formData.yarnType.trim(),
-        color: formData.color.trim(),
         targetStitches: formData.targetStitches ? parseInt(formData.targetStitches) : null,
         targetRows: formData.targetRows ? parseInt(formData.targetRows) : null,
         patternUrl: formData.patternUrl.trim(),
@@ -189,13 +177,6 @@ export default function EditProjectScreen() {
     );
   };
 
-  const hookSizes = ['2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0', '5.5', '6.0', '6.5', '7.0'];
-  const yarnColors = [
-    '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
-    '#dc267f', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
-    '#F8C471', '#82E0AA', '#F1948A', '#D7BDE2'
-  ];
-
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -259,77 +240,6 @@ export default function EditProjectScreen() {
                 onChangeText={(value) => handleInputChange('description', value)}
                 multiline
                 numberOfLines={3}
-                editable={!isUpdating}
-              />
-            </View>
-
-            {/* Hook size */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Hook size (mm)</Text>
-              <ScrollView 
-                horizontal 
-                showsHorizontalScrollIndicator={false}
-                style={styles.horizontalScroll}
-              >
-                {hookSizes.map((size, index) => (
-                  <TouchableOpacity
-                    key={`hook-${size}-${index}`}
-                    style={[
-                      styles.sizeButton,
-                      formData.hookSize === size && styles.sizeButtonSelected
-                    ]}
-                    onPress={() => handleInputChange('hookSize', size)}
-                    disabled={isUpdating}
-                  >
-                    <Text style={[
-                      styles.sizeButtonText,
-                      formData.hookSize === size && styles.sizeButtonTextSelected
-                    ]}>
-                      {size} mm
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-
-            {/* Yarn type */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Yarn type</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ex: Wool, Cotton, Acrylic"
-                value={formData.yarnType}
-                onChangeText={(value) => handleInputChange('yarnType', value)}
-                editable={!isUpdating}
-              />
-            </View>
-
-            {/* Color */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Color</Text>
-              <ScrollView 
-                horizontal 
-                showsHorizontalScrollIndicator={false}
-                style={styles.horizontalScroll}
-              >
-                {yarnColors.map((color, index) => (
-                  <TouchableOpacity
-                    key={`color-${color}-${index}`}
-                    style={[
-                      styles.colorButton,
-                      { backgroundColor: color },
-                      formData.color === color && styles.colorButtonSelected
-                    ]}
-                    onPress={() => handleInputChange('color', color)}
-                    disabled={isUpdating}
-                  />
-                ))}
-              </ScrollView>
-              <TextInput
-                style={[styles.input, styles.marginTop]}
-                placeholder="Or enter a color"
-                value={formData.color}
-                onChangeText={(value) => handleInputChange('color', value)}
                 editable={!isUpdating}
               />
             </View>
@@ -457,7 +367,6 @@ export default function EditProjectScreen() {
   );
 }
 
-// Styles (inchangés, sauf l'ajout de loadingContainer)
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -473,7 +382,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#666',
   },
-  // ... tous les autres styles restent identiques
   keyboardView: {
     flex: 1,
   },
@@ -524,42 +432,6 @@ const styles = StyleSheet.create({
   textArea: {
     height: 100,
     textAlignVertical: 'top',
-  },
-  horizontalScroll: {
-    marginTop: 8,
-  },
-  sizeButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 20,
-    marginRight: 10,
-  },
-  sizeButtonSelected: {
-    backgroundColor: '#dc267f',
-  },
-  sizeButtonText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
-  },
-  sizeButtonTextSelected: {
-    color: '#fff',
-  },
-  colorButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 10,
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  colorButtonSelected: {
-    borderColor: '#333',
-    transform: [{ scale: 1.1 }],
-  },
-  marginTop: {
-    marginTop: 10,
   },
   row: {
     flexDirection: 'row',

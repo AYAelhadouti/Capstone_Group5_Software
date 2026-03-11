@@ -258,23 +258,6 @@ export default function ProjectsScreen() {
               <Text style={styles.actionText}>New project</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity 
-              style={styles.actionButton}
-              onPress={() => {
-                Alert.alert(
-                  'Share',
-                  'What do you want to share?',
-                  [
-                    { text: 'Cancel', style: 'cancel' },
-                    { text: 'All projects', onPress: () => alert('Sharing all projects') },
-                    { text: 'Selected project', onPress: () => alert('Select a project first') },
-                  ]
-                );
-              }}
-            >
-              <MaterialCommunityIcons name="share-variant" size={28} color="#dc267f" />
-              <Text style={styles.actionText}>Share</Text>
-            </TouchableOpacity>
             
             <TouchableOpacity 
               style={styles.actionButton}
@@ -284,13 +267,7 @@ export default function ProjectsScreen() {
               <Text style={styles.actionText}>History</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity 
-              style={styles.actionButton}
-              onPress={() => alert('Current session')}
-            >
-              <MaterialCommunityIcons name="play-circle" size={28} color="#dc267f" />
-              <Text style={styles.actionText}>Session</Text>
-            </TouchableOpacity>
+          
           </View>
         </View>
 
@@ -370,18 +347,8 @@ export default function ProjectsScreen() {
         )}
 
         {/* Section Notes */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Recent notes</Text>
-            <TouchableOpacity>
-              <Text style={styles.addButton}>+ Add</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.notesCard}>
-            <MaterialCommunityIcons name="note-text" size={40} color="#ddd" />
-            <Text style={styles.noDataText}>No recent notes</Text>
-          </View>
-        </View>
+      
+          
       </ScrollView>
 
       {/* Bouton d'action flottant */}

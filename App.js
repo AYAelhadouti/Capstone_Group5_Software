@@ -20,6 +20,8 @@ import AnalyticsScreen from './src/screens/AnalyticsScreen';
 import CreateProjectScreen from './src/screens/CreateProjectScreen';
 import EditProjectScreen from './src/screens/EditProjectScreen'; 
 import ProjectDetailScreen from './src/screens/ProjectDetailScreen';
+import CreateSubprojectScreen from './src/screens/Createsubprojectscreen';
+import SubprojectDetailScreen from './src/screens/Subprojectdetailscreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -39,19 +41,11 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         tabBarIcon: ({ color, size }) => {
           let iconName;
-          
-          if (route.name === 'Home') {
-            iconName = 'home';
-          } else if (route.name === 'Projects') {
-            iconName = 'folder-multiple';
-          } else if (route.name === 'Pattern') {
-            iconName = 'chart-donut';
-          } else if (route.name === 'Analytics') {
-            iconName = 'chart-line';
-          } else if (route.name === 'Profile') {
-            iconName = 'account';
-          }
-          
+          if (route.name === 'Home') iconName = 'home';
+          else if (route.name === 'Projects') iconName = 'folder-multiple';
+          else if (route.name === 'Pattern') iconName = 'chart-donut';
+          else if (route.name === 'Analytics') iconName = 'chart-line';
+          else if (route.name === 'Profile') iconName = 'account';
           return <MaterialCommunityIcons name={iconName} size={size} color={color} />;
         },
         tabBarActiveTintColor: '#dc267f', 
@@ -94,7 +88,6 @@ function AppNavigation() {
           <>
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Register" component={RegisterScreen} />
-            {/* ✅ AJOUTER CETTE LIGNE - C'EST CE QUI MANQUAIT ! */}
             <Stack.Screen name="OTPVerification" component={OTPVerificationScreen} />
           </>
         ) : (
@@ -103,6 +96,8 @@ function AppNavigation() {
             <Stack.Screen name="CreateProject" component={CreateProjectScreen} options={{ presentation: 'modal' }} />
             <Stack.Screen name="EditProject" component={EditProjectScreen} options={{ presentation: 'modal' }} />
             <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={{ presentation: 'card' }} />
+            <Stack.Screen name="CreateSubproject" component={CreateSubprojectScreen} options={{ presentation: 'modal' }} />
+            <Stack.Screen name="SubprojectDetail" component={SubprojectDetailScreen} options={{ presentation: 'card' }} />
           </>
         )}
       </Stack.Navigator>

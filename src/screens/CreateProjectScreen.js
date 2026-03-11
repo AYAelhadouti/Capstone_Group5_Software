@@ -1,5 +1,5 @@
 // src/screens/CreateProjectScreen.js - VERSION CORRIGÉE
-import React, { useState, useRef } from 'react'; // Ajoutez useRef
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
-  ActivityIndicator, // Ajoutez ActivityIndicator
+  ActivityIndicator,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useProjects } from '../contexts/ProjectContext';
@@ -25,9 +25,6 @@ export default function CreateProjectScreen({ navigation }) {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    hookSize: '5.0',
-    yarnType: '',
-    color: '',
     targetStitches: '',
     targetRows: '',
     patternUrl: '',
@@ -35,13 +32,12 @@ export default function CreateProjectScreen({ navigation }) {
   });
   
   const [isLoading, setIsLoading] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false); // 🔒 Nouveau state
-  const lastSubmitRef = useRef(0); // 🔒 Pour éviter les soumissions rapides
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const lastSubmitRef = useRef(0);
 
   const handleCreateProject = async () => {
-    // 🔒 EMPÊCHER LES DOUBLES SOUMISSIONS
     const now = Date.now();
-    if (now - lastSubmitRef.current < 2000) { // 2 secondes entre les soumissions
+    if (now - lastSubmitRef.current < 2000) {
       console.log('⏳ Trop rapide, attendez...');
       return;
     }
@@ -62,16 +58,13 @@ export default function CreateProjectScreen({ navigation }) {
     }
 
     lastSubmitRef.current = now;
-    setIsSubmitting(true); // 🔒 Bloquer
+    setIsSubmitting(true);
     setIsLoading(true);
 
     try {
       const projectData = {
         name: formData.name.trim(),
         description: formData.description.trim(),
-        hookSize: formData.hookSize || '5.0',
-        yarnType: formData.yarnType.trim(),
-        color: formData.color.trim(),
         targetStitches: formData.targetStitches ? parseInt(formData.targetStitches) : null,
         targetRows: formData.targetRows ? parseInt(formData.targetRows) : null,
         patternUrl: formData.patternUrl.trim(),
@@ -94,7 +87,6 @@ export default function CreateProjectScreen({ navigation }) {
             { 
               text: 'View project', 
               onPress: () => {
-                // ✅ NAVIGUER VERS LE DÉTAIL, PAS REMPLACER
                 navigation.navigate('ProjectDetail', {
                   projectId: result.project.id,
                   projectName: result.project.name
@@ -104,13 +96,9 @@ export default function CreateProjectScreen({ navigation }) {
             { 
               text: 'Create another', 
               onPress: () => {
-                // Réinitialiser le formulaire
                 setFormData({
                   name: '',
                   description: '',
-                  hookSize: '5.0',
-                  yarnType: '',
-                  color: '',
                   targetStitches: '',
                   targetRows: '',
                   patternUrl: '',
@@ -129,7 +117,7 @@ export default function CreateProjectScreen({ navigation }) {
       console.error('Erreur création projet:', error);
     } finally {
       setIsLoading(false);
-      setIsSubmitting(false); // 🔓 Débloquer
+      setIsSubmitting(false);
     }
   };
 
@@ -139,14 +127,6 @@ export default function CreateProjectScreen({ navigation }) {
       [field]: value
     }));
   };
-
-  const hookSizes = ['2.0', '2.5', '3.0', '3.5', '4.0', '4.5', '5.0', '5.5', '6.0', '6.5', '7.0'];
-  
-  const yarnColors = [
-    '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7',
-    '#dc267f', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E9',
-    '#F8C471', '#82E0AA', '#F1948A', '#D7BDE2'  
-  ];
 
   return (
     <SafeAreaView style={styles.container}>
@@ -194,79 +174,6 @@ export default function CreateProjectScreen({ navigation }) {
                 onChangeText={(value) => handleInputChange('description', value)}
                 multiline
                 numberOfLines={3}
-                editable={!(isLoading || isSubmitting)}
-              />
-            </View>
-
-            {/* Hook size */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Hook size (mm)</Text>
-              <ScrollView 
-                horizontal 
-                showsHorizontalScrollIndicator={false}
-                style={styles.horizontalScroll}
-              >
-                {hookSizes.map((size, index) => (
-                  <TouchableOpacity
-                    key={`hook-${size}-${index}`} 
-                    style={[
-                      styles.sizeButton,
-                      formData.hookSize === size && styles.sizeButtonSelected,
-                      (isLoading || isSubmitting) && styles.buttonDisabled
-                    ]}
-                    onPress={() => handleInputChange('hookSize', size)}
-                    disabled={isLoading || isSubmitting}
-                  >
-                    <Text style={[
-                      styles.sizeButtonText,
-                      formData.hookSize === size && styles.sizeButtonTextSelected
-                    ]}>
-                      {size} mm
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-
-            {/* Yarn type */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Yarn type</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Ex: Wool, Cotton, Acrylic"
-                value={formData.yarnType}
-                onChangeText={(value) => handleInputChange('yarnType', value)}
-                editable={!(isLoading || isSubmitting)}
-              />
-            </View>
-
-            {/* Color */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Color</Text>
-              <ScrollView 
-                horizontal 
-                showsHorizontalScrollIndicator={false}
-                style={styles.horizontalScroll}
-              >
-                {yarnColors.map((color, index) => (
-                  <TouchableOpacity
-                    key={`color-${color}-${index}`} 
-                    style={[
-                      styles.colorButton,
-                      { backgroundColor: color },
-                      formData.color === color && styles.colorButtonSelected,
-                      (isLoading || isSubmitting) && styles.buttonDisabled
-                    ]}
-                    onPress={() => handleInputChange('color', color)}
-                    disabled={isLoading || isSubmitting}
-                  />
-                ))}
-              </ScrollView>
-              <TextInput
-                style={[styles.input, styles.marginTop]}
-                placeholder="Or enter a color"
-                value={formData.color}
-                onChangeText={(value) => handleInputChange('color', value)}
                 editable={!(isLoading || isSubmitting)}
               />
             </View>
@@ -358,9 +265,6 @@ export default function CreateProjectScreen({ navigation }) {
                   setFormData({
                     name: 'Striped scarf',
                     description: 'Wool scarf with colored stripes',
-                    hookSize: '6.0',
-                    yarnType: 'Wool',
-                    color: '#45B7D1',
                     targetStitches: '200',
                     targetRows: '60',
                     patternUrl: '',
@@ -380,9 +284,6 @@ export default function CreateProjectScreen({ navigation }) {
                   setFormData({
                     name: 'Baby blanket',
                     description: 'Small soft cotton blanket',
-                    hookSize: '4.0',
-                    yarnType: 'Cotton',
-                    color: '#FF6B6B',
                     targetStitches: '150',
                     targetRows: '80',
                     patternUrl: '',
@@ -402,9 +303,6 @@ export default function CreateProjectScreen({ navigation }) {
                   setFormData({
                     name: 'Teddy bear amigurumi',
                     description: 'Small stuffed bear',
-                    hookSize: '3.0',
-                    yarnType: 'Acrylic',
-                    color: '#F7DC6F',
                     targetStitches: '500',
                     targetRows: '',
                     patternUrl: '',
@@ -480,41 +378,8 @@ const styles = StyleSheet.create({
     height: 100,
     textAlignVertical: 'top',
   },
-  horizontalScroll: {
-    marginTop: 8,
-  },
-  sizeButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: '#f0f0f0',
-    borderRadius: 20,
-    marginRight: 10,
-  },
-  sizeButtonSelected: {
-    backgroundColor: '#dc267f',
-  },
   buttonDisabled: {
     opacity: 0.5,
-  },
-  sizeButtonText: {
-    fontSize: 14,
-    color: '#666',
-    fontWeight: '500',
-  },
-  sizeButtonTextSelected: {
-    color: '#fff',
-  },
-  colorButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 10,
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  colorButtonSelected: {
-    borderColor: '#333',
-    transform: [{ scale: 1.1 }],
   },
   marginTop: {
     marginTop: 10,
