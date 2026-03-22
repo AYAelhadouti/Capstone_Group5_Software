@@ -22,6 +22,7 @@ import EditProjectScreen from './src/screens/EditProjectScreen';
 import ProjectDetailScreen from './src/screens/ProjectDetailScreen';
 import CreateSubprojectScreen from './src/screens/Createsubprojectscreen';
 import SubprojectDetailScreen from './src/screens/Subprojectdetailscreen';
+import CounterScreen from './src/screens/CounterScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -98,6 +99,7 @@ function AppNavigation() {
             <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={{ presentation: 'card' }} />
             <Stack.Screen name="CreateSubproject" component={CreateSubprojectScreen} options={{ presentation: 'modal' }} />
             <Stack.Screen name="SubprojectDetail" component={SubprojectDetailScreen} options={{ presentation: 'card' }} />
+            <Stack.Screen name="Counter" component={CounterScreen} options={{ presentation: 'card' }} />
           </>
         )}
       </Stack.Navigator>

@@ -2,7 +2,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
-  TouchableOpacity, ActivityIndicator, Alert, TextInput,
+  TouchableOpacity, ActivityIndicator, Alert,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
@@ -16,15 +16,6 @@ export default function ProjectDetailScreen() {
 
   const [project, setProject] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isPaused, setIsPaused] = useState(false);
-
-  const [localRowCount, setLocalRowCount] = useState(0);
-  const [isEditingRows, setIsEditingRows] = useState(false);
-  const [tempRowValue, setTempRowValue] = useState('0');
-
-  const [localStitchCount, setLocalStitchCount] = useState(0);
-  const [isEditingStitches, setIsEditingStitches] = useState(false);
-  const [tempStitchValue, setTempStitchValue] = useState('0');
 
   const [subprojects, setSubprojects] = useState([]);
   const [subprojectsLoading, setSubprojectsLoading] = useState(false);
@@ -42,10 +33,6 @@ export default function ProjectDetailScreen() {
       const found = await getProjectById(projectId);
       if (found) {
         setProject(found);
-        setLocalRowCount(found.rows || 0);
-        setLocalStitchCount(found.stitches || 0);
-        setTempRowValue((found.rows || 0).toString());
-        setTempStitchValue((found.stitches || 0).toString());
         try { setPatternRows(JSON.parse(found.pattern_rows || '[]')); }
         catch { setPatternRows([]); }
       } else {
@@ -69,66 +56,7 @@ export default function ProjectDetailScreen() {
   };
 
   useEffect(() => { loadProject(); }, [projectId]);
-  useFocusEffect(useCallback(() => { loadSubprojects(); }, [projectId]));
-
-  // ─── Row handlers ──────────────────────────────────────────────────────────
-
-  const handleAddRow = async () => {
-    if (isPaused) return;
-    const next = localRowCount + 1;
-    setLocalRowCount(next); setTempRowValue(next.toString());
-    if (project) { const u = await updateProject(project.id, { rows: next }); if (u) setProject(u); }
-  };
-
-  const handleRemoveRow = async () => {
-    if (localRowCount === 0 || isPaused) return;
-    const next = localRowCount - 1;
-    setLocalRowCount(next); setTempRowValue(next.toString());
-    if (project) { const u = await updateProject(project.id, { rows: next }); if (u) setProject(u); }
-  };
-
-  const handleSaveRows = async () => {
-    const val = parseInt(tempRowValue) || 0;
-    setLocalRowCount(val); setIsEditingRows(false);
-    if (project) { const u = await updateProject(project.id, { rows: val }); if (u) setProject(u); }
-  };
-
-  // ─── Stitch handlers ───────────────────────────────────────────────────────
-
-  const handleAddStitch = async () => {
-    if (isPaused) return;
-    const next = localStitchCount + 1;
-    setLocalStitchCount(next); setTempStitchValue(next.toString());
-    if (project) { const u = await updateProject(project.id, { stitches: next }); if (u) setProject(u); }
-  };
-
-  const handleRemoveStitch = async () => {
-    if (localStitchCount === 0 || isPaused) return;
-    const next = localStitchCount - 1;
-    setLocalStitchCount(next); setTempStitchValue(next.toString());
-    if (project) { const u = await updateProject(project.id, { stitches: next }); if (u) setProject(u); }
-  };
-
-  const handleSaveStitches = async () => {
-    const val = parseInt(tempStitchValue) || 0;
-    setLocalStitchCount(val); setIsEditingStitches(false);
-    if (project) { const u = await updateProject(project.id, { stitches: val }); if (u) setProject(u); }
-  };
-
-  // ─── Reset / Pause ─────────────────────────────────────────────────────────
-
-  const handleResetAll = () => {
-    Alert.alert('Reset All Counters', 'Reset both counters to zero?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Reset All', style: 'destructive', onPress: async () => {
-          setLocalRowCount(0); setLocalStitchCount(0);
-          setTempRowValue('0'); setTempStitchValue('0'); setIsPaused(false);
-          if (project) { const u = await updateProject(project.id, { rows: 0, stitches: 0 }); if (u) setProject(u); }
-        }
-      }
-    ]);
-  };
+  useFocusEffect(useCallback(() => { loadProject(); loadSubprojects(); }, [projectId]));
 
   // ─── Pattern rows ──────────────────────────────────────────────────────────
 
@@ -183,7 +111,7 @@ export default function ProjectDetailScreen() {
 
   const targetStitches = project.target_stitches || 0;
   const progressPercentage = targetStitches > 0
-    ? Math.min(100, Math.round((localStitchCount / targetStitches) * 100)) : 0;
+    ? Math.min(100, Math.round(((project.stitches || 0) / targetStitches) * 100)) : 0;
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
@@ -206,138 +134,20 @@ export default function ProjectDetailScreen() {
 
       <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 40 }}>
 
-        {/* ── ROW COUNTER ── */}
-        <View style={styles.counterSection}>
-          <Text style={styles.counterTitle}>Row Counter</Text>
-          <View style={styles.topRow}>
-            <TouchableOpacity
-              style={[styles.controlButton, styles.addButton, isPaused && styles.pausedButton]}
-              onPress={handleAddRow} disabled={isPaused}>
-              <MaterialCommunityIcons name="plus-circle" size={32} color={isPaused ? '#ccc' : '#fff'} />
-              <Text style={[styles.buttonText, isPaused && styles.pausedButtonText]}>Add</Text>
-              <Text style={[styles.buttonText, isPaused && styles.pausedButtonText]}>Row</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.totalContainer}
-              onPress={() => { if (!isPaused) { setTempRowValue(localRowCount.toString()); setIsEditingRows(true); } }}
-              disabled={isPaused}>
-              <Text style={styles.totalLabel}>TOTAL</Text>
-              {isEditingRows ? (
-                <View style={styles.editContainer}>
-                  <TextInput
-                    style={styles.editInput} value={tempRowValue}
-                    onChangeText={setTempRowValue} keyboardType="numeric" autoFocus maxLength={6} />
-                  <View style={styles.editButtons}>
-                    <TouchableOpacity style={styles.saveButton} onPress={handleSaveRows}>
-                      <Text style={styles.saveButtonText}>✓</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.cancelButton}
-                      onPress={() => { setIsEditingRows(false); setTempRowValue(localRowCount.toString()); }}>
-                      <Text style={styles.cancelButtonText}>✗</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              ) : (
-                <Text style={[styles.totalNumber, isPaused && styles.pausedNumber]}>{localRowCount}</Text>
-              )}
-              <Text style={styles.totalLabel}>ROWS</Text>
-              {!isEditingRows && <Text style={styles.editHint}>Tap to edit</Text>}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.controlButton, styles.removeButton, (localRowCount === 0 || isPaused) && styles.disabledButton]}
-              onPress={handleRemoveRow} disabled={localRowCount === 0 || isPaused}>
-              <MaterialCommunityIcons name="minus-circle" size={32} color={(localRowCount === 0 || isPaused) ? '#aaa' : '#fff'} />
-              <Text style={[styles.buttonText, (localRowCount === 0 || isPaused) && styles.disabledText]}>Remove</Text>
-              <Text style={[styles.buttonText, (localRowCount === 0 || isPaused) && styles.disabledText]}>Row</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* ── STITCH COUNTER ── */}
-        <View style={[styles.counterSection, styles.stitchCounterSection]}>
-          <Text style={styles.counterTitle}>Stitch Counter</Text>
-          <View style={styles.topRow}>
-            <TouchableOpacity
-              style={[styles.controlButton, styles.addStitchButton, isPaused && styles.pausedButton]}
-              onPress={handleAddStitch} disabled={isPaused}>
-              <MaterialCommunityIcons name="plus-circle" size={32} color={isPaused ? '#ccc' : '#fff'} />
-              <Text style={[styles.buttonText, isPaused && styles.pausedButtonText]}>Add</Text>
-              <Text style={[styles.buttonText, isPaused && styles.pausedButtonText]}>Stitch</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.totalContainer}
-              onPress={() => { if (!isPaused) { setTempStitchValue(localStitchCount.toString()); setIsEditingStitches(true); } }}
-              disabled={isPaused}>
-              <Text style={styles.totalLabel}>TOTAL</Text>
-              {isEditingStitches ? (
-                <View style={styles.editContainer}>
-                  <TextInput
-                    style={styles.editInput} value={tempStitchValue}
-                    onChangeText={setTempStitchValue} keyboardType="numeric" autoFocus maxLength={6} />
-                  <View style={styles.editButtons}>
-                    <TouchableOpacity style={styles.saveButton} onPress={handleSaveStitches}>
-                      <Text style={styles.saveButtonText}>✓</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity style={styles.cancelButton}
-                      onPress={() => { setIsEditingStitches(false); setTempStitchValue(localStitchCount.toString()); }}>
-                      <Text style={styles.cancelButtonText}>✗</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              ) : (
-                <Text style={[styles.totalNumber, isPaused && styles.pausedNumber]}>{localStitchCount}</Text>
-              )}
-              <Text style={styles.totalLabel}>STITCHES</Text>
-              {!isEditingStitches && <Text style={styles.editHint}>Tap to edit</Text>}
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[styles.controlButton, styles.removeStitchButton, (localStitchCount === 0 || isPaused) && styles.disabledButton]}
-              onPress={handleRemoveStitch} disabled={localStitchCount === 0 || isPaused}>
-              <MaterialCommunityIcons name="minus-circle" size={32} color={(localStitchCount === 0 || isPaused) ? '#aaa' : '#fff'} />
-              <Text style={[styles.buttonText, (localStitchCount === 0 || isPaused) && styles.disabledText]}>Remove</Text>
-              <Text style={[styles.buttonText, (localStitchCount === 0 || isPaused) && styles.disabledText]}>Stitch</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* ── PAUSE / RESET ── */}
-        <View style={styles.bottomRow}>
-          <TouchableOpacity
-            style={[styles.controlButton, styles.pauseButton, isPaused && styles.pauseButtonActive]}
-            onPress={() => setIsPaused(!isPaused)}>
-            <MaterialCommunityIcons name={isPaused ? 'play-circle' : 'pause-circle'} size={32} color="#fff" />
-            <Text style={styles.buttonText}>{isPaused ? 'Continue' : 'Pause'}</Text>
-          </TouchableOpacity>
-
-          <View style={styles.pauseIndicatorContainer}>
-            {isPaused && (
-              <View style={styles.pausedIndicator}>
-                <Text style={styles.pausedText}>PAUSED</Text>
-              </View>
-            )}
-          </View>
-
-          <TouchableOpacity
-            style={[styles.controlButton, styles.resetAllButton, (localRowCount === 0 && localStitchCount === 0) && styles.disabledButton]}
-            onPress={handleResetAll} disabled={localRowCount === 0 && localStitchCount === 0}>
-            <MaterialCommunityIcons name="delete-sweep" size={32}
-              color={(localRowCount === 0 && localStitchCount === 0) ? '#aaa' : '#fff'} />
-            <Text style={[styles.buttonText, (localRowCount === 0 && localStitchCount === 0) && styles.disabledText]}>Reset</Text>
-            <Text style={[styles.buttonText, (localRowCount === 0 && localStitchCount === 0) && styles.disabledText]}>All</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* ── COUNTER INFO ── */}
-        <View style={styles.counterInfo}>
-          <Text style={styles.infoText}>Stitches per row: {project.stitchesPerRow || 1} stitch(es)</Text>
-          {project.updated_at && (
-            <Text style={styles.infoTextSmall}>Last updated: {new Date(project.updated_at).toLocaleString('en-US')}</Text>
-          )}
-        </View>
+        {/* ── START SESSION ── */}
+        <TouchableOpacity
+          style={styles.startSessionButton}
+          onPress={() => navigation.navigate('Counter', {
+            type: 'project',
+            id: project.id,
+            name: project.name,
+            stitches: project.stitches || 0,
+            rows: project.rows || 0,
+          })}
+        >
+          <MaterialCommunityIcons name="play-circle" size={26} color="#fff" />
+          <Text style={styles.startSessionText}>Start Session</Text>
+        </TouchableOpacity>
 
         {/* ── PATTERN SECTION ── */}
         <PatternSection
@@ -437,11 +247,11 @@ export default function ProjectDetailScreen() {
             <Text style={styles.cardSectionTitle}>Statistics</Text>
             <View style={styles.statsRow}>
               <View style={styles.statBox}>
-                <Text style={styles.statNumber}>{localStitchCount}</Text>
+                <Text style={styles.statNumber}>{project.stitches || 0}</Text>
                 <Text style={styles.statLabel}>Stitches</Text>
               </View>
               <View style={styles.statBox}>
-                <Text style={styles.statNumber}>{localRowCount}</Text>
+                <Text style={styles.statNumber}>{project.rows || 0}</Text>
                 <Text style={styles.statLabel}>Rows</Text>
               </View>
               <View style={styles.statBox}>
@@ -475,6 +285,13 @@ export default function ProjectDetailScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F5F5F5' },
+  startSessionButton: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: '#dc267f', borderRadius: 14, paddingVertical: 14,
+    marginBottom: 20, gap: 10,
+    shadowColor: '#dc267f', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
+  },
+  startSessionText: { color: '#fff', fontSize: 17, fontWeight: 'bold' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingText: { marginTop: 16, fontSize: 16, color: '#666' },
   errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
