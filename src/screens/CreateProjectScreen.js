@@ -205,17 +205,6 @@ export default function CreateProjectScreen({ navigation }) {
               </View>
             </View>
 
-            {/* Pattern link */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Pattern link (optional)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="https://..."
-                value={formData.patternUrl}
-                onChangeText={(value) => handleInputChange('patternUrl', value)}
-                editable={!(isLoading || isSubmitting)}
-              />
-            </View>
 
             {/* Notes */}
             <View style={styles.inputGroup}>

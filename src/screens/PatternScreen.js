@@ -7,17 +7,46 @@ import {
   ScrollView,
   SafeAreaView,
   StatusBar,
+  TouchableOpacity,
+  Alert,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as FileSystem from 'expo-file-system/legacy';
+import * as Sharing from 'expo-sharing';
 
 export default function PatternScreen() {
+
+  const shareDb = async () => {
+    try {
+      const dbPath = FileSystem.documentDirectory + 'SQLite/SmartCrochetDB';
+      const copyPath = FileSystem.cacheDirectory + 'SmartCrochetDB.db';
+
+      await FileSystem.copyAsync({ from: dbPath, to: copyPath });
+
+      await Sharing.shareAsync(copyPath, {
+        mimeType: 'application/octet-stream',
+        dialogTitle: 'Save SmartCrochetDB.db',
+        UTI: 'public.database',
+      });
+    } catch (e) {
+      Alert.alert('Error', e.message);
+      console.error('DB share error:', e);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-      
+
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <Text style={styles.title}>Pattern Details</Text>
-        
+
+        {/* Debug: Export DB */}
+        <TouchableOpacity style={styles.debugButton} onPress={shareDb}>
+          <MaterialCommunityIcons name="database-export" size={18} color="#fff" />
+          <Text style={styles.debugButtonText}>Export SQLite Database</Text>
+        </TouchableOpacity>
+
         {/* Current Stats */}
         <View style={styles.statsCard}>
           <View style={styles.statRow}>
@@ -36,7 +65,6 @@ export default function PatternScreen() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Pattern Chart</Text>
           <View style={styles.chartContainer}>
-            {/* Simple chart visualization */}
             <View style={styles.chartRow}>
               {[1, 2, 3, 4, 5, 6].map((item) => (
                 <View key={item} style={styles.chartItem}>
@@ -111,6 +139,22 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#333',
     marginBottom: 20,
+  },
+  debugButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#6c757d',
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    marginBottom: 20,
+  },
+  debugButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
   statsCard: {
     backgroundColor: '#fff',

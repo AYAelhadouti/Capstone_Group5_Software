@@ -54,8 +54,8 @@ export default function SubprojectDetailScreen() {
   const save = async (updates) => {
     if (!subproject) return;
     try {
-      const fresh = await updateSubproject(subproject.id, updates);
-      if (fresh) setSubproject(fresh);
+      const result = await updateSubproject(subproject.id, updates);
+      if (result?.success && result.subproject) setSubproject(result.subproject);
     } catch (e) {
       console.error('Update error:', e);
     }

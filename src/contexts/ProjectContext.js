@@ -54,11 +54,11 @@ export const ProjectProvider = ({ children }) => {
         if (fresh) {
           setProjects(prev => prev.map(p => p.id === projectId ? fresh : p));
           if (selectedProject?.id === projectId) setSelectedProject(fresh);
-          return fresh;
+          return { success: true, project: fresh };
         }
       }
-      return null;
-    } catch (e) { console.error(e); return null; }
+      return { success: false, message: result.message || 'Error updating project' };
+    } catch (e) { console.error(e); return { success: false, message: e.message }; }
   };
 
   const deleteProject = async (projectId) => {
@@ -88,9 +88,13 @@ export const ProjectProvider = ({ children }) => {
   const updateSubproject = async (subprojectId, updates) => {
     try {
       const result = await databaseService.updateSubproject(subprojectId, updates);
-      if (result.success) { const raw = await databaseService.getSubprojectById(subprojectId); return raw?.subproject ?? raw ?? null; }
-      return null;
-    } catch (e) { return null; }
+      if (result.success) {
+        const raw = await databaseService.getSubprojectById(subprojectId);
+        const fresh = raw?.subproject ?? raw ?? null;
+        return { success: true, subproject: fresh };
+      }
+      return { success: false, message: result.message || 'Error updating subproject' };
+    } catch (e) { return { success: false, message: e.message }; }
   };
 
   const deleteSubproject = async (subprojectId) => {
