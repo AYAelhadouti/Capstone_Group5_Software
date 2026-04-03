@@ -36,7 +36,8 @@
     "plugins": [
       "expo-ble",
       "expo-sqlite",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-image-picker"
     ]
   }
 }

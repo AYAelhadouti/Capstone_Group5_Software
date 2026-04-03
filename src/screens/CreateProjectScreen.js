@@ -17,9 +17,12 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useProjects } from '../contexts/ProjectContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageToggle from '../components/LanguageToggle';
 
 export default function CreateProjectScreen({ navigation }) {
   const { createProject } = useProjects();
+  const { t, language } = useLanguage();
   const { currentUser } = useAuth();
   
   const [formData, setFormData] = useState({
@@ -48,12 +51,12 @@ export default function CreateProjectScreen({ navigation }) {
     }
 
     if (!formData.name.trim()) {
-      Alert.alert('Error', 'Please give your project a name');
+      Alert.alert(t('register_error_title'), t('create_project_error_name'));
       return;
     }
 
     if (!currentUser) {
-      Alert.alert('Error', 'You must be logged in to create a project');
+      Alert.alert(t('register_error_title'), t('create_project_error_login'));
       return;
     }
 
@@ -81,11 +84,11 @@ export default function CreateProjectScreen({ navigation }) {
         console.log('✅ Projet créé:', result.project?.id);
         
         Alert.alert(
-          'Success',
-          'Project created successfully!',
+          '✓',
+          t('create_project_success'),
           [
             { 
-              text: 'View project', 
+              text: t('create_project_view'), 
               onPress: () => {
                 navigation.navigate('ProjectDetail', {
                   projectId: result.project.id,
@@ -94,7 +97,7 @@ export default function CreateProjectScreen({ navigation }) {
               }
             },
             { 
-              text: 'Create another', 
+              text: t('create_project_another'), 
               onPress: () => {
                 setFormData({
                   name: '',
@@ -110,10 +113,10 @@ export default function CreateProjectScreen({ navigation }) {
           ]
         );
       } else {
-        Alert.alert('Error', result.message);
+        Alert.alert(t('register_error_title'), result.message);
       }
     } catch (error) {
-      Alert.alert('Error', 'An error occurred');
+      Alert.alert(t('register_error_title'), language === 'fr' ? 'Une erreur est survenue' : 'An error occurred');
       console.error('Erreur création projet:', error);
     } finally {
       setIsLoading(false);
@@ -146,18 +149,18 @@ export default function CreateProjectScreen({ navigation }) {
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
             </TouchableOpacity>
-            <Text style={styles.title}>New project</Text>
-            <View style={styles.headerSpacer} />
+            <Text style={styles.title}>{t('create_project_title')}</Text>
+            <LanguageToggle />
           </View>
 
           {/* Formulaire */}
           <View style={styles.form}>
             {/* Project name */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Project name *</Text>
+              <Text style={styles.label}>{t('create_project_name_label')}</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Ex: Winter scarf"
+                {...{placeholder: t('create_project_name_placeholder')}}
                 value={formData.name}
                 onChangeText={(value) => handleInputChange('name', value)}
                 editable={!(isLoading || isSubmitting)}
@@ -166,10 +169,10 @@ export default function CreateProjectScreen({ navigation }) {
 
             {/* Description */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Description</Text>
+              <Text style={styles.label}>{t('create_project_desc_label')}</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="Describe your project..."
+                {...{placeholder: t('create_project_desc_placeholder')}}
                 value={formData.description}
                 onChangeText={(value) => handleInputChange('description', value)}
                 multiline
@@ -181,7 +184,7 @@ export default function CreateProjectScreen({ navigation }) {
             {/* Goals */}
             <View style={styles.row}>
               <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>Target stitches</Text>
+                <Text style={styles.label}>{t('create_project_target_stitches')}</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="Ex: 1000"
@@ -193,7 +196,7 @@ export default function CreateProjectScreen({ navigation }) {
               </View>
               
               <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>Target rows</Text>
+                <Text style={styles.label}>{t('create_project_target_rows')}</Text>
                 <TextInput
                   style={styles.input}
                   placeholder="Ex: 50"
@@ -208,10 +211,10 @@ export default function CreateProjectScreen({ navigation }) {
 
             {/* Notes */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Additional notes</Text>
+              <Text style={styles.label}>{t('create_project_notes_label')}</Text>
               <TextInput
                 style={[styles.input, styles.textArea]}
-                placeholder="Add notes here..."
+                {...{placeholder: t('create_project_notes_placeholder')}}
                 value={formData.notes}
                 onChangeText={(value) => handleInputChange('notes', value)}
                 multiline
@@ -232,12 +235,12 @@ export default function CreateProjectScreen({ navigation }) {
               {isLoading || isSubmitting ? (
                 <>
                   <ActivityIndicator color="#fff" size="small" />
-                  <Text style={styles.createButtonText}>Creating...</Text>
+                  <Text style={styles.createButtonText}>{t('create_project_creating')}</Text>
                 </>
               ) : (
                 <>
                   <MaterialCommunityIcons name="plus-circle" size={20} color="#fff" />
-                  <Text style={styles.createButtonText}>Create project</Text>
+                  <Text style={styles.createButtonText}>{t('create_project_btn')}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -245,7 +248,7 @@ export default function CreateProjectScreen({ navigation }) {
 
           {/* Project examples */}
           <View style={styles.examples}>
-            <Text style={styles.examplesTitle}>Project ideas</Text>
+            <Text style={styles.examplesTitle}>{t('create_project_ideas')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <TouchableOpacity 
                 style={[styles.exampleCard, (isLoading || isSubmitting) && styles.buttonDisabled]}
@@ -263,7 +266,7 @@ export default function CreateProjectScreen({ navigation }) {
                 disabled={isLoading || isSubmitting}
               >
                 <MaterialCommunityIcons name="scarf" size={32} color="#45B7D1" />
-                <Text style={styles.exampleText}>Scarf</Text>
+                <Text style={styles.exampleText}>{t('example_scarf')}</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
@@ -282,7 +285,7 @@ export default function CreateProjectScreen({ navigation }) {
                 disabled={isLoading || isSubmitting}
               >
                 <MaterialCommunityIcons name="baby" size={32} color="#FF6B6B" />
-                <Text style={styles.exampleText}>Blanket</Text>
+                <Text style={styles.exampleText}>{t('example_blanket')}</Text>
               </TouchableOpacity>
               
               <TouchableOpacity 
@@ -301,7 +304,7 @@ export default function CreateProjectScreen({ navigation }) {
                 disabled={isLoading || isSubmitting}
               >
                 <MaterialCommunityIcons name="teddy-bear" size={32} color="#F7DC6F" />
-                <Text style={styles.exampleText}>Amigurumi</Text>
+                <Text style={styles.exampleText}>{t('example_amigurumi')}</Text>
               </TouchableOpacity>
             </ScrollView>
           </View>

@@ -7,11 +7,14 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useProjects } from '../contexts/ProjectContext';
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageToggle from '../components/LanguageToggle';
 
 export default function CreateSubprojectScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { createSubproject } = useProjects();
+  const { t } = useLanguage();
 
   const projectId = route.params?.projectId;
   const projectName = route.params?.projectName || 'Project';
@@ -64,7 +67,7 @@ export default function CreateSubprojectScreen() {
         <Text style={styles.headerTitle} numberOfLines={1}>
           New Part · {projectName}
         </Text>
-        <View style={{ width: 40 }} />
+        <LanguageToggle />
       </View>
 
       <ScrollView style={styles.content} keyboardShouldPersistTaps="handled">

@@ -17,12 +17,15 @@ import {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useProjects } from '../contexts/ProjectContext';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageToggle from '../components/LanguageToggle';
 
 export default function EditProjectScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { updateProject, getProjectById, deleteProject } = useProjects();
   
+  const { t, language } = useLanguage();
   const projectId = route.params?.projectId;
   const [initialProjectData, setInitialProjectData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,16 +74,16 @@ export default function EditProjectScreen() {
               status: project.status || 'active'
             });
           } else {
-            Alert.alert('Error', 'Project not found');
+            Alert.alert(t('register_error_title'), language === 'fr' ? 'Projet introuvable' : 'Project not found');
             navigation.goBack();
           }
         } else {
-          Alert.alert('Error', 'Project ID missing');
+          Alert.alert(t('register_error_title'), language === 'fr' ? 'ID du projet manquant' : 'Project ID missing');
           navigation.goBack();
         }
       } catch (error) {
         console.error('Erreur chargement projet:', error);
-        Alert.alert('Error', 'Unable to load project');
+        Alert.alert(t('register_error_title'), language === 'fr' ? 'Impossible de charger le projet' : 'Unable to load project');
         navigation.goBack();
       } finally {
         setIsLoading(false);
@@ -92,12 +95,12 @@ export default function EditProjectScreen() {
 
   const handleUpdateProject = async () => {
     if (!formData.name.trim()) {
-      Alert.alert('Error', 'Project name is required');
+      Alert.alert(t('register_error_title'), language === 'fr' ? 'Le nom du projet est requis' : 'Project name is required');
       return;
     }
 
     if (!projectId) {
-      Alert.alert('Error', 'Project ID missing');
+      Alert.alert(t('register_error_title'), language === 'fr' ? 'ID du projet manquant' : 'Project ID missing');
       return;
     }
 
@@ -119,8 +122,8 @@ export default function EditProjectScreen() {
       
       if (result.success) {
         Alert.alert(
-          'Success',
-          'Project updated successfully!',
+          '✓',
+          t('edit_project_success'),
           [
             { 
               text: 'OK', 
@@ -131,11 +134,11 @@ export default function EditProjectScreen() {
           ]
         );
       } else {
-        Alert.alert('Error', result.message || 'Error updating project');
+        Alert.alert(t('register_error_title'), result.message || (language === 'fr' ? 'Erreur de mise à jour' : 'Error updating project'));
       }
     } catch (error) {
       console.error('Erreur mise à jour projet:', error);
-      Alert.alert('Error', 'An error occurred: ' + error.message);
+      Alert.alert(t('register_error_title'), (language === 'fr' ? 'Une erreur est survenue: ' : 'An error occurred: ') + error.message);
     } finally {
       setIsUpdating(false);
     }
@@ -151,7 +154,7 @@ export default function EditProjectScreen() {
   const handleDeleteProject = () => {
     Alert.alert(
       'Delete project',
-      'Are you sure you want to delete this project? This action cannot be undone.',
+      t('edit_project_delete_confirm'),
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -161,15 +164,15 @@ export default function EditProjectScreen() {
             try {
               const result = await deleteProject(projectId);
               if (result.success) {
-                Alert.alert('Success', 'Project deleted!', [
+                Alert.alert('✓', t('edit_project_delete_success'), [
                   { text: 'OK', onPress: () => navigation.navigate('Projects') }
                 ]);
               } else {
-                Alert.alert('Error', result.message || 'Unable to delete project');
+                Alert.alert(t('register_error_title'), result.message || (language === 'fr' ? 'Impossible de supprimer' : 'Unable to delete project'));
               }
             } catch (error) {
               console.error('Erreur suppression:', error);
-              Alert.alert('Error', 'Unable to delete project');
+              Alert.alert(t('register_error_title'), language === 'fr' ? 'Impossible de supprimer' : 'Unable to delete project');
             }
           }
         }
@@ -206,7 +209,8 @@ export default function EditProjectScreen() {
             >
               <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
             </TouchableOpacity>
-            <Text style={styles.title}>Edit project</Text>
+            <Text style={styles.title}>{t('edit_project_title')}</Text>
+            <LanguageToggle />
             <TouchableOpacity 
               style={styles.deleteButton}
               onPress={handleDeleteProject}

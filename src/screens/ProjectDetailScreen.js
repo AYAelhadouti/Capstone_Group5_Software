@@ -8,6 +8,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { useProjects } from '../contexts/ProjectContext';
 import PatternSection from '../components/PatternSection';
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageToggle from '../components/LanguageToggle';
 
 export default function ProjectDetailScreen() {
   const navigation = useNavigation();
@@ -305,7 +307,7 @@ const styles = StyleSheet.create({
   },
   backButton: { padding: 8 },
   headerTitle: { flex: 1, fontSize: 18, fontWeight: 'bold', color: '#333', textAlign: 'center', marginHorizontal: 8 },
-  headerRight: { width: 40, alignItems: 'flex-end' },
+  headerRight: { width: 48, alignItems: 'flex-end', justifyContent: 'center' },
   iconButton: { padding: 8 },
   content: { flex: 1, padding: 16 },
   counterSection: {

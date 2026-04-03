@@ -8,6 +8,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { useProjects } from '../contexts/ProjectContext';
 import PatternSection from '../components/PatternSection';
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageToggle from '../components/LanguageToggle';
 
 export default function SubprojectDetailScreen() {
   const navigation = useNavigation();
@@ -99,7 +101,7 @@ export default function SubprojectDetailScreen() {
           <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
         </TouchableOpacity>
         <Text style={styles.headerTitle} numberOfLines={1}>{subproject.name}</Text>
-        <View style={{ width: 40 }} />
+        <LanguageToggle />
       </View>
 
       <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 40 }}>

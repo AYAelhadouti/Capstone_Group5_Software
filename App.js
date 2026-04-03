@@ -6,37 +6,47 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { ProjectProvider } from './src/contexts/ProjectContext';
+import { LanguageProvider, useLanguage } from './src/contexts/LanguageContext';
 import './src/lib/polyfills';
 
-// Imports
+// Screen imports
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
-import OTPVerificationScreen from './src/screens/OTPVerificationScreen'; 
+import OTPVerificationScreen from './src/screens/OTPVerificationScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ProjectsScreen from './src/screens/ProjectsScreen';
 import PatternScreen from './src/screens/PatternScreen';
 import AnalyticsScreen from './src/screens/AnalyticsScreen';
 import CreateProjectScreen from './src/screens/CreateProjectScreen';
-import EditProjectScreen from './src/screens/EditProjectScreen'; 
+import EditProjectScreen from './src/screens/EditProjectScreen';
 import ProjectDetailScreen from './src/screens/ProjectDetailScreen';
 import CreateSubprojectScreen from './src/screens/Createsubprojectscreen';
 import SubprojectDetailScreen from './src/screens/Subprojectdetailscreen';
 import CounterScreen from './src/screens/CounterScreen';
+import ForgotPasswordScreen from './src/screens/Forgotpasswordscreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
+const TAB_LABELS = {
+  en: { Home: 'Home', Projects: 'Projects', Pattern: 'Pattern', Analytics: 'Stats', Profile: 'Profile' },
+  fr: { Home: 'Accueil', Projects: 'Projets', Pattern: 'Modèles', Analytics: 'Stats', Profile: 'Profil' },
+};
+
 function LoadingScreen() {
   return (
     <View style={styles.loadingContainer}>
-      <ActivityIndicator size="large" color="#7B3FBF" />
-      <Text style={styles.loadingText}>Chargement...</Text>
+      <ActivityIndicator size="large" color="#dc267f" />
+      <Text style={styles.loadingText}>Loading...</Text>
     </View>
   );
 }
 
 function MainTabs() {
+  const { language } = useLanguage();
+  const labels = TAB_LABELS[language] || TAB_LABELS.en;
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -44,12 +54,11 @@ function MainTabs() {
           let iconName;
           if (route.name === 'Home') iconName = 'home';
           else if (route.name === 'Projects') iconName = 'folder-multiple';
-          else if (route.name === 'Pattern') iconName = 'chart-donut';
           else if (route.name === 'Analytics') iconName = 'chart-line';
           else if (route.name === 'Profile') iconName = 'account';
           return <MaterialCommunityIcons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#dc267f', 
+        tabBarActiveTintColor: '#dc267f',
         tabBarInactiveTintColor: '#999',
         tabBarStyle: {
           backgroundColor: '#fff',
@@ -61,11 +70,10 @@ function MainTabs() {
         headerShown: false,
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} options={{ title: 'Accueil', tabBarLabel: 'Accueil' }} />
-      <Tab.Screen name="Projects" component={ProjectsScreen} options={{ title: 'Projets', tabBarLabel: 'Projets' }} />
-      <Tab.Screen name="Pattern" component={PatternScreen} options={{ title: 'Modèles', tabBarLabel: 'Modèles' }} />
-      <Tab.Screen name="Analytics" component={AnalyticsScreen} options={{ title: 'Statistiques', tabBarLabel: 'Stats' }} />
-      <Tab.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profil', tabBarLabel: 'Profil' }} />
+      <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: labels.Home }} />
+      <Tab.Screen name="Projects" component={ProjectsScreen} options={{ tabBarLabel: labels.Projects }} />
+      <Tab.Screen name="Analytics" component={AnalyticsScreen} options={{ tabBarLabel: labels.Analytics }} />
+      <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: labels.Profile }} />
     </Tab.Navigator>
   );
 }
@@ -73,16 +81,14 @@ function MainTabs() {
 function AppNavigation() {
   const { currentUser, isLoading } = useAuth();
 
-  if (isLoading) {
-    return <LoadingScreen />;
-  }
+  if (isLoading) return <LoadingScreen />;
 
   return (
     <NavigationContainer>
-      <Stack.Navigator 
-        screenOptions={{ 
+      <Stack.Navigator
+        screenOptions={{
           headerShown: false,
-          cardStyle: { backgroundColor: '#fff' }
+          cardStyle: { backgroundColor: '#fff' },
         }}
       >
         {!currentUser ? (
@@ -100,6 +106,7 @@ function AppNavigation() {
             <Stack.Screen name="CreateSubproject" component={CreateSubprojectScreen} options={{ presentation: 'modal' }} />
             <Stack.Screen name="SubprojectDetail" component={SubprojectDetailScreen} options={{ presentation: 'card' }} />
             <Stack.Screen name="Counter" component={CounterScreen} options={{ presentation: 'card' }} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
           </>
         )}
       </Stack.Navigator>
@@ -109,11 +116,13 @@ function AppNavigation() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ProjectProvider>
-        <AppNavigation />
-      </ProjectProvider>
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <ProjectProvider>
+          <AppNavigation />
+        </ProjectProvider>
+      </AuthProvider>
+    </LanguageProvider>
   );
 }
 

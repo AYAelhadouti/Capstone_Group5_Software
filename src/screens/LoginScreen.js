@@ -1,27 +1,19 @@
 // src/screens/LoginScreen.js
 import React, { useState, useEffect } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  SafeAreaView,
-  StatusBar,
-  Alert,
-  ScrollView,
-  ActivityIndicator,
-  Image,
+  View, Text, StyleSheet, TextInput, TouchableOpacity,
+  KeyboardAvoidingView, Platform, SafeAreaView, StatusBar,
+  Alert, ScrollView, ActivityIndicator, Image,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
-
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageToggle from '../components/LanguageToggle';
 import Mainlogo from '../../assets/Mainlogo.png';
 
 export default function LoginScreen({ navigation }) {
   const { login, needsVerification, pendingEmail, resendVerificationEmail } = useAuth();
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -29,85 +21,57 @@ export default function LoginScreen({ navigation }) {
   const [resending, setResending] = useState(false);
 
   useEffect(() => {
-    if (pendingEmail) {
-      setEmail(pendingEmail);
-    }
+    if (pendingEmail) setEmail(pendingEmail);
   }, [pendingEmail]);
 
   const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+      Alert.alert(t('login_error_title'), t('login_error_fields'));
       return;
     }
-
     if (!email.includes('@') || !email.includes('.')) {
-      Alert.alert('Erreur', 'Veuillez entrer un email valide');
+      Alert.alert(t('login_error_title'), t('login_error_email'));
       return;
     }
-
     setIsLoading(true);
-
     try {
       const result = await login(email, password);
-      
       if (result.success) {
-        Alert.alert('Succès', 'Connexion réussie!');
+        Alert.alert('✓', t('login_success'));
       } else if (result.requiresVerification) {
         Alert.alert(
-          'Email non vérifié',
-          'Veuillez vérifier votre email avant de vous connecter. Un lien de vérification a été envoyé à votre adresse.',
+          t('login_unverified_title'),
+          t('login_unverified_msg'),
           [
-            {
-              text: 'Renvoyer l\'email',
-              onPress: () => handleResendVerification(result.email || email),
-            },
-            {
-              text: 'Vérifier maintenant',
-              onPress: () => navigation.navigate('EmailVerification', { 
-                email: result.email || email 
-              }),
-            },
-            { text: 'OK', style: 'cancel' },
+            { text: t('login_resend'), onPress: () => handleResendVerification(result.email || email) },
+            { text: t('login_verify_now'), onPress: () => navigation.navigate('EmailVerification', { email: result.email || email }) },
+            { text: t('login_ok'), style: 'cancel' },
           ]
         );
       } else {
-        Alert.alert('Erreur', result.message || 'Erreur de connexion');
+        Alert.alert(t('login_error_title'), result.message || t('login_error_occurred'));
       }
     } catch (error) {
-      Alert.alert('Erreur', 'Une erreur est survenue');
-      console.error('Login error:', error);
+      Alert.alert(t('login_error_title'), t('login_error_occurred'));
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleResendVerification = async (emailToResend) => {
-    if (!emailToResend) {
-      Alert.alert('Erreur', 'Email non spécifié');
-      return;
-    }
-
+    if (!emailToResend) { Alert.alert(t('login_error_title'), 'Email not specified'); return; }
     setResending(true);
     try {
       const result = await resendVerificationEmail(emailToResend);
       if (result.success) {
-        Alert.alert(
-          'Email envoyé',
-          'Un nouvel email de vérification a été envoyé. Vérifiez votre boîte de réception.',
-          [
-            {
-              text: 'OK',
-              onPress: () => navigation.navigate('EmailVerification', { 
-                email: emailToResend 
-              }),
-            }
-          ]
-        );
+        Alert.alert(t('login_resend_title'), t('login_resend_msg'), [
+          { text: t('login_ok'), onPress: () => navigation.navigate('EmailVerification', { email: emailToResend }) }
+        ]);
       } else {
-        Alert.alert('Erreur', result.message || 'Erreur lors de l\'envoi');
+        Alert.alert(t('login_error_title'), result.message || t('login_resend_error'));
       }
-    } catch (error) {
-      Alert.alert('Erreur', 'Impossible d\'envoyer l\'email');
+    } catch {
+      Alert.alert(t('login_error_title'), t('login_resend_error'));
     } finally {
       setResending(false);
     }
@@ -115,19 +79,15 @@ export default function LoginScreen({ navigation }) {
 
   const handleForgotPassword = () => {
     Alert.prompt(
-      'Mot de passe oublié',
-      'Entrez votre email pour réinitialiser votre mot de passe',
+      t('login_forgot_title'),
+      t('login_forgot_msg'),
       [
-        { text: 'Annuler', style: 'cancel' },
+        { text: t('login_forgot_cancel'), style: 'cancel' },
         {
-          text: 'Envoyer',
-          onPress: async (email) => {
-            if (!email || !email.includes('@')) {
-              Alert.alert('Erreur', 'Email invalide');
-              return;
-            }
-            
-            Alert.alert('Info', 'Fonctionnalité à venir');
+          text: t('login_forgot_send'),
+          onPress: async (e) => {
+            if (!e || !e.includes('@')) { Alert.alert(t('login_error_title'), t('login_forgot_invalid')); return; }
+            Alert.alert(t('login_forgot_info'), t('login_forgot_coming'));
           }
         }
       ],
@@ -139,33 +99,29 @@ export default function LoginScreen({ navigation }) {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
-      
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
-      >
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent}>
+          {/* Language toggle top-right */}
+          <View style={styles.langRow}>
+            <LanguageToggle />
+          </View>
+
           {/* Logo/Header */}
           <View style={styles.header}>
-            <Image 
-              source={Mainlogo} 
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-            <Text style={styles.title}>SmartCrochet</Text>
-            <Text style={styles.subtitle}>Automated Stitch Counting</Text>
+            <Image source={Mainlogo} style={styles.logoImage} resizeMode="contain" />
+            <Text style={styles.title}>{t('login_title')}</Text>
+            <Text style={styles.subtitle}>{t('login_subtitle')}</Text>
           </View>
 
           {/* Login form */}
           <View style={styles.form}>
-            <Text style={styles.formTitle}>Connexion</Text>
-            
-            {/* Email field */}
+            <Text style={styles.formTitle}>{t('login_form_title')}</Text>
+
             <View style={styles.inputContainer}>
               <MaterialCommunityIcons name="email" size={24} color="#666" style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="Email"
+                placeholder={t('login_email_placeholder')}
                 placeholderTextColor="#999"
                 value={email}
                 onChangeText={setEmail}
@@ -176,99 +132,67 @@ export default function LoginScreen({ navigation }) {
               />
             </View>
 
-            {/* Password field */}
             <View style={styles.inputContainer}>
               <MaterialCommunityIcons name="lock" size={24} color="#666" style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
-                placeholder="Mot de passe"
+                placeholder={t('login_password_placeholder')}
                 placeholderTextColor="#999"
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
                 editable={!isLoading}
               />
-              <TouchableOpacity 
-                onPress={() => setShowPassword(!showPassword)}
-                style={styles.passwordToggle}
-                disabled={isLoading}
-              >
-                <MaterialCommunityIcons 
-                  name={showPassword ? "eye-off" : "eye"} 
-                  size={24} 
-                  color="#666" 
-                />
+              <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.passwordToggle} disabled={isLoading}>
+                <MaterialCommunityIcons name={showPassword ? 'eye-off' : 'eye'} size={24} color="#666" />
               </TouchableOpacity>
             </View>
 
-            {/* Forgot password */}
-            <TouchableOpacity 
-              style={styles.forgotPassword} 
-              onPress={handleForgotPassword}
-              disabled={isLoading}
-            >
-              <Text style={styles.forgotPasswordText}>Mot de passe oublié?</Text>
+            <TouchableOpacity style={styles.forgotPassword} onPress={handleForgotPassword} disabled={isLoading}>
+              <Text style={styles.forgotPasswordText}>{t('login_forgot_password')}</Text>
             </TouchableOpacity>
 
-            {/* Resend verification link - only shown if needsVerification */}
             {needsVerification && pendingEmail && (
               <View style={styles.verificationBanner}>
                 <MaterialCommunityIcons name="email-alert" size={20} color="#dc267f" />
                 <Text style={styles.verificationText}>
-                  Email non vérifié. 
-                  <Text 
-                    style={styles.resendLink}
-                    onPress={() => handleResendVerification(pendingEmail)}
-                  >
-                    {' '}Renvoyer la vérification
+                  {t('login_verification_banner')}
+                  <Text style={styles.resendLink} onPress={() => handleResendVerification(pendingEmail)}>
+                    {t('login_resend_link')}
                   </Text>
                 </Text>
               </View>
             )}
 
-            {/* Login button */}
-            <TouchableOpacity 
-              style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
-              onPress={handleLogin}
-              disabled={isLoading}
-            >
+            <TouchableOpacity style={[styles.loginButton, isLoading && styles.loginButtonDisabled]} onPress={handleLogin} disabled={isLoading}>
               {isLoading ? (
                 <ActivityIndicator color="#fff" />
               ) : (
                 <>
                   <MaterialCommunityIcons name="login" size={20} color="#fff" />
-                  <Text style={styles.loginButtonText}>Se connecter</Text>
+                  <Text style={styles.loginButtonText}>{t('login_sign_in_btn')}</Text>
                 </>
               )}
             </TouchableOpacity>
 
-            {/* Separator */}
             <View style={styles.separator}>
               <View style={styles.separatorLine} />
-              <Text style={styles.separatorText}>OU</Text>
+              <Text style={styles.separatorText}>{t('login_or')}</Text>
               <View style={styles.separatorLine} />
             </View>
 
-            {/* Register button */}
-            <TouchableOpacity 
-              style={styles.registerButton}
-              onPress={() => navigation.navigate('Register')}
-              disabled={isLoading}
-            >
+            <TouchableOpacity style={styles.registerButton} onPress={() => navigation.navigate('Register')} disabled={isLoading}>
               <MaterialCommunityIcons name="account-plus" size={20} color="#dc267f" />
-              <Text style={styles.registerButtonText}>Créer un compte</Text>
+              <Text style={styles.registerButtonText}>{t('login_create_account')}</Text>
             </TouchableOpacity>
-
-            
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Loading overlay for resend */}
       {resending && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" color="#dc267f" />
-          <Text style={styles.loadingText}>Envoi de l'email...</Text>
+          <Text style={styles.loadingText}>{t('login_loading_email')}</Text>
         </View>
       )}
     </SafeAreaView>
@@ -276,186 +200,33 @@ export default function LoginScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingVertical: 40,
-    justifyContent: 'center',
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 50,
-  },
-  logoImage: {
-    width: 120,
-    height: 120,
-  },
-  title: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    color: '#333',
-    marginTop: 20,
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-    marginTop: 8,
-    textAlign: 'center',
-  },
-  form: {
-    backgroundColor: '#fff',
-    borderRadius: 20,
-    padding: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  formTitle: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 24,
-    textAlign: 'center',
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 12,
-    marginBottom: 16,
-    backgroundColor: '#f9f9f9',
-  },
-  inputIcon: {
-    marginLeft: 16,
-    marginRight: 12,
-  },
-  input: {
-    flex: 1,
-    height: 56,
-    fontSize: 16,
-    color: '#333',
-    paddingRight: 16,
-  },
-  passwordToggle: {
-    padding: 16,
-  },
-  forgotPassword: {
-    alignSelf: 'flex-end',
-    marginBottom: 24,
-  },
-  forgotPasswordText: {
-    color: '#dc267f',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  verificationBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFF3E0',
-    padding: 12,
-    borderRadius: 8,
-    marginBottom: 16,
-    gap: 8,
-  },
-  verificationText: {
-    flex: 1,
-    fontSize: 14,
-    color: '#E65100',
-  },
-  resendLink: {
-    color: '#dc267f',
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
-  },
-  loginButton: {
-    backgroundColor: '#dc267f',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 56,
-    borderRadius: 12,
-    marginBottom: 16,
-    gap: 12,
-  },
-  loginButtonDisabled: {
-    backgroundColor: '#b39ddb',
-  },
-  loginButtonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  separator: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginVertical: 24,
-  },
-  separatorLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: '#eee',
-  },
-  separatorText: {
-    marginHorizontal: 16,
-    color: '#999',
-    fontSize: 14,
-  },
-  registerButton: {
-    borderWidth: 2,
-    borderColor: '#dc267f',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: 56,
-    borderRadius: 12,
-    marginBottom: 16,
-    gap: 12,
-  },
-  registerButtonText: {
-    color: '#dc267f',
-    fontSize: 18,
-    fontWeight: 'bold',
-  },
-  infoBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F3E5F5',
-    borderRadius: 12,
-    padding: 12,
-    marginTop: 16,
-    gap: 12,
-  },
-  infoText: {
-    flex: 1,
-    fontSize: 13,
-    color: '#5D4037',
-    lineHeight: 18,
-  },
-  loadingOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1000,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 16,
-    color: '#dc267f',
-    fontWeight: '500',
-  },
+  container: { flex: 1, backgroundColor: '#fff' },
+  keyboardView: { flex: 1 },
+  scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingVertical: 40, justifyContent: 'center' },
+  langRow: { alignItems: 'flex-end', marginBottom: 8 },
+  header: { alignItems: 'center', marginBottom: 50 },
+  logoImage: { width: 120, height: 120 },
+  title: { fontSize: 36, fontWeight: 'bold', color: '#333', marginTop: 20 },
+  subtitle: { fontSize: 16, color: '#666', marginTop: 8, textAlign: 'center' },
+  form: { backgroundColor: '#fff', borderRadius: 20, padding: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 },
+  formTitle: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 24, textAlign: 'center' },
+  inputContainer: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#ddd', borderRadius: 12, marginBottom: 16, backgroundColor: '#f9f9f9' },
+  inputIcon: { marginLeft: 16, marginRight: 12 },
+  input: { flex: 1, height: 56, fontSize: 16, color: '#333', paddingRight: 16 },
+  passwordToggle: { padding: 16 },
+  forgotPassword: { alignSelf: 'flex-end', marginBottom: 24 },
+  forgotPasswordText: { color: '#dc267f', fontSize: 14, fontWeight: '500' },
+  verificationBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF3E0', padding: 12, borderRadius: 8, marginBottom: 16, gap: 8 },
+  verificationText: { flex: 1, fontSize: 14, color: '#E65100' },
+  resendLink: { color: '#dc267f', fontWeight: 'bold', textDecorationLine: 'underline' },
+  loginButton: { backgroundColor: '#dc267f', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 56, borderRadius: 12, marginBottom: 16, gap: 12 },
+  loginButtonDisabled: { backgroundColor: '#b39ddb' },
+  loginButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  separator: { flexDirection: 'row', alignItems: 'center', marginVertical: 24 },
+  separatorLine: { flex: 1, height: 1, backgroundColor: '#eee' },
+  separatorText: { marginHorizontal: 16, color: '#999', fontSize: 14 },
+  registerButton: { borderWidth: 2, borderColor: '#dc267f', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 56, borderRadius: 12, marginBottom: 16, gap: 12 },
+  registerButtonText: { color: '#dc267f', fontSize: 18, fontWeight: 'bold' },
+  loadingOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.9)', justifyContent: 'center', alignItems: 'center', zIndex: 1000 },
+  loadingText: { marginTop: 12, fontSize: 16, color: '#dc267f', fontWeight: '500' },
 });

@@ -1,223 +1,130 @@
 // OTPVerificationScreen.js 
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
+  View, Text, StyleSheet, TextInput, TouchableOpacity,
+  ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { useLanguage } from '../contexts/LanguageContext';
+import LanguageToggle from '../components/LanguageToggle';
 
 export default function OTPVerificationScreen({ navigation, route }) {
   const { user, signInWithOTP } = useAuth();
-  const [otp, setOtp] = useState(['', '', '', '', '', '', '', '']); 
+  const { t, language } = useLanguage();
+  const [otp, setOtp] = useState(['', '', '', '', '', '', '', '']);
   const [timer, setTimer] = useState(60);
   const [canResend, setCanResend] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
   const [verified, setVerified] = useState(false);
   const inputRefs = useRef([]);
-  
+
   const email = route.params?.email;
   const isSignUp = route.params?.isSignUp || false;
 
   useEffect(() => {
     if (!email) {
-      Alert.alert(
-        'Erreur',
-        'Email manquant. Retour à l\'inscription.',
-        [{ text: 'OK', onPress: () => navigation.replace('Register') }]
-      );
+      Alert.alert('Error', 'Email missing. Going back to registration.', [{ text: 'OK', onPress: () => navigation.replace('Register') }]);
     }
   }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setTimer((prevTimer) => {
-        if (prevTimer <= 1) {
-          clearInterval(interval);
-          setCanResend(true);
-          return 0;
-        }
-        return prevTimer - 1;
+      setTimer((prev) => {
+        if (prev <= 1) { clearInterval(interval); setCanResend(true); return 0; }
+        return prev - 1;
       });
     }, 1000);
-
     return () => clearInterval(interval);
   }, []);
 
   useEffect(() => {
     if (verified) {
-      const redirectTimer = setTimeout(() => {
-        if (isSignUp) {
-          navigation.replace('Onboarding'); 
-        } else {
-          navigation.replace('Main');
-        }
+      const t2 = setTimeout(() => {
+        navigation.replace(isSignUp ? 'Onboarding' : 'Main');
       }, 2000);
-
-      return () => clearTimeout(redirectTimer);
+      return () => clearTimeout(t2);
     }
   }, [verified, isSignUp]);
 
   const handleOtpChange = (text, index) => {
-    const sanitizedText = text.replace(/[^0-9]/g, '');
-    
+    const sanitized = text.replace(/[^0-9]/g, '');
     const newOtp = [...otp];
-    newOtp[index] = sanitizedText;
+    newOtp[index] = sanitized;
     setOtp(newOtp);
-
-    if (sanitizedText && index < 7) {
-      inputRefs.current[index + 1].focus();
-    }
+    if (sanitized && index < 7) inputRefs.current[index + 1].focus();
   };
 
   const handleKeyPress = (e, index) => {
-    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
-      inputRefs.current[index - 1].focus();
-    }
-  };
-
-  const handlePaste = (text) => {
-    const digits = text.replace(/[^0-9]/g, '').split('');
-    if (digits.length === 8) {
-      const newOtp = [...otp];
-      digits.forEach((digit, index) => {
-        if (index < 8) newOtp[index] = digit;
-      });
-      setOtp(newOtp);
-      inputRefs.current[7].focus(); 
-    }
+    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) inputRefs.current[index - 1].focus();
   };
 
   const verifyOTP = async () => {
     const otpCode = otp.join('');
-    
-    
-    if (otpCode.length !== 8) {
-      Alert.alert('Erreur', 'Veuillez entrer le code à 8 chiffres');
-      return;
-    }
-
+    if (otpCode.length !== 8) { Alert.alert('Error', language === 'fr' ? 'Veuillez entrer le code à 8 chiffres' : 'Please enter the 8-digit code'); return; }
     setVerifying(true);
-
     try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        email: email,
-        token: otpCode,
-        type: isSignUp ? 'signup' : 'email',
-      });
-
+      const { data, error } = await supabase.auth.verifyOtp({ email, token: otpCode, type: isSignUp ? 'signup' : 'email' });
       if (error) throw error;
-
-      if (data) {
-        setVerified(true);
-        Alert.alert(
-          'Succès',
-          'Votre email a été vérifié avec succès !'
-        );
-      }
+      if (data) { setVerified(true); Alert.alert('✓', language === 'fr' ? 'Email vérifié avec succès!' : 'Email verified successfully!'); }
     } catch (error) {
-      console.error(' Erreur de vérification:', error);
-      Alert.alert(
-        'Erreur',
-        error.message === 'Token has expired or is invalid'
-          ? 'Le code a expiré. Demandez un nouveau code.'
-          : 'Code invalide. Veuillez réessayer.'
-      );
-      
-      setOtp(['', '', '', '', '', '', '', '']); 
+      Alert.alert('Error', error.message === 'Token has expired or is invalid'
+        ? (language === 'fr' ? 'Le code a expiré.' : 'Code expired. Request a new one.')
+        : (language === 'fr' ? 'Code invalide.' : 'Invalid code. Please try again.'));
+      setOtp(['', '', '', '', '', '', '', '']);
       inputRefs.current[0]?.focus();
-    } finally {
-      setVerifying(false);
-    }
+    } finally { setVerifying(false); }
   };
 
   const resendOTP = async () => {
     setResending(true);
-    
     try {
-      const { error } = await supabase.auth.resend({
-        type: isSignUp ? 'signup' : 'email_change',
-        email: email,
-      });
-
+      const { error } = await supabase.auth.resend({ type: isSignUp ? 'signup' : 'email_change', email });
       if (error) throw error;
-
-      setTimer(60);
-      setCanResend(false);
-      
-      Alert.alert(
-        '📧 Code renvoyé',
-        'Un nouveau code vous a été envoyé par email.'
-      );
-    } catch (error) {
-      Alert.alert('Erreur', error.message);
-    } finally {
-      setResending(false);
-    }
+      setTimer(60); setCanResend(false);
+      Alert.alert('📧', language === 'fr' ? 'Un nouveau code vous a été envoyé.' : 'A new code has been sent to your email.');
+    } catch (error) { Alert.alert('Error', error.message); }
+    finally { setResending(false); }
   };
 
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
-  };
+  const formatTime = (s) => `${Math.floor(s / 60)}:${(s % 60 < 10 ? '0' : '')}${s % 60}`;
 
   if (verified) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.successTitle}>Email vérifié !</Text>
-        <Text style={styles.successText}>
-          Votre email a été vérifié avec succès.
-        </Text>
-        <ActivityIndicator size="small" color="#dc267f" style={styles.redirectSpinner} />
-        <Text style={styles.redirectText}>Redirection en cours...</Text>
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <Text style={styles.successTitle}>{language === 'fr' ? 'Email vérifié!' : 'Email Verified!'}</Text>
+        <Text style={styles.successText}>{language === 'fr' ? 'Votre email a été vérifié avec succès.' : 'Your email has been verified successfully.'}</Text>
+        <ActivityIndicator size="small" color="#dc267f" style={{ marginTop: 20 }} />
+        <Text style={styles.redirectText}>{language === 'fr' ? 'Redirection...' : 'Redirecting...'}</Text>
       </View>
     );
   }
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView 
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+        {/* Language toggle */}
+        <View style={styles.langRow}><LanguageToggle /></View>
+
         <View style={styles.content}>
           <MaterialCommunityIcons name="email-lock" size={80} color="#dc267f" />
-          
-          <Text style={styles.title}>Vérification par code</Text>
-          
+          <Text style={styles.title}>{language === 'fr' ? 'Vérification par code' : 'Code Verification'}</Text>
           <Text style={styles.message}>
-            Nous avons envoyé un code de confirmation à 8 chiffres{'\n'}
-            <Text style={styles.email}>{email}</Text>
+            {language === 'fr' ? 'Nous avons envoyé un code à 8 chiffres à' : 'We sent an 8-digit code to'}{'\n'}
+            <Text style={styles.emailText}>{email}</Text>
           </Text>
 
-          {/* ✅ 8 INPUTS AU LIEU DE 6 */}
           <View style={styles.otpContainer}>
             {otp.map((digit, index) => (
               <TextInput
                 key={index}
                 ref={(ref) => (inputRefs.current[index] = ref)}
-                style={[
-                  styles.otpInput,
-                  digit ? styles.otpInputFilled : null,
-                ]}
+                style={[styles.otpInput, digit ? styles.otpInputFilled : null]}
                 value={digit}
                 onChangeText={(text) => handleOtpChange(text, index)}
                 onKeyPress={(e) => handleKeyPress(e, index)}
-                onPaste={(e) => handlePaste(e.nativeEvent.text)}
                 keyboardType="numeric"
                 maxLength={1}
                 selectTextOnFocus
@@ -226,48 +133,28 @@ export default function OTPVerificationScreen({ navigation, route }) {
             ))}
           </View>
 
-          <TouchableOpacity
-            style={[styles.verifyButton, verifying && styles.buttonDisabled]}
-            onPress={verifyOTP}
-            disabled={verifying}
-          >
-            {verifying ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text style={styles.verifyButtonText}>Vérifier le code</Text>
+          <TouchableOpacity style={[styles.verifyButton, verifying && styles.buttonDisabled]} onPress={verifyOTP} disabled={verifying}>
+            {verifying ? <ActivityIndicator size="small" color="#fff" /> : (
+              <Text style={styles.verifyButtonText}>{language === 'fr' ? 'Vérifier le code' : 'Verify Code'}</Text>
             )}
           </TouchableOpacity>
 
           <View style={styles.resendContainer}>
             {!canResend ? (
               <Text style={styles.timerText}>
-                Renvoyer le code dans {formatTime(timer)}
+                {language === 'fr' ? `Renvoyer dans ${formatTime(timer)}` : `Resend in ${formatTime(timer)}`}
               </Text>
             ) : (
               <TouchableOpacity onPress={resendOTP} disabled={resending}>
-                {resending ? (
-                  <ActivityIndicator size="small" color="#dc267f" />
-                ) : (
-                  <Text style={styles.resendText}>Renvoyer le code</Text>
+                {resending ? <ActivityIndicator size="small" color="#dc267f" /> : (
+                  <Text style={styles.resendText}>{language === 'fr' ? 'Renvoyer le code' : 'Resend Code'}</Text>
                 )}
               </TouchableOpacity>
             )}
           </View>
 
-          <View style={styles.infoBox}>
-            <MaterialCommunityIcons name="information" size={20} color="#dc267f" />
-            <Text style={styles.infoText}>
-              • Vérifiez vos spams si nécessaire{'\n'}
-              • Le code expire dans 10 minutes{'\n'}
-              • Un nouveau code peut être demandé après 60 secondes
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => navigation.goBack()}
-          >
-            <Text style={styles.backButtonText}>← Retour</Text>
+          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+            <Text style={styles.backButtonText}>{language === 'fr' ? '← Retour' : '← Back'}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -276,141 +163,25 @@ export default function OTPVerificationScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  content: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333',
-    marginTop: 20,
-    marginBottom: 10,
-  },
-  message: {
-    fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-    lineHeight: 24,
-    marginBottom: 30,
-  },
-  email: {
-    fontWeight: 'bold',
-    color: '#dc267f',
-    fontSize: 16,
-  },
-  otpContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginVertical: 20,
-    gap: 8,
-    flexWrap: 'wrap', 
-    paddingHorizontal: 10,
-  },
-  otpInput: {
-    width: 45, 
-    height: 55,
-    borderWidth: 2,
-    borderColor: '#e0e0e0',
-    borderRadius: 12,
-    textAlign: 'center',
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#333',
-    backgroundColor: '#f9f9f9',
-  },
-  otpInputFilled: {
-    borderColor: '#dc267f',
-    backgroundColor: '#fff',
-  },
-  verifyButton: {
-    backgroundColor: '#dc267f',
-    paddingHorizontal: 40,
-    paddingVertical: 15,
-    borderRadius: 12,
-    width: '100%',
-    marginTop: 20,
-    marginBottom: 15,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  verifyButtonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
-  resendContainer: {
-    marginVertical: 15,
-    minHeight: 40,
-    justifyContent: 'center',
-  },
-  timerText: {
-    color: '#999',
-    fontSize: 14,
-  },
-  resendText: {
-    color: '#dc267f',
-    fontSize: 16,
-    fontWeight: '500',
-    textDecorationLine: 'underline',
-  },
-  infoBox: {
-    flexDirection: 'row',
-    backgroundColor: '#F3E5F5',
-    borderRadius: 12,
-    padding: 16,
-    marginVertical: 20,
-    gap: 12,
-  },
-  infoText: {
-    flex: 1,
-    fontSize: 14,
-    color: '#5D4037',
-    lineHeight: 20,
-  },
-  successTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#4CAF50',
-    marginTop: 20,
-    marginBottom: 10,
-    textAlign: 'center',
-  },
-  successText: {
-    fontSize: 18,
-    color: '#666',
-    textAlign: 'center',
-    marginBottom: 30,
-    lineHeight: 24,
-  },
-  redirectSpinner: {
-    marginTop: 20,
-  },
-  redirectText: {
-    fontSize: 14,
-    color: '#dc267f',
-    marginTop: 10,
-    fontStyle: 'italic',
-  },
-  backButton: {
-    marginTop: 20,
-    padding: 10,
-  },
-  backButtonText: {
-    color: '#999',
-    fontSize: 14,
-  },
+  container: { flex: 1, backgroundColor: '#fff' },
+  scrollContent: { flexGrow: 1, justifyContent: 'center' },
+  langRow: { flexDirection: 'row', justifyContent: 'flex-end', padding: 12 },
+  content: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
+  title: { fontSize: 24, fontWeight: 'bold', color: '#333', marginTop: 20, marginBottom: 10 },
+  message: { fontSize: 16, color: '#666', textAlign: 'center', lineHeight: 24, marginBottom: 30 },
+  emailText: { fontWeight: 'bold', color: '#dc267f', fontSize: 16 },
+  otpContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginVertical: 20, gap: 8, flexWrap: 'wrap', paddingHorizontal: 10 },
+  otpInput: { width: 45, height: 55, borderWidth: 2, borderColor: '#e0e0e0', borderRadius: 12, textAlign: 'center', fontSize: 22, fontWeight: 'bold', color: '#333', backgroundColor: '#f9f9f9' },
+  otpInputFilled: { borderColor: '#dc267f', backgroundColor: '#fff' },
+  verifyButton: { backgroundColor: '#dc267f', paddingHorizontal: 40, paddingVertical: 15, borderRadius: 12, width: '100%', marginTop: 20, marginBottom: 15 },
+  buttonDisabled: { opacity: 0.6 },
+  verifyButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold', textAlign: 'center' },
+  resendContainer: { marginVertical: 15, minHeight: 40, justifyContent: 'center' },
+  timerText: { color: '#999', fontSize: 14 },
+  resendText: { color: '#dc267f', fontSize: 16, fontWeight: '500', textDecorationLine: 'underline' },
+  successTitle: { fontSize: 28, fontWeight: 'bold', color: '#4CAF50', marginBottom: 10 },
+  successText: { fontSize: 18, color: '#666', textAlign: 'center', lineHeight: 24 },
+  redirectText: { fontSize: 14, color: '#dc267f', marginTop: 10, fontStyle: 'italic' },
+  backButton: { marginTop: 20, padding: 10 },
+  backButtonText: { color: '#999', fontSize: 14 },
 });

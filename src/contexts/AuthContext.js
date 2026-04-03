@@ -21,6 +21,19 @@ export const AuthProvider = ({ children }) => {
   const [pendingEmail, setPendingEmail] = useState(null);
   const [pendingUserId, setPendingUserId] = useState(null);
 
+
+  // Helper: build user object — avatar comes from Supabase metadata (persists across sessions)
+  const buildUser = async (supabaseUser) => {
+    return {
+      id: supabaseUser.id,
+      email: supabaseUser.email,
+      name: supabaseUser.user_metadata?.full_name || '',
+      createdAt: supabaseUser.created_at,
+      isVerified: true,
+      avatarUri: supabaseUser.user_metadata?.avatar_url || null,
+    };
+  };
+
   useEffect(() => {
     initializeApp();
 
@@ -32,13 +45,7 @@ export const AuthProvider = ({ children }) => {
         if (session?.user) {
           // Check if email is verified (for OTP, this will be set after verification)
           if (session.user.email_confirmed_at) {
-            const user = {
-              id: session.user.id,
-              email: session.user.email,
-              name: session.user.user_metadata?.full_name || '',
-              createdAt: session.user.created_at,
-              isVerified: true
-            };
+            const user = await buildUser(session.user);
             setCurrentUser(user);
             await AsyncStorage.setItem('@smartcrochet_user', JSON.stringify(user));
             setNeedsVerification(false);
@@ -89,13 +96,7 @@ export const AuthProvider = ({ children }) => {
       
       if (session?.user) {
         if (session.user.email_confirmed_at) {
-          const user = {
-            id: session.user.id,
-            email: session.user.email,
-            name: session.user.user_metadata?.full_name || '',
-            createdAt: session.user.created_at,
-            isVerified: true
-          };
+          const user = await buildUser(session.user);
           setCurrentUser(user);
           console.log('Session chargée:', user.email);
         } else {
@@ -220,13 +221,7 @@ export const AuthProvider = ({ children }) => {
       if (error) throw error;
 
       if (data?.user) {
-        const user = {
-          id: data.user.id,
-          email: data.user.email,
-          name: data.user.user_metadata?.full_name || '',
-          createdAt: data.user.created_at,
-          isVerified: true
-        };
+        const user = await buildUser(data.user);
         
         await AsyncStorage.setItem('@smartcrochet_user', JSON.stringify(user));
         setCurrentUser(user);
@@ -322,13 +317,7 @@ export const AuthProvider = ({ children }) => {
         };
       }
 
-      const user = {
-        id: data.user.id,
-        email: data.user.email,
-        name: data.user.user_metadata?.full_name || '',
-        createdAt: data.user.created_at,
-        isVerified: true
-      };
+      const user = await buildUser(data.user);
       
       await AsyncStorage.setItem('@smartcrochet_user', JSON.stringify(user));
       setCurrentUser(user);
@@ -385,13 +374,7 @@ export const AuthProvider = ({ children }) => {
       const { data: { session } } = await supabase.auth.getSession();
       
       if (session?.user && session.user.email_confirmed_at) {
-        const user = {
-          id: session.user.id,
-          email: session.user.email,
-          name: session.user.user_metadata?.full_name || '',
-          createdAt: session.user.created_at,
-          isVerified: true
-        };
+        const user = await buildUser(session.user);
         setCurrentUser(user);
         setNeedsVerification(false);
         setPendingEmail(null);
@@ -413,6 +396,65 @@ export const AuthProvider = ({ children }) => {
     setPendingUserId(null);
   };
 
+
+
+  // Update profile: username and avatar (uploaded to Supabase Storage)
+  const updateProfile = async ({ name, avatarUri }) => {
+    try {
+      let avatarUrl = currentUser.avatarUri || null;
+
+      // If a new image was selected (base64 string), upload it to Supabase Storage
+      if (avatarUri && avatarUri.startsWith('data:image')) {
+        const base64Data = avatarUri.replace(/^data:image\/\w+;base64,/, '');
+        const fileName = `avatar_${currentUser.id}_${Date.now()}.jpg`;
+        const filePath = `${currentUser.id}/${fileName}`;
+
+        // Convert base64 to ArrayBuffer for upload
+        const byteChars = atob(base64Data);
+        const byteNumbers = new Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) {
+          byteNumbers[i] = byteChars.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+
+        const { error: uploadError } = await supabase.storage
+          .from('Avatars')
+          .upload(filePath, byteArray, {
+            contentType: 'image/jpeg',
+            upsert: true,
+          });
+
+        if (uploadError) throw uploadError;
+
+        // Get the public URL
+        const { data: urlData } = supabase.storage
+          .from('Avatars')
+          .getPublicUrl(filePath);
+
+        avatarUrl = urlData.publicUrl;
+      } else if (avatarUri === null) {
+        avatarUrl = null;
+      }
+
+      // Save name + avatar_url to Supabase user metadata
+      const metadata = {};
+      if (name !== undefined) metadata.full_name = name;
+      if (avatarUrl !== currentUser.avatarUri) metadata.avatar_url = avatarUrl;
+
+      const { data, error } = await supabase.auth.updateUser({ data: metadata });
+      if (error) throw error;
+
+      const updatedUser = await buildUser(data.user);
+      setCurrentUser(updatedUser);
+      await AsyncStorage.setItem('@smartcrochet_user', JSON.stringify(updatedUser));
+
+      return { success: true, user: updatedUser };
+    } catch (error) {
+      console.error('updateProfile error:', error);
+      return { success: false, message: error.message };
+    }
+  };
+
   const value = {
     currentUser,
     isLoading,
@@ -427,6 +469,7 @@ export const AuthProvider = ({ children }) => {
     resendVerificationEmail, // Conservé pour compatibilité
     checkVerificationStatus,
     clearVerificationState,
+    updateProfile,
   };
 
   return (
