@@ -149,5 +149,115 @@ describe('DatabaseService', () => {
       })
     );
   });
+
+  test('updateProject updates only provided fields and appends timestamp', async () => {
+    const runAsync = jest.fn().mockResolvedValue({ changes: 1 });
+    const { databaseService, fakeDb } = await loadDatabaseService({ runAsync });
+
+    const result = await databaseService.updateProject(9, {
+      name: 'Updated Name',
+      rows: 12,
+      patternRows: '[1,2,3]',
+    });
+
+    expect(result).toEqual({ success: true, message: 'Project updated successfully' });
+    expect(fakeDb.runAsync).toHaveBeenCalledWith(
+      'UPDATE projects SET name = ?, rows = ?, pattern_rows = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      ['Updated Name', 12, '[1,2,3]', 9]
+    );
+  });
+
+  test('updateProject returns no-op message when no updates are provided', async () => {
+    const { databaseService, fakeDb } = await loadDatabaseService();
+
+    const result = await databaseService.updateProject(9, {});
+
+    expect(result).toEqual({ success: false, message: 'No updates to perform' });
+    expect(fakeDb.runAsync).not.toHaveBeenCalledWith(expect.stringContaining('UPDATE projects'), expect.any(Array));
+  });
+
+  test('deleteProject deletes subprojects, sessions, then project', async () => {
+    const runAsync = jest
+      .fn()
+      .mockResolvedValueOnce({ changes: 2 })
+      .mockResolvedValueOnce({ changes: 3 })
+      .mockResolvedValueOnce({ changes: 1 });
+    const { databaseService, fakeDb } = await loadDatabaseService({ runAsync });
+
+    const result = await databaseService.deleteProject(13);
+
+    expect(result).toEqual({
+      success: true,
+      message: 'Project deleted successfully',
+      changes: 1,
+    });
+    expect(fakeDb.runAsync.mock.calls.slice(-3)).toEqual([
+      ['DELETE FROM subprojects WHERE project_id = ?', [13]],
+      ['DELETE FROM sessions WHERE project_id = ?', [13]],
+      ['DELETE FROM projects WHERE id = ?', [13]],
+    ]);
+  });
+
+  test('createSubproject falls back to manual subproject object when SELECT returns no rows', async () => {
+    const { databaseService } = await loadDatabaseService({
+      runAsync: jest.fn().mockResolvedValue({ lastInsertRowId: 88 }),
+      getAllAsync: jest.fn().mockResolvedValue([]),
+    });
+
+    const result = await databaseService.createSubproject(7, {
+      name: 'Sleeve',
+      description: 'Part A',
+      targetStitches: 24,
+      targetRows: 16,
+      notes: 'track increases',
+      status: 'active',
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.subproject).toEqual(
+      expect.objectContaining({
+        id: 88,
+        project_id: 7,
+        name: 'Sleeve',
+        description: 'Part A',
+        stitches: 0,
+        rows: 0,
+        target_stitches: 24,
+        target_rows: 16,
+        notes: 'track increases',
+        status: 'active',
+      })
+    );
+  });
+
+  test('updateSubproject builds SQL from provided fields', async () => {
+    const runAsync = jest.fn().mockResolvedValue({ changes: 1 });
+    const { databaseService, fakeDb } = await loadDatabaseService({ runAsync });
+
+    const result = await databaseService.updateSubproject(21, {
+      name: 'Updated Sleeve',
+      stitches: 9,
+      status: 'done',
+    });
+
+    expect(result).toEqual({ success: true, message: 'Subproject updated successfully' });
+    expect(fakeDb.runAsync).toHaveBeenCalledWith(
+      'UPDATE subprojects SET name = ?, stitches = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      ['Updated Sleeve', 9, 'done', 21]
+    );
+  });
+
+  test('deleteSubproject returns delete result changes', async () => {
+    const { databaseService } = await loadDatabaseService({
+      runAsync: jest.fn().mockResolvedValue({ changes: 4 }),
+    });
+
+    const result = await databaseService.deleteSubproject(4);
+    expect(result).toEqual({
+      success: true,
+      message: 'Subproject deleted successfully',
+      changes: 4,
+    });
+  });
 });
 
