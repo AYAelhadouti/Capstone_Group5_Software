@@ -132,6 +132,12 @@ const translations = {
     counter_reset_msg: 'Reset rows and stitches to 0?',
     counter_reset_cancel: 'Cancel',
     counter_reset_confirm: 'Reset',
+    counter_ble_title: 'Crochet hook (Bluetooth)',
+    counter_ble_status_off: 'Not connected',
+    counter_ble_status_on: 'Connected',
+    counter_ble_connect: 'Connect to Bluetooth',
+    counter_ble_disconnect: 'Disconnect',
+    counter_ble_placeholder: 'Device pairing will connect here in a future update.',
 
     // ProjectsScreen
     projects_title: 'My Projects',
@@ -366,6 +372,12 @@ const translations = {
     counter_reset_msg: 'Remettre rangs et points à 0?',
     counter_reset_cancel: 'Annuler',
     counter_reset_confirm: 'Réinitialiser',
+    counter_ble_title: 'Crochet (Bluetooth)',
+    counter_ble_status_off: 'Non connecté',
+    counter_ble_status_on: 'Connecté',
+    counter_ble_connect: 'Connecter le Bluetooth',
+    counter_ble_disconnect: 'Déconnecter',
+    counter_ble_placeholder: 'L’appairage de l’appareil sera ajouté dans une prochaine mise à jour.',
 
     // ProjectsScreen
     projects_title: 'Mes projets',
