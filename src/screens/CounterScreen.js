@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
-  TouchableOpacity, Alert, TextInput,
+  TouchableOpacity, TextInput,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -102,13 +102,12 @@ export default function CounterScreen() {
   const handleBack = async () => { await loadProjects(); navigation.goBack(); };
 
   const handleAddRow = async () => {
-    if (isPaused) return;
     const next = localRows + 1;
     setLocalRows(next); setTempRows(next.toString());
     await save({ rows: next });
   };
   const handleRemoveRow = async () => {
-    if (isPaused || localRows === 0) return;
+    if (localRows === 0) return;
     const next = localRows - 1;
     setLocalRows(next); setTempRows(next.toString());
     await save({ rows: next });
@@ -120,13 +119,12 @@ export default function CounterScreen() {
   };
 
   const handleAddStitch = async () => {
-    if (isPaused) return;
     const next = localStitches + 1;
     setLocalStitches(next); setTempStitches(next.toString());
     await save({ stitches: next });
   };
   const handleRemoveStitch = async () => {
-    if (isPaused || localStitches === 0) return;
+    if (localStitches === 0) return;
     const next = localStitches - 1;
     setLocalStitches(next); setTempStitches(next.toString());
     await save({ stitches: next });
@@ -137,19 +135,12 @@ export default function CounterScreen() {
     await save({ stitches: val });
   };
 
-  const handleResetAll = () => {
-    Alert.alert(t('counter_reset_title'), t('counter_reset_msg'), [
-      { text: t('counter_reset_cancel'), style: 'cancel' },
-      {
-        text: t('counter_reset_confirm'), style: 'destructive',
-        onPress: async () => {
-          setLocalRows(0); setLocalStitches(0);
-          setTempRows('0'); setTempStitches('0');
-          setIsPaused(false);
-          await save({ rows: 0, stitches: 0 });
-        }
-      }
-    ]);
+  const toggleBleConnected = () => {
+    setBleConnected((prev) => {
+      const next = !prev;
+      if (!next) setIsPaused(false);
+      return next;
+    });
   };
 
   return (
@@ -173,12 +164,12 @@ export default function CounterScreen() {
           <Text style={styles.counterTitle}>{t('counter_row')}</Text>
           <View style={styles.counterRow}>
             <TouchableOpacity
-              style={[styles.btn, styles.btnRed, (localRows === 0 || isPaused) && styles.btnDisabled]}
+              style={[styles.btn, styles.btnRed, localRows === 0 && styles.btnDisabled]}
               onPress={handleRemoveRow}
-              disabled={localRows === 0 || isPaused}
+              disabled={localRows === 0}
             >
-              <MaterialCommunityIcons name="minus-circle" size={32} color={(localRows === 0 || isPaused) ? '#aaa' : '#fff'} />
-              <Text style={[styles.btnText, (localRows === 0 || isPaused) && styles.btnTextDisabled]}>{t('counter_remove')}</Text>
+              <MaterialCommunityIcons name="minus-circle" size={32} color={localRows === 0 ? '#aaa' : '#fff'} />
+              <Text style={[styles.btnText, localRows === 0 && styles.btnTextDisabled]}>{t('counter_remove')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.countDisplay} onPress={() => setIsEditingRows(true)}>
@@ -192,16 +183,16 @@ export default function CounterScreen() {
                 </View>
               ) : (
                 <>
-                  <Text style={[styles.countNumber, isPaused && styles.countPaused]}>{localRows}</Text>
+                  <Text style={styles.countNumber}>{localRows}</Text>
                   <Text style={styles.countLabel}>{t('counter_rows')}</Text>
                   <Text style={styles.editHint}>{t('counter_tap_edit')}</Text>
                 </>
               )}
             </TouchableOpacity>
 
-            <TouchableOpacity style={[styles.btn, styles.btnGreen, isPaused && styles.btnDisabled]} onPress={handleAddRow} disabled={isPaused}>
-              <MaterialCommunityIcons name="plus-circle" size={32} color={isPaused ? '#aaa' : '#fff'} />
-              <Text style={[styles.btnText, isPaused && styles.btnTextDisabled]}>{t('counter_add')}</Text>
+            <TouchableOpacity style={[styles.btn, styles.btnGreen]} onPress={handleAddRow}>
+              <MaterialCommunityIcons name="plus-circle" size={32} color="#fff" />
+              <Text style={styles.btnText}>{t('counter_add')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -211,12 +202,12 @@ export default function CounterScreen() {
           <Text style={styles.counterTitle}>{t('counter_stitch')}</Text>
           <View style={styles.counterRow}>
             <TouchableOpacity
-              style={[styles.btn, styles.btnRed, (localStitches === 0 || isPaused) && styles.btnDisabled]}
+              style={[styles.btn, styles.btnRed, localStitches === 0 && styles.btnDisabled]}
               onPress={handleRemoveStitch}
-              disabled={localStitches === 0 || isPaused}
+              disabled={localStitches === 0}
             >
-              <MaterialCommunityIcons name="minus-circle" size={32} color={(localStitches === 0 || isPaused) ? '#aaa' : '#fff'} />
-              <Text style={[styles.btnText, (localStitches === 0 || isPaused) && styles.btnTextDisabled]}>{t('counter_remove')}</Text>
+              <MaterialCommunityIcons name="minus-circle" size={32} color={localStitches === 0 ? '#aaa' : '#fff'} />
+              <Text style={[styles.btnText, localStitches === 0 && styles.btnTextDisabled]}>{t('counter_remove')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.countDisplay} onPress={() => setIsEditingStitches(true)}>
@@ -230,43 +221,42 @@ export default function CounterScreen() {
                 </View>
               ) : (
                 <>
-                  <Text style={[styles.countNumber, isPaused && styles.countPaused]}>{localStitches}</Text>
+                  <Text style={styles.countNumber}>{localStitches}</Text>
                   <Text style={styles.countLabel}>{t('counter_stitches')}</Text>
                   <Text style={styles.editHint}>{t('counter_tap_edit')}</Text>
                 </>
               )}
             </TouchableOpacity>
 
-            <TouchableOpacity style={[styles.btn, styles.btnGreen, isPaused && styles.btnDisabled]} onPress={handleAddStitch} disabled={isPaused}>
-              <MaterialCommunityIcons name="plus-circle" size={32} color={isPaused ? '#aaa' : '#fff'} />
-              <Text style={[styles.btnText, isPaused && styles.btnTextDisabled]}>{t('counter_add')}</Text>
+            <TouchableOpacity style={[styles.btn, styles.btnGreen]} onPress={handleAddStitch}>
+              <MaterialCommunityIcons name="plus-circle" size={32} color="#fff" />
+              <Text style={styles.btnText}>{t('counter_add')}</Text>
             </TouchableOpacity>
           </View>
         </View>
-
-        {/* PAUSE / RESET */}
-        <View style={styles.bottomRow}>
-          <TouchableOpacity style={[styles.btn, styles.btnBlue, isPaused && styles.btnResume]} onPress={() => setIsPaused(!isPaused)}>
-            <MaterialCommunityIcons name={isPaused ? 'play-circle' : 'pause-circle'} size={32} color="#fff" />
-            <Text style={styles.btnText}>{isPaused ? t('counter_resume') : t('counter_pause')}</Text>
-          </TouchableOpacity>
-
-          {isPaused && (
-            <View style={styles.pausedBadge}>
-              <Text style={styles.pausedText}>{t('counter_paused')}</Text>
-            </View>
-          )}
-
-          <TouchableOpacity
-            style={[styles.btn, styles.btnYellow, (localRows === 0 && localStitches === 0) && styles.btnDisabled]}
-            onPress={handleResetAll}
-            disabled={localRows === 0 && localStitches === 0}
-          >
-            <MaterialCommunityIcons name="delete-sweep" size={32} color={(localRows === 0 && localStitches === 0) ? '#aaa' : '#fff'} />
-            <Text style={[styles.btnText, (localRows === 0 && localStitches === 0) && styles.btnTextDisabled]}>{t('counter_reset')}</Text>
-          </TouchableOpacity>
-        </View>
         </ScrollView>
+
+        {/* Pause / resume only when hook (Bluetooth) is connected */}
+        {bleConnected ? (
+          <View style={styles.pauseSection}>
+            <View style={styles.pauseCard}>
+              <TouchableOpacity
+                style={[styles.pauseMainButton, isPaused ? styles.pauseMainButtonResume : styles.pauseMainButtonPause]}
+                onPress={() => setIsPaused((p) => !p)}
+                activeOpacity={0.88}
+              >
+                <MaterialCommunityIcons
+                  name={isPaused ? 'play-circle' : 'pause-circle'}
+                  size={26}
+                  color="#fff"
+                />
+                <Text style={styles.pauseMainButtonText}>
+                  {isPaused ? t('counter_resume') : t('counter_pause')}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        ) : null}
 
         {/* Pinned to bottom of screen (outside scroll) */}
         <View style={styles.bleFooter}>
@@ -285,7 +275,7 @@ export default function CounterScreen() {
             </View>
             <TouchableOpacity
               style={[styles.bleButton, bleConnected && styles.bleButtonSecondary]}
-              onPress={() => setBleConnected((c) => !c)}
+              onPress={toggleBleConnected}
               activeOpacity={0.85}
             >
               {bleConnected ? (
@@ -315,8 +305,41 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEE', elevation: 2 },
   backButton: { padding: 8, width: 40 },
   headerTitle: { flex: 1, fontSize: 18, fontWeight: 'bold', color: '#333', textAlign: 'center' },
-  langToggle: { width: 40, alignItems: 'flex-end' },
+  /** Match back button slot width for balance; let the pill size naturally (fixed width was squashing "FR"). */
+  langToggle: { flexShrink: 0, minWidth: 40, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, paddingBottom: 24, flexGrow: 1 },
+  pauseSection: {
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 8,
+    backgroundColor: '#F5F5F5',
+    borderTopWidth: 1,
+    borderTopColor: '#e8e8e8',
+  },
+  pauseCard: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#f0e6ec',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  pauseMainButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    borderRadius: 12,
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+  },
+  pauseMainButtonPause: { backgroundColor: '#5DA9E9' },
+  pauseMainButtonResume: { backgroundColor: '#27A37E' },
+  pauseMainButtonText: { color: '#fff', fontSize: 17, fontWeight: '700' },
   bleFooter: {
     borderTopWidth: 1,
     borderTopColor: '#e8e8e8',
@@ -367,7 +390,6 @@ const styles = StyleSheet.create({
   counterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   countDisplay: { alignItems: 'center', flex: 1 },
   countNumber: { fontSize: 52, fontWeight: 'bold', color: '#dc267f' },
-  countPaused: { color: '#ccc' },
   countLabel: { fontSize: 13, color: '#666', fontWeight: '600', marginTop: 2 },
   editHint: { fontSize: 10, color: '#bbb', fontStyle: 'italic', marginTop: 4 },
   editWrap: { alignItems: 'center' },
@@ -379,13 +401,7 @@ const styles = StyleSheet.create({
   btn: { alignItems: 'center', justifyContent: 'center', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 8, width: '30%', minHeight: 90 },
   btnGreen: { backgroundColor: '#27A37E' },
   btnRed: { backgroundColor: '#e15554' },
-  btnBlue: { backgroundColor: '#5DA9E9' },
-  btnResume: { backgroundColor: '#27A37E' },
-  btnYellow: { backgroundColor: '#FDCA40' },
   btnDisabled: { backgroundColor: '#e0e0e0' },
   btnText: { color: '#fff', fontSize: 13, fontWeight: '600', marginTop: 6, textAlign: 'center' },
   btnTextDisabled: { color: '#aaa' },
-  bottomRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 4, gap: 12 },
-  pausedBadge: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FF9800', borderRadius: 12, paddingVertical: 10 },
-  pausedText: { color: '#fff', fontSize: 12, fontWeight: 'bold', letterSpacing: 1 },
 });
