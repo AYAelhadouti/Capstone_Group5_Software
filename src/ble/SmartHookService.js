@@ -115,3 +115,6 @@ class SmartHookService {
         });
     }
 }
+
+const smartHookService = new SmartHookService();
+export default smartHookService;

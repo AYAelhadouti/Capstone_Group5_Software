@@ -10,9 +10,7 @@ import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
 import BleManager from 'react-native-ble-manager';
-import SmartHookService from '../ble/SmartHookService';
-
-const hookService = new SmartHookService();
+import hookService from '../ble/SmartHookService';
 
 export default function CounterScreen() {
   const navigation = useNavigation();
@@ -36,8 +34,6 @@ export default function CounterScreen() {
 
   // Bluetooth useEffect
   React.useEffect(() => {
-    // initialize bluetooth 
-    BleManager.start({ showAlert: false });
 
     // setting up listeners -> when new count sent, update the screen
     hookService.setupListeners((newCount) => {
