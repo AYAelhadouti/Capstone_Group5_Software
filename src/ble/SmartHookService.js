@@ -12,6 +12,9 @@ class SmartHookService {
         this.stitch_count = 0;
         this.isPaused = false;
         this.handlerUpdate = false;
+        BleManager.start({ showAlert: false })
+        .then(() => console.log("BleManager initialized"))
+        .catch(err => console.error("BleManager init error:", err));
     }
 
     pause(){

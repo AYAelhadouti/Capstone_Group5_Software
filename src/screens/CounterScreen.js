@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
-  TouchableOpacity, TextInput,
+  TouchableOpacity, TextInput, Alert,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -256,7 +256,7 @@ export default function CounterScreen() {
             <View style={styles.pauseCard}>
               <TouchableOpacity
                 style={[styles.pauseMainButton, isPaused ? styles.pauseMainButtonResume : styles.pauseMainButtonPause]}
-                onPress={() => setIsPaused((p) => !p)}
+                onPress={handleTogglePause}
                 activeOpacity={0.88}
               >
                 <MaterialCommunityIcons
@@ -289,7 +289,7 @@ export default function CounterScreen() {
             </View>
             <TouchableOpacity
               style={[styles.bleButton, bleConnected && styles.bleButtonSecondary]}
-              onPress={toggleBleConnected}
+              onPress={handleBLEConnection}
               activeOpacity={0.85}
             >
               {bleConnected ? (
