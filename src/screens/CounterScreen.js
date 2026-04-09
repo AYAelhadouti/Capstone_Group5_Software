@@ -11,6 +11,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
 import BleManager from 'react-native-ble-manager';
 import hookService from '../ble/SmartHookService';
+import databaseService from '../services/database/DatabaseService';
 
 export default function CounterScreen() {
   const navigation = useNavigation();
@@ -28,9 +29,10 @@ export default function CounterScreen() {
   const [tempRows, setTempRows] = useState((initRows || 0).toString());
   const [tempStitches, setTempStitches] = useState((initStitches || 0).toString());
 
-  /** UI-only: replace with real BLE state when integrating the hook. */
+  
   const [bleConnected, setBleConnected] = useState(false);
   const [connectedId, setConnectedId] = useState(null); //smart hook device id
+  const [currentSessionId, setCurrentSessionId] = useState(null);
 
   // Bluetooth useEffect
   React.useEffect(() => {
@@ -56,6 +58,14 @@ export default function CounterScreen() {
   const handleBLEConnection = async () => {
     if (bleConnected) {
         // Handle disconnect
+
+        // For now we can end a sessions on a bluetooth disconnect but we can change this logic later
+        // End session on disconnect
+        if (currentSessionId) {
+          await databaseService.endSession(currentSessionId, localStitches, localRows);
+          setCurrentSessionId(null);
+        }
+
         await BleManager.disconnect(connectedId);
         setBleConnected(false);
         setConnectedId(null);
@@ -72,6 +82,10 @@ export default function CounterScreen() {
             
             // sync hardware's internal stitch count to whatever is currently on the screen
             await hookService.writeCountToDevice(id, localStitches);
+
+            // Start a new session in the database when bluetooth is connected (we can change this logic later)
+            const sessionId = await databaseService.startSession(id);
+            setCurrentSessionId(sessionId);
             
             setBleConnected(true);
         } catch (error) {

@@ -1,4 +1,3 @@
-// src/services/DatabaseService.js 
 import * as SQLite from 'expo-sqlite';
 
 class DatabaseService {
@@ -73,7 +72,6 @@ class DatabaseService {
       `);
       console.log('Table sessions créée');
 
-      // ✅ NEW: subprojects table
       await this.db.execAsync(`
         CREATE TABLE IF NOT EXISTS subprojects (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -93,7 +91,17 @@ class DatabaseService {
       `);
       console.log('Table subprojects créée');
 
-      // Migrate: add pattern_rows column if not present (safe to run every time)
+      await this.db.execAsync(`
+        CREATE TABLE IF NOT EXISTS stitch_events (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          session_id INTEGER NOT NULL,
+          stitch_count INTEGER NOT NULL,
+          timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (session_id) REFERENCES sessions(id)
+        );
+      `);
+      console.log('Table stitch_events créée');
+
       await this.migratePatternRows();
 
     } catch (error) {
@@ -118,6 +126,7 @@ class DatabaseService {
     return true;
   }
 
+  // for operations that modify data: INSERT, UPDATE, DELETE
   async executeSql(sql, params = []) {
     await this.ensureInitialized();
     try {
@@ -128,7 +137,7 @@ class DatabaseService {
       throw error;
     }
   }
-
+// for operations that read data: SELECT
   async query(sql, params = []) {
     await this.ensureInitialized();
     try {
@@ -450,7 +459,45 @@ class DatabaseService {
       return { success: false, isInitialized: this.isInitialized, error: error.message };
     }
   }
+
+  // ─── SESSIONS ───────────────────────────────────────────────────────────────────
+
+  async logStitchEvent(sessionId, stitchCount) {
+    try {
+        await this.executeSql(
+            `INSERT INTO stitch_events (session_id, stitch_count) VALUES (?, ?)`,
+            [sessionId, stitchCount]
+        );
+    } catch (error) {
+        console.error('Error logging stitch event:', error);
+    }
+  }
+
+  async startSession(projectId) {
+    try {
+        const result = await this.executeSql(
+            `INSERT INTO sessions (project_id, start_time) VALUES (?, CURRENT_TIMESTAMP)`,
+            [projectId]
+        );
+        return result.lastInsertRowId;
+    } catch (error) {
+        console.error('Error starting session:', error);
+        return null;
+    }
 }
+
+async endSession(sessionId, totalStitches, totalRows) {
+    try {
+        await this.executeSql(
+            `UPDATE sessions SET end_time = CURRENT_TIMESTAMP, total_stitches = ?, total_rows = ? WHERE id = ?`,
+            [totalStitches, totalRows, sessionId]
+        );
+    } catch (error) {
+        console.error('Error ending session:', error);
+    }
+}
+}
+
 
 const databaseService = new DatabaseService();
 export default databaseService;
