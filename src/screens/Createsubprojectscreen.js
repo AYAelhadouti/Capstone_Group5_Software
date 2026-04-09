@@ -21,8 +21,6 @@ export default function CreateSubprojectScreen() {
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [targetStitches, setTargetStitches] = useState('');
-  const [targetRows, setTargetRows] = useState('');
   const [notes, setNotes] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -37,15 +35,13 @@ export default function CreateSubprojectScreen() {
       const result = await createSubproject(projectId, {
         name: name.trim(),
         description: description.trim(),
-        targetStitches: targetStitches ? parseInt(targetStitches) : null,
-        targetRows: targetRows ? parseInt(targetRows) : null,
         notes: notes.trim(),
       });
 
-      if (result.success) {
-        Alert.alert('Success', `"${name}" created!`, [
-          { text: 'OK', onPress: () => navigation.goBack() }
-        ]);
+      if (result.success && result.subproject?.id) {
+        navigation.replace('SubprojectDetail', { subprojectId: result.subproject.id });
+      } else if (result.success) {
+        navigation.goBack();
       } else {
         Alert.alert('Error', result.message || 'Could not create subproject.');
       }
@@ -92,33 +88,6 @@ export default function CreateSubprojectScreen() {
             multiline
             numberOfLines={3}
           />
-
-          <View style={styles.row}>
-            <View style={styles.halfField}>
-              <Text style={styles.label}>Target Stitches</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. 120"
-                placeholderTextColor="#aaa"
-                value={targetStitches}
-                onChangeText={setTargetStitches}
-                keyboardType="numeric"
-                maxLength={6}
-              />
-            </View>
-            <View style={styles.halfField}>
-              <Text style={styles.label}>Target Rows</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g. 20"
-                placeholderTextColor="#aaa"
-                value={targetRows}
-                onChangeText={setTargetRows}
-                keyboardType="numeric"
-                maxLength={6}
-              />
-            </View>
-          </View>
 
           <Text style={styles.label}>Notes</Text>
           <TextInput

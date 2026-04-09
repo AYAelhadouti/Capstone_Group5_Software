@@ -37,7 +37,8 @@
       "expo-ble",
       "expo-sqlite",
       "expo-web-browser",
-      "expo-image-picker"
+      "expo-image-picker",
+      "react-native-ble-manager"
     ]
   }
 }
