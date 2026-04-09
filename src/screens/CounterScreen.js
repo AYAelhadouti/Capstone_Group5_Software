@@ -1,5 +1,5 @@
 // src/screens/CounterScreen.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
   TouchableOpacity, Alert, TextInput,
@@ -9,6 +9,10 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import BleManager from 'react-native-ble-manager';
+import SmartHookService from '../ble/SmartHookService';
+
+const hookService = new SmartHookService();
 
 export default function CounterScreen() {
   const navigation = useNavigation();
@@ -28,7 +32,70 @@ export default function CounterScreen() {
 
   /** UI-only: replace with real BLE state when integrating the hook. */
   const [bleConnected, setBleConnected] = useState(false);
+  const [connectedId, setConnectedId] = useState(null); //smart hook device id
 
+  // Bluetooth useEffect
+  React.useEffect(() => {
+    // initialize bluetooth 
+    BleManager.start({ showAlert: false });
+
+    // setting up listeners -> when new count sent, update the screen
+    hookService.setupListeners((newCount) => {
+      setLocalStitches(newCount);
+      setTempStitches(newCount.toString());
+      
+      // JELLY: idk if this will work, but you can replace this and save to database here
+      save({ stitches: newCount });
+    });
+
+    return () => {
+      // Clean up listener when user leaves the screen
+      if (hookService.handlerUpdate) {
+        hookService.handlerUpdate.remove();
+      }
+    };
+  }, []);
+
+  //TODO: call this handler in onPress for bluetooth button
+  const handleBLEConnection = async () => {
+    if (bleConnected) {
+        // Handle disconnect
+        await BleManager.disconnect(connectedId);
+        setBleConnected(false);
+        setConnectedId(null);
+    } else {
+        try {
+            Alert.alert(t('counter_ble_title'), "Searching for hook...");
+            
+            // find and connect to hook
+            const id = await hookService.findAndConnect();
+            setConnectedId(id);
+            
+            // start notification
+            await hookService.startStreaming(id);
+            
+            // sync hardware's internal stitch count to whatever is currently on the screen
+            await hookService.writeCountToDevice(id, localStitches);
+            
+            setBleConnected(true);
+        } catch (error) {
+            console.error(error);
+            Alert.alert("Error", "Could not find or connect to Smart_Hook. Is it on?");
+        }
+    }
+};
+
+  //TODO: call this handler in onPress for pause button
+  const handleTogglePause = () => {
+    const nextPauseState = !isPaused; // toggle pause
+    setIsPaused(nextPauseState);
+    
+    if (nextPauseState) {
+      hookService.pause();
+    } else {
+      hookService.unpause(connectedId); 
+    }
+  };
   const save = async (updates) => {
     try {
       if (type === 'project') await updateProject(id, updates);

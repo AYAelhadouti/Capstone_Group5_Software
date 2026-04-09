@@ -19,9 +19,7 @@
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
-        },
-        "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to connect to your Smart Hook to track crochet stitches in real-time.",
-        "ITSAppUsesNonExemptEncryption": false
+        }
       }
     },
     "android": {
@@ -30,13 +28,7 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.anonymous.CrochetCounter",
-      "permissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.BLUETOOTH",
-        "android.permission.BLUETOOTH_ADMIN",
-        "android.permission.BLUETOOTH_CONNECT"
-      ]
+      "package": "com.anonymous.CrochetCounter"
     },
     "web": {
       "favicon": "./assets/Mainlogo.png"
@@ -45,18 +37,7 @@
       "expo-ble",
       "expo-sqlite",
       "expo-web-browser",
-      "expo-image-picker",
-      [
-        "react-native-ble-manager",
-        {
-          "bluetoothAlwaysPremission": "Allow SmartCrochet to connect to your Smart Hook."
-        }
-      ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "a403c2e0-35b9-4cd7-b4cf-99476329815e"
-      }
-    }
+      "expo-image-picker"
+    ]
   }
 }
