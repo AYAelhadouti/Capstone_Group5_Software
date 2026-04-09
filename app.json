@@ -19,7 +19,8 @@
       "infoPlist": {
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
-        }
+        }, 
+        "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to connect to your Smart Hook to track crochet stitches in real-time."
       }
     },
     "android": {
@@ -38,7 +39,12 @@
       "expo-sqlite",
       "expo-web-browser",
       "expo-image-picker",
-      "react-native-ble-manager"
+      [
+      "react-native-ble-manager",
+      {
+          "bluetoothAlwaysPermission": "Allow CrochetCounter to connect to your Smart Hook."
+      }
+      ]
     ]
   }
 }
