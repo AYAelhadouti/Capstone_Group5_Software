@@ -1,4 +1,3 @@
-// src/screens/CreateProjectScreen.js - VERSION CORRIGÉE
 import React, { useState, useRef } from 'react';
 import {
   View,
@@ -28,8 +27,6 @@ export default function CreateProjectScreen({ navigation }) {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    targetStitches: '',
-    targetRows: '',
     patternUrl: '',
     notes: ''
   });
@@ -68,8 +65,6 @@ export default function CreateProjectScreen({ navigation }) {
       const projectData = {
         name: formData.name.trim(),
         description: formData.description.trim(),
-        targetStitches: formData.targetStitches ? parseInt(formData.targetStitches) : null,
-        targetRows: formData.targetRows ? parseInt(formData.targetRows) : null,
         patternUrl: formData.patternUrl.trim(),
         notes: formData.notes.trim(),
         stitches: 0,
@@ -80,38 +75,12 @@ export default function CreateProjectScreen({ navigation }) {
       console.log('🔄 Création projet:', projectData.name);
       const result = await createProject(projectData);
       
-      if (result.success) {
-        console.log('✅ Projet créé:', result.project?.id);
-        
-        Alert.alert(
-          '✓',
-          t('create_project_success'),
-          [
-            { 
-              text: t('create_project_view'), 
-              onPress: () => {
-                navigation.navigate('ProjectDetail', {
-                  projectId: result.project.id,
-                  projectName: result.project.name
-                });
-              }
-            },
-            { 
-              text: t('create_project_another'), 
-              onPress: () => {
-                setFormData({
-                  name: '',
-                  description: '',
-                  targetStitches: '',
-                  targetRows: '',
-                  patternUrl: '',
-                  notes: ''
-                });
-              },
-              style: 'cancel'
-            }
-          ]
-        );
+      if (result.success && result.project) {
+        console.log('✅ Projet créé:', result.project.id);
+        navigation.replace('ProjectDetail', {
+          projectId: result.project.id,
+          projectName: result.project.name,
+        });
       } else {
         Alert.alert(t('register_error_title'), result.message);
       }
@@ -181,34 +150,6 @@ export default function CreateProjectScreen({ navigation }) {
               />
             </View>
 
-            {/* Goals */}
-            <View style={styles.row}>
-              <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>{t('create_project_target_stitches')}</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Ex: 1000"
-                  keyboardType="numeric"
-                  value={formData.targetStitches}
-                  onChangeText={(value) => handleInputChange('targetStitches', value)}
-                  editable={!(isLoading || isSubmitting)}
-                />
-              </View>
-              
-              <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>{t('create_project_target_rows')}</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Ex: 50"
-                  keyboardType="numeric"
-                  value={formData.targetRows}
-                  onChangeText={(value) => handleInputChange('targetRows', value)}
-                  editable={!(isLoading || isSubmitting)}
-                />
-              </View>
-            </View>
-
-
             {/* Notes */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>{t('create_project_notes_label')}</Text>
@@ -257,8 +198,6 @@ export default function CreateProjectScreen({ navigation }) {
                   setFormData({
                     name: 'Striped scarf',
                     description: 'Wool scarf with colored stripes',
-                    targetStitches: '200',
-                    targetRows: '60',
                     patternUrl: '',
                     notes: 'Use 2 alternating colors'
                   });
@@ -276,8 +215,6 @@ export default function CreateProjectScreen({ navigation }) {
                   setFormData({
                     name: 'Baby blanket',
                     description: 'Small soft cotton blanket',
-                    targetStitches: '150',
-                    targetRows: '80',
                     patternUrl: '',
                     notes: 'Shell stitch'
                   });
@@ -295,8 +232,6 @@ export default function CreateProjectScreen({ navigation }) {
                   setFormData({
                     name: 'Teddy bear amigurumi',
                     description: 'Small stuffed bear',
-                    targetStitches: '500',
-                    targetRows: '',
                     patternUrl: '',
                     notes: 'Stuff with hollow fiber'
                   });
@@ -375,14 +310,6 @@ const styles = StyleSheet.create({
   },
   marginTop: {
     marginTop: 10,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  halfWidth: {
-    flex: 1,
   },
   createButton: {
     backgroundColor: '#dc267f',
