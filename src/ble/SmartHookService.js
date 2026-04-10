@@ -34,12 +34,29 @@ class SmartHookService {
 
     pause() {
         this.isPaused = true;
+        this.sendPauseState();
         console.log('Smart Hook Serive: crochet count tracking paused');
     }
 
     async unpause(peripheralId) {
         this.isPaused = false;
-        this.writeCountToDevice(peripheralId, this.stitch_count);
+        this.sendPauseState();
+        // this.writeCountToDevice(peripheralId, this.stitch_count);
+    }
+
+    async sendPauseState(){
+        try{
+            const data = [this.isPaused ? 1:0];
+            const base64 = bytesToBase64(new Uint8Array(data));
+            await this.manager.writeCharacteristicWithResponseForService(
+                SERVICE_UUID,
+                COUNTER_CHARACTERISTIC_UUID,
+                base64
+            );
+            console.error(`Hook state updated: ${this.isPaused ? 'Paused' : 'Running'}`);
+        } catch (error){
+            console.error('Failed to send pause flag, ', error)
+        }
     }
 
     parseLittleEndian(bytes) {
