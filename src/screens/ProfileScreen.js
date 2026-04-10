@@ -13,12 +13,13 @@ import { useAuth } from '../contexts/AuthContext';
 import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import { formatDateEasternLong } from '../lib/easternTime';
 import * as Sharing from 'expo-sharing';
 
 export default function ProfileScreen({ navigation }) {
   const { currentUser, logout, updateProfile } = useAuth();
   const { projects } = useProjects();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   // Edit modal state
   const [editVisible, setEditVisible] = useState(false);
@@ -155,8 +156,8 @@ export default function ProfileScreen({ navigation }) {
   const formatDate = (dateString) => {
     if (!dateString) return t('profile_not_available');
     try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+      const formatted = formatDateEasternLong(dateString, language);
+      return formatted || t('profile_invalid_date');
     } catch {
       return t('profile_invalid_date');
     }

@@ -483,19 +483,53 @@ class DatabaseService {
     } catch (error) {
         console.error('Error starting session:', error);
         return null;
-    }
-}
+      }
+  }
 
-async endSession(sessionId, totalStitches, totalRows) {
-    try {
-        await this.executeSql(
-            `UPDATE sessions SET end_time = CURRENT_TIMESTAMP, total_stitches = ?, total_rows = ? WHERE id = ?`,
-            [totalStitches, totalRows, sessionId]
-        );
-    } catch (error) {
-        console.error('Error ending session:', error);
-    }
-}
+  async endSession(sessionId, totalStitches, totalRows) {
+      try {
+          await this.executeSql(
+              `UPDATE sessions SET end_time = CURRENT_TIMESTAMP, total_stitches = ?, total_rows = ? WHERE id = ?`,
+              [totalStitches, totalRows, sessionId]
+          );
+      } catch (error) {
+          console.error('Error ending session:', error);
+      }
+  }
+
+  /**
+   * Sessions for a project: rows where project_id is this project or one of its subprojects.
+   * Joins resolve names (whole project vs part).
+   */
+  async getProjectSessions(parentProjectId, limit = 50) {
+    await this.ensureInitialized();
+    const lim = Math.min(Math.max(1, parseInt(String(limit), 10) || 50), 200);
+    const sql = `
+      SELECT
+        s.id,
+        s.project_id AS scope_id,
+        s.start_time,
+        s.end_time,
+        s.total_stitches,
+        s.total_rows,
+        sp.name AS subproject_name,
+        CASE WHEN sp.id IS NOT NULL THEN 1 ELSE 0 END AS is_subproject,
+        p.name AS project_name
+      FROM sessions s
+      LEFT JOIN subprojects sp ON sp.id = s.project_id
+      LEFT JOIN projects p ON p.id = CASE WHEN sp.id IS NOT NULL THEN sp.project_id ELSE s.project_id END
+      WHERE s.project_id = ? OR s.project_id IN (SELECT id FROM subprojects WHERE project_id = ?)
+      ORDER BY datetime(s.start_time) DESC
+      LIMIT ?
+    `;
+    return await this.query(sql, [parentProjectId, parentProjectId, lim]);
+  }
+
+  async deleteSession(sessionId) {
+    await this.ensureInitialized();
+    await this.executeSql('DELETE FROM stitch_events WHERE session_id = ?', [sessionId]);
+    await this.executeSql('DELETE FROM sessions WHERE id = ?', [sessionId]);
+  }
 }
 
 

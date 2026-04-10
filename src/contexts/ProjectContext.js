@@ -106,7 +106,22 @@ export const ProjectProvider = ({ children }) => {
   const startSession = async (projectId) => { try { return await databaseService.startSession(projectId); } catch (e) { return { success: false }; } };
   const endSession = async (sessionId, totalStitches, totalRows, notes = '') => { try { const r = await databaseService.endSession(sessionId, totalStitches, totalRows, notes); if (r.success) await loadProjects(); return r; } catch (e) { return { success: false }; } };
   const addStitchToSession = async (sessionId, stitchCount = 1, rowCount = 0, stitchType = 'sc') => { try { return await databaseService.addStitch(sessionId, stitchCount, rowCount, stitchType); } catch (e) { return { success: false }; } };
-  const getProjectSessions = async (projectId, limit = 50) => { try { return await databaseService.getProjectSessions(projectId, limit); } catch (e) { return { success: false }; } };
+  const getProjectSessions = async (projectId, limit = 50) => {
+    try {
+      const sessions = await databaseService.getProjectSessions(projectId, limit);
+      return { success: true, sessions: sessions || [] };
+    } catch (e) {
+      return { success: false, sessions: [] };
+    }
+  };
+  const deleteSession = async (sessionId) => {
+    try {
+      await databaseService.deleteSession(sessionId);
+      return { success: true };
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  };
   const getProjectProgressHistory = async (projectId, days = 30) => { try { return await databaseService.getProjectProgressHistory(projectId, days); } catch (e) { return { success: false }; } };
   const getUserStatistics = async () => { if (!currentUser) return { success: false }; try { return await databaseService.getUserStatistics(currentUser.id); } catch (e) { return { success: false }; } };
 
@@ -114,7 +129,7 @@ export const ProjectProvider = ({ children }) => {
     projects, isLoading, selectedProject, setSelectedProject, loadProjects,
     getProjectById, createProject, updateProject, deleteProject,
     getSubprojects, getSubprojectById, createSubproject, updateSubproject, deleteSubproject,
-    startSession, endSession, addStitchToSession, getProjectSessions, getProjectProgressHistory, getUserStatistics,
+    startSession, endSession, addStitchToSession, getProjectSessions, deleteSession, getProjectProgressHistory, getUserStatistics,
   };
 
   return <ProjectContext.Provider value={value}>{children}</ProjectContext.Provider>;

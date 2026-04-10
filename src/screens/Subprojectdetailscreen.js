@@ -10,10 +10,12 @@ import { useProjects } from '../contexts/ProjectContext';
 import PatternSection from '../components/PatternSection';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import databaseService from '../services/database/DatabaseService';
 
 export default function SubprojectDetailScreen() {
   const navigation = useNavigation();
   const route = useRoute();
+  const { t } = useLanguage();
   const { getSubprojectById, updateSubproject } = useProjects();
 
   const subprojectId = route.params?.subprojectId;
@@ -109,13 +111,21 @@ export default function SubprojectDetailScreen() {
         {/* ── START SESSION ── */}
         <TouchableOpacity
           style={styles.startSessionButton}
-          onPress={() => navigation.navigate('Counter', {
-            type: 'subproject',
-            id: subproject.id,
-            name: subproject.name,
-            stitches: subproject.stitches || 0,
-            rows: subproject.rows || 0,
-          })}
+          onPress={async () => {
+            const sessionId = await databaseService.startSession(subproject.id);
+            if (sessionId == null) {
+              Alert.alert(t('error_title'), t('counter_start_session_error'));
+              return;
+            }
+            navigation.navigate('Counter', {
+              type: 'subproject',
+              id: subproject.id,
+              name: subproject.name,
+              stitches: subproject.stitches || 0,
+              rows: subproject.rows || 0,
+              sessionId,
+            });
+          }}
         >
           <MaterialCommunityIcons name="play-circle" size={26} color="#fff" />
           <Text style={styles.startSessionText}>Start Session</Text>

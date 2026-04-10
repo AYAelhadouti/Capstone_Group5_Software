@@ -26,6 +26,7 @@ jest.mock('../../screens/EditProjectScreen', () => 'EditProjectScreen', { virtua
 jest.mock('../../screens/Createsubprojectscreen', () => 'CreateSubprojectScreen', { virtual: true });
 jest.mock('../../screens/Subprojectdetailscreen', () => 'SubprojectDetailScreen', { virtual: true });
 jest.mock('../../screens/CounterScreen', () => 'CounterScreen', { virtual: true });
+jest.mock('../../screens/SessionHistoryScreen', () => 'SessionHistoryScreen', { virtual: true });
 
 const React = require('react');
 const TestRenderer = require('react-test-renderer');

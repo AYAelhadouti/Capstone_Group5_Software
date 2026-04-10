@@ -10,8 +10,9 @@ import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
 import Swipeable from 'react-native-gesture-handler/Swipeable';
+import { formatDateEastern } from '../lib/easternTime';
 
-const ProjectItem = ({ item, onPress, onDelete, t }) => {
+const ProjectItem = ({ item, onPress, onDelete, t, language }) => {
   const navigation = useNavigation();
   const swipeableRef = useRef(null);
   const [isSwiped, setIsSwiped] = useState(false);
@@ -49,7 +50,7 @@ const ProjectItem = ({ item, onPress, onDelete, t }) => {
       <View style={styles.projectStats}>
         <View style={styles.statItem}><MaterialCommunityIcons name="needle" size={16} color="#666" /><Text style={styles.statText}>{item.stitches || 0} {t('counter_stitches').toLowerCase()}</Text></View>
         <View style={styles.statItem}><MaterialCommunityIcons name="format-line-spacing" size={16} color="#666" /><Text style={styles.statText}>{item.rows || 0} {t('counter_rows').toLowerCase()}</Text></View>
-        <View style={styles.statItem}><MaterialCommunityIcons name="calendar" size={16} color="#666" /><Text style={styles.statText}>{item.createdAt ? new Date(item.createdAt).toLocaleDateString('fr-FR') : 'N/A'}</Text></View>
+        <View style={styles.statItem}><MaterialCommunityIcons name="calendar" size={16} color="#666" /><Text style={styles.statText}>{item.createdAt ? formatDateEastern(item.createdAt, language) || 'N/A' : 'N/A'}</Text></View>
       </View>
     </>
   );
@@ -88,7 +89,7 @@ const ProjectItem = ({ item, onPress, onDelete, t }) => {
 export default function ProjectsScreen() {
   const navigation = useNavigation();
   const { projects, isLoading, deleteProject } = useProjects();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const handleDeleteProject = async (projectId) => {
     try {
@@ -102,6 +103,7 @@ export default function ProjectsScreen() {
     <ProjectItem
       item={item}
       t={t}
+      language={language}
       onPress={() => navigation.navigate('ProjectDetail', { projectId: item.id, projectName: item.name, description: item.description, status: item.status })}
       onDelete={handleDeleteProject}
     />

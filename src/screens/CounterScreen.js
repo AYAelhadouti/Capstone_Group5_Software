@@ -1,8 +1,8 @@
 // src/screens/CounterScreen.js
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
-  TouchableOpacity, TextInput, Alert,
+  TouchableOpacity, TextInput, Alert, ActivityIndicator,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -18,7 +18,14 @@ export default function CounterScreen() {
   const { updateProject, updateSubproject, loadProjects } = useProjects();
   const { t } = useLanguage();
 
-  const { type, id, name, stitches: initStitches, rows: initRows } = route.params || {};
+  const {
+    type,
+    id,
+    name,
+    stitches: initStitches,
+    rows: initRows,
+    sessionId: routeSessionId,
+  } = route.params || {};
 
   const [localRows, setLocalRows] = useState(initRows || 0);
   const [localStitches, setLocalStitches] = useState(initStitches || 0);
@@ -30,8 +37,55 @@ export default function CounterScreen() {
 
   
   const [bleConnected, setBleConnected] = useState(false);
+  const [bleConnecting, setBleConnecting] = useState(false);
   const [connectedId, setConnectedId] = useState(null); //smart hook device id
-  const [currentSessionId, setCurrentSessionId] = useState(null);
+  const [currentSessionId, setCurrentSessionId] = useState(routeSessionId ?? null);
+
+  const leaveRef = useRef({
+    sessionId: null,
+    stitches: 0,
+    rows: 0,
+    bleConnected: false,
+    connectedId: null,
+  });
+  const skipAutoEndOnLeaveRef = useRef(false);
+
+  useEffect(() => {
+    leaveRef.current = {
+      sessionId: currentSessionId,
+      stitches: localStitches,
+      rows: localRows,
+      bleConnected,
+      connectedId,
+    };
+  }, [currentSessionId, localStitches, localRows, bleConnected, connectedId]);
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (e) => {
+      if (skipAutoEndOnLeaveRef.current) {
+        skipAutoEndOnLeaveRef.current = false;
+        return;
+      }
+      e.preventDefault();
+      (async () => {
+        try {
+          const { sessionId: sid, stitches, rows, bleConnected: ble, connectedId: cid } =
+            leaveRef.current;
+          if (sid) {
+            await databaseService.endSession(sid, stitches, rows);
+          }
+          if (ble && cid) {
+            await hookService.disconnect(cid);
+          }
+          await loadProjects();
+        } catch (err) {
+          console.error('CounterScreen leave cleanup:', err);
+        } finally {
+          navigation.dispatch(e.data.action);
+        }
+      })();
+    });
+  }, [navigation, loadProjects]);
 
   // Bluetooth useEffect
   React.useEffect(() => {
@@ -56,52 +110,34 @@ export default function CounterScreen() {
   //TODO: call this handler in onPress for bluetooth button
   const handleBLEConnection = async () => {
     if (bleConnected) {
-        // Handle disconnect
         console.log("trying to disconnect");
-
-
-        // For now we can end a sessions on a bluetooth disconnect but we can change this logic later
-        // End session on disconnect
-        if (currentSessionId) {
-          console.log("Ending session in database");
-          await databaseService.endSession(currentSessionId, localStitches, localRows);
-          setCurrentSessionId(null);
-        }
 
         await hookService.disconnect(connectedId);
         setBleConnected(false);
         setConnectedId(null);
     } else {
+        setBleConnecting(true);
         try {
             console.log("trying to connect");
 
-            // Alert.alert(t('counter_ble_title'), "Searching for hook...");
-            
             // find and connect to hook
             const id = await hookService.findAndConnect();
             if (!id) throw new Error("No device ID returned from findAndConnect");
             setConnectedId(id);
             console.log("connectedId set to", connectedId);
-            
-            // start notification
+
             await hookService.startStreaming(id);
             console.log("notifications started");
-            
-            // sync hardware's internal stitch count to whatever is currently on the screen
+
             await hookService.writeCountToDevice(id, localStitches);
             console.log("count synced to device");
 
-            if (databaseService) {
-              // Start a new session in the database when bluetooth is connected (we can change this logic later)
-              const sessionId = await databaseService.startSession(id);
-              setCurrentSessionId(sessionId);
-              console.log("session started in database");
-            }
-            
             setBleConnected(true);
         } catch (error) {
             console.error("BLE connection error:", error);
             Alert.alert("Error", "Could not find or connect to Smart_Hook. Is it on?");
+        } finally {
+            setBleConnecting(false);
         }
     }
 };
@@ -124,7 +160,9 @@ export default function CounterScreen() {
     } catch (e) { console.error('CounterScreen save error:', e); }
   };
 
-  const handleBack = async () => { await loadProjects(); navigation.goBack(); };
+  const handleBack = () => {
+    navigation.goBack();
+  };
 
   const handleAddRow = async () => {
     const next = localRows + 1;
@@ -261,6 +299,64 @@ export default function CounterScreen() {
         </View>
         </ScrollView>
 
+        <View style={styles.sessionEndSection}>
+          <TouchableOpacity
+            style={[
+              styles.sessionEndButton,
+              !currentSessionId && styles.sessionEndButtonDisabled,
+            ]}
+            onPress={() => {
+              if (!currentSessionId) return;
+              Alert.alert(
+                t('counter_end_session_confirm_title'),
+                t('counter_end_session_confirm_msg'),
+                [
+                  { text: t('counter_reset_cancel'), style: 'cancel' },
+                  {
+                    text: t('counter_end_session'),
+                    style: 'destructive',
+                    onPress: async () => {
+                      skipAutoEndOnLeaveRef.current = true;
+                      try {
+                        await databaseService.endSession(
+                          currentSessionId,
+                          localStitches,
+                          localRows
+                        );
+                        setCurrentSessionId(null);
+                        if (bleConnected && connectedId) {
+                          await hookService.disconnect(connectedId);
+                        }
+                        await loadProjects();
+                        navigation.goBack();
+                      } catch (e) {
+                        console.error('End session error:', e);
+                        skipAutoEndOnLeaveRef.current = false;
+                      }
+                    },
+                  },
+                ]
+              );
+            }}
+            activeOpacity={currentSessionId ? 0.88 : 1}
+            disabled={!currentSessionId}
+          >
+            <MaterialCommunityIcons
+              name="stop-circle-outline"
+              size={22}
+              color={currentSessionId ? '#c45c5c' : '#bbb'}
+            />
+            <Text
+              style={[
+                styles.sessionEndButtonText,
+                !currentSessionId && styles.sessionEndButtonTextDisabled,
+              ]}
+            >
+              {t('counter_end_session')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Pause / resume only when hook (Bluetooth) is connected */}
         {bleConnected ? (
           <View style={styles.pauseSection}>
@@ -292,22 +388,38 @@ export default function CounterScreen() {
             </View>
             <View style={styles.bleStatusRow}>
               <View
-                style={[styles.bleStatusDot, bleConnected ? styles.bleDotOn : styles.bleDotOff]}
+                style={[
+                  styles.bleStatusDot,
+                  bleConnecting && styles.bleDotConnecting,
+                  !bleConnecting && bleConnected && styles.bleDotOn,
+                  !bleConnecting && !bleConnected && styles.bleDotOff,
+                ]}
               />
               <Text style={styles.bleStatusText}>
-                {bleConnected ? t('counter_ble_status_on') : t('counter_ble_status_off')}
+                {bleConnecting
+                  ? t('counter_ble_status_connecting')
+                  : bleConnected
+                    ? t('counter_ble_status_on')
+                    : t('counter_ble_status_off')}
               </Text>
             </View>
             <TouchableOpacity
-              style={[styles.bleButton, bleConnected && styles.bleButtonSecondary]}
+              style={[
+                styles.bleButton,
+                bleConnected && styles.bleButtonSecondary,
+                bleConnecting && styles.bleButtonDisabled,
+              ]}
               onPress={handleBLEConnection}
               activeOpacity={0.85}
+              disabled={bleConnecting}
             >
               {bleConnected ? (
                 <>
                   <MaterialCommunityIcons name="bluetooth-off" size={20} color="#555" />
                   <Text style={styles.bleButtonTextSecondary}>{t('counter_ble_disconnect')}</Text>
                 </>
+              ) : bleConnecting ? (
+                <ActivityIndicator size="small" color="#fff" />
               ) : (
                 <>
                   <MaterialCommunityIcons name="bluetooth-connect" size={20} color="#fff" />
@@ -315,7 +427,6 @@ export default function CounterScreen() {
                 </>
               )}
             </TouchableOpacity>
-            <Text style={styles.bleFootnote}>{t('counter_ble_placeholder')}</Text>
           </View>
         </View>
       </View>
@@ -333,6 +444,47 @@ const styles = StyleSheet.create({
   /** Match back button slot width for balance; let the pill size naturally (fixed width was squashing "FR"). */
   langToggle: { flexShrink: 0, minWidth: 40, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, paddingBottom: 24, flexGrow: 1 },
+  sessionEndSection: {
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 8,
+    backgroundColor: '#F5F5F5',
+    borderTopWidth: 1,
+    borderTopColor: '#e8e8e8',
+    alignItems: 'center',
+  },
+  sessionEndButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    width: '100%',
+    maxWidth: 400,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 14,
+    backgroundColor: '#fff',
+    borderWidth: 1.5,
+    borderColor: '#e8b4b4',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  sessionEndButtonText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#c45c5c',
+  },
+  sessionEndButtonDisabled: {
+    borderColor: '#e8e8e8',
+    backgroundColor: '#fafafa',
+    opacity: 1,
+  },
+  sessionEndButtonTextDisabled: {
+    color: '#bbb',
+  },
   pauseSection: {
     paddingHorizontal: 16,
     paddingTop: 4,
@@ -391,6 +543,7 @@ const styles = StyleSheet.create({
   bleStatusRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
   bleStatusDot: { width: 10, height: 10, borderRadius: 5, marginRight: 10 },
   bleDotOff: { backgroundColor: '#bbb' },
+  bleDotConnecting: { backgroundColor: '#e6a336' },
   bleDotOn: { backgroundColor: '#27A37E' },
   bleStatusText: { fontSize: 15, fontWeight: '600', color: '#444', flex: 1 },
   bleButton: {
@@ -406,6 +559,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#f0f0f0',
     borderWidth: 1,
     borderColor: '#ddd',
+  },
+  bleButtonDisabled: {
+    opacity: 0.85,
   },
   bleButtonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   bleButtonTextSecondary: { color: '#555', fontSize: 16, fontWeight: '700' },
