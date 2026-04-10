@@ -9,7 +9,6 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
-import BleManager from 'react-native-ble-manager';
 import hookService from '../ble/SmartHookService';
 import databaseService from '../services/database/DatabaseService';
 
@@ -58,38 +57,50 @@ export default function CounterScreen() {
   const handleBLEConnection = async () => {
     if (bleConnected) {
         // Handle disconnect
+        console.log("trying to disconnect");
+
 
         // For now we can end a sessions on a bluetooth disconnect but we can change this logic later
         // End session on disconnect
         if (currentSessionId) {
+          console.log("Ending session in database");
           await databaseService.endSession(currentSessionId, localStitches, localRows);
           setCurrentSessionId(null);
         }
 
-        await BleManager.disconnect(connectedId);
+        await hookService.disconnect(connectedId);
         setBleConnected(false);
         setConnectedId(null);
     } else {
         try {
-            Alert.alert(t('counter_ble_title'), "Searching for hook...");
+            console.log("trying to connect");
+
+            // Alert.alert(t('counter_ble_title'), "Searching for hook...");
             
             // find and connect to hook
             const id = await hookService.findAndConnect();
+            if (!id) throw new Error("No device ID returned from findAndConnect");
             setConnectedId(id);
+            console.log("connectedId set to", connectedId);
             
             // start notification
             await hookService.startStreaming(id);
+            console.log("notifications started");
             
             // sync hardware's internal stitch count to whatever is currently on the screen
             await hookService.writeCountToDevice(id, localStitches);
+            console.log("count synced to device");
 
-            // Start a new session in the database when bluetooth is connected (we can change this logic later)
-            const sessionId = await databaseService.startSession(id);
-            setCurrentSessionId(sessionId);
+            if (databaseService) {
+              // Start a new session in the database when bluetooth is connected (we can change this logic later)
+              const sessionId = await databaseService.startSession(id);
+              setCurrentSessionId(sessionId);
+              console.log("session started in database");
+            }
             
             setBleConnected(true);
         } catch (error) {
-            console.error(error);
+            console.error("BLE connection error:", error);
             Alert.alert("Error", "Could not find or connect to Smart_Hook. Is it on?");
         }
     }

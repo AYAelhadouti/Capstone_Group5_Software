@@ -1,121 +1,164 @@
-import { NativeModules, NativeEventEmitter } from "react-native";
-import BleManager from 'react-native-ble-manager';
-
-const BleManagerModule = NativeModules.BleManager;
-const bleManagerEmitter = new NativeEventEmitter(BleManagerModule);
+import { BleManager } from 'react-native-ble-plx';
 
 const SERVICE_UUID = '3fef7f66-b8a3-4c26-ba26-4aa6442d980b';
 const COUNTER_CHARACTERISTIC_UUID = '2807becc-e2e0-464b-aaf4-e6752ec49e79';
 
+function base64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+}
+
+function bytesToBase64(bytes) {
+    let s = '';
+    for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+}
+
 class SmartHookService {
-    constructor(){
+    constructor() {
+        this.manager = new BleManager();
         this.stitch_count = 0;
         this.isPaused = false;
-        this.handlerUpdate = false;
-        BleManager.start({ showAlert: false })
-        .then(() => console.log("BleManager initialized"))
-        .catch(err => console.error("BleManager init error:", err));
+        this.handlerUpdate = null;
+        this.onCountUpdate = null;
+        this.connected = false;
+        /** Last connected device id (used when disconnect() is called with no argument). */
+        this.connectedDeviceId = null;
+
+        this.manager.onStateChange((state) => {
+            console.log('Bluetooth State:', state);
+        }, true);
     }
 
-    pause(){
-     // user pauses the stitch count updates, must discard any false stitch increments
-     // if ble is sending stitch count, a good debug when unpausing is if the local stitch_count - received_count = 0
-     // is there a way, in this case, to make sure the stitch count on the esp is updated to match the one here   
+    pause() {
         this.isPaused = true;
-        console.log("Smart Hook Serive: crochet count tracking paused");
+        console.log('Smart Hook Serive: crochet count tracking paused');
     }
 
-    async unpause(peripheralId){
+    async unpause(peripheralId) {
         this.isPaused = false;
-        //sync hook back to the app's current count
         this.writeCountToDevice(peripheralId, this.stitch_count);
     }
 
     parseLittleEndian(bytes) {
-        // Convert the byte array to a 32-bit int
         const count = (bytes[0] | (bytes[1] << 8) | (bytes[2] << 16) | (bytes[3] << 24));
-        return count >>> 0; //>>> 0 ensures its treated as an unsigned int
+        return count >>> 0;
     }
 
-    setupListeners(onCountUpdate){
-        if (this.handlerUpdate) this.handlerUpdate.remove(); //clean up old listeners if any
+    setupListeners(onCountUpdate) {
+        this.onCountUpdate = onCountUpdate;
+    }
 
-        this.handlerUpdate = bleManagerEmitter.addListener(
-            'BleManagerDidUpdateValueForCharacteristic', 
-            ({value}) => {
-                if (this.isPaused) return; // ignore stitch updates if paused
-                const newCount = this.parseLittleEndian(value);
-                if (newCount !== this.stitch_count){
-                    this.stitch_count = newCount;
-                    onCountUpdate(this.stitch_count);
-                }
+    async startStreaming(peripheralId) {
+        try {
+            const device = await this.manager.connectToDevice(peripheralId);
+            await device.discoverAllServicesAndCharacteristics();
+
+            if (this.handlerUpdate) {
+                this.handlerUpdate.remove();
             }
-        );
-    }
 
-    async startStreaming(peripheralId){
-        try{
-            await BleManager.retrieveServices(peripheralId);
-
-            //start notifications for counter characteristic
-            await BleManager.startNotification(
-                peripheralId, 
-                SERVICE_UUID, 
-                COUNTER_CHARACTERISTIC_UUID 
-            );
-
-            console.log("Notifications started for counter updates");
-        } catch (error){
-            console.log("Error enabling notifications: ", error);
-        }
-    }
-
-    async writeCountToDevice(peripheralId, newCount){
-        try{
-            //convert count into 4-byte array
-            const data = [(newCount & 0xFF), (newCount >> 8 & 0xFF),(newCount >> 16 & 0xFF), (newCount >> 24 & 0xFF)];
-            await BleManager.write(peripheralId, SERVICE_UUID, COUNTER_CHARACTERISTIC_UUID, data);
-            console.log("Count updated on smart hook device: ", newCount);
-        } catch(error){
-            console.error("Failed to sync count to smart hook device")
-        }
-    }
-    async findAndConnect() {
-        // this is optimized to work for ios, might never work on android
-        return new Promise((resolve, reject) => {
-            // 1. Start scanning for 5 seconds
-            // The first argument [] means scan for all services
-            BleManager.scan([], 5, true)
-                .then(() => console.log("Scanning for Smart_Hook..."))
-                .catch(err => reject(err));
-
-            const discoverListener = bleManagerEmitter.addListener(
-                'BleManagerDiscoverPeripheral',
-                (peripheral) => {
-                    // Check if the name matches your firmware
-                    if (peripheral.name === 'Smart_Hook' || peripheral.advertising?.localName === 'Smart_Hook') {
-                        console.log("Found Smart_Hook! ID:", peripheral.id);
-                        
-                        BleManager.stopScan();
-                        discoverListener.remove();
-
-                        // Connect to the device found
-                        BleManager.connect(peripheral.id)
-                            .then(() => {
-                                this.connected = true;
-                                resolve(peripheral.id); // Return the ID so the screen can save it
-                            })
-                            .catch((err) => reject(err));
+            this.handlerUpdate = device.monitorCharacteristicForService(
+                SERVICE_UUID,
+                COUNTER_CHARACTERISTIC_UUID,
+                (error, characteristic) => {
+                    if (error) {
+                        console.log('Error on counter notification: ', error);
+                        return;
+                    }
+                    if (!characteristic?.value || this.isPaused) return;
+                    const bytes = base64ToBytes(characteristic.value);
+                    const newCount = this.parseLittleEndian(bytes);
+                    if (newCount !== this.stitch_count) {
+                        this.stitch_count = newCount;
+                        this.onCountUpdate?.(this.stitch_count);
                     }
                 }
             );
 
-            // Optional: Timeout if not found in 10 seconds
-            setTimeout(() => {
-                discoverListener.remove();
-                reject("Device not found");
-            }, 10000);
+            console.log('Notifications started for counter updates');
+        } catch (error) {
+            console.log('Error enabling notifications: ', error);
+        }
+    }
+
+    async writeCountToDevice(peripheralId, newCount) {
+        try {
+            const data = [(newCount & 0xFF), (newCount >> 8 & 0xFF), (newCount >> 16 & 0xFF), (newCount >> 24 & 0xFF)];
+            const base64 = bytesToBase64(new Uint8Array(data));
+            const device = await this.manager.connectToDevice(peripheralId);
+            await device.writeCharacteristicWithResponseForService(
+                SERVICE_UUID,
+                COUNTER_CHARACTERISTIC_UUID,
+                base64
+            );
+            console.log('Count updated on smart hook device: ', newCount);
+        } catch (error) {
+            console.error('Failed to sync count to smart hook device', error);
+        }
+    }
+
+    async findAndConnect() {
+        console.log('1. findAndConnect called');
+
+        await this.manager.stopDeviceScan().catch(() => {});
+
+        let settled = false;
+
+        return new Promise((resolve, reject) => {
+            const timeoutId = setTimeout(() => {
+                if (settled) return;
+                settled = true;
+                this.manager.stopDeviceScan();
+                reject(new Error('Device not found'));
+            }, 15000);
+
+            this.manager.startDeviceScan(null, { allowDuplicates: false }, (error, device) => {
+                if (settled) return;
+                if (error) {
+                    settled = true;
+                    clearTimeout(timeoutId);
+                    this.manager.stopDeviceScan();
+                    reject(error);
+                    return;
+                }
+
+                const name = device.name || device.localName;
+                if (name !== 'Smart_Hook') return;
+
+                settled = true;
+                clearTimeout(timeoutId);
+                this.manager.stopDeviceScan();
+
+                setTimeout(async () => {
+                    try {
+                        console.log('8. Connecting...');
+                        const connected = await device.connect();
+                        console.log('9. Connected!');
+                        this.connected = true;
+                        this.connectedDeviceId = connected.id;
+                        resolve(connected.id);
+                    } catch (err) {
+                        console.error('10. Connection failed:', err);
+                        reject(err);
+                    }
+                }, 500);
+            });
         });
+    }
+
+    async disconnect(deviceId) {
+        const id = deviceId ?? this.connectedDeviceId;
+        if (!id) return;
+        if (this.handlerUpdate) {
+            this.handlerUpdate.remove();
+            this.handlerUpdate = null;
+        }
+        await this.manager.cancelDeviceConnection(id).catch(() => {});
+        this.connected = false;
+        this.connectedDeviceId = null;
     }
 }
 

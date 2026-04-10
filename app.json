@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/Mainlogo.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "scheme": "crochetcounter",
     "splash": {
       "image": "./assets/Mainlogo.png",
@@ -20,7 +20,8 @@
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": true
         }, 
-        "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to connect to your Smart Hook to track crochet stitches in real-time."
+        "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to connect to your Smart Hook to track crochet stitches in real-time.",
+        "NSBluetoothPeripheralUsageDescription": "CrochetCounter needs Bluetooth to connect to your Smart Hook device"
       }
     },
     "android": {
@@ -35,15 +36,14 @@
       "favicon": "./assets/Mainlogo.png"
     },
     "plugins": [
-      "expo-ble",
       "expo-sqlite",
       "expo-web-browser",
       "expo-image-picker",
       [
-      "react-native-ble-manager",
-      {
+        "react-native-ble-plx",
+        {
           "bluetoothAlwaysPermission": "Allow CrochetCounter to connect to your Smart Hook."
-      }
+        }
       ]
     ]
   }
