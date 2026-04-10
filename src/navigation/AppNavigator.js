@@ -14,6 +14,7 @@ import EditProjectScreen from '../screens/EditProjectScreen';
 import CreateSubprojectScreen from '../screens/Createsubprojectscreen';
 import SubprojectDetailScreen from '../screens/Subprojectdetailscreen';
 import CounterScreen from '../screens/CounterScreen';
+import SessionHistoryScreen from '../screens/SessionHistoryScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -133,6 +134,12 @@ export default function AppNavigator() {
       <Stack.Screen 
         name="Counter" 
         component={CounterScreen} 
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name="SessionHistory"
+        component={SessionHistoryScreen}
         options={{ headerShown: false }}
       />
 

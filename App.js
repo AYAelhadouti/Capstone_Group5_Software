@@ -16,7 +16,6 @@ import OTPVerificationScreen from './src/screens/OTPVerificationScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ProjectsScreen from './src/screens/ProjectsScreen';
-import PatternScreen from './src/screens/PatternScreen';
 import AnalyticsScreen from './src/screens/AnalyticsScreen';
 import CreateProjectScreen from './src/screens/CreateProjectScreen';
 import EditProjectScreen from './src/screens/EditProjectScreen';
@@ -24,6 +23,7 @@ import ProjectDetailScreen from './src/screens/ProjectDetailScreen';
 import CreateSubprojectScreen from './src/screens/Createsubprojectscreen';
 import SubprojectDetailScreen from './src/screens/Subprojectdetailscreen';
 import CounterScreen from './src/screens/CounterScreen';
+import SessionHistoryScreen from './src/screens/SessionHistoryScreen';
 import ForgotPasswordScreen from './src/screens/Forgotpasswordscreen';
 
 const Stack = createStackNavigator();
@@ -106,6 +106,7 @@ function AppNavigation() {
             <Stack.Screen name="CreateSubproject" component={CreateSubprojectScreen} options={{ presentation: 'modal' }} />
             <Stack.Screen name="SubprojectDetail" component={SubprojectDetailScreen} options={{ presentation: 'card' }} />
             <Stack.Screen name="Counter" component={CounterScreen} options={{ presentation: 'card' }} />
+            <Stack.Screen name="SessionHistory" component={SessionHistoryScreen} options={{ presentation: 'card' }} />
             <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
           </>
         )}

@@ -142,6 +142,21 @@ const translations = {
     counter_end_session: 'End session',
     counter_end_session_confirm_title: 'End session?',
     counter_end_session_confirm_msg: 'Your current stitch and row counts will be saved to this session.',
+
+    session_history_title: 'Session history',
+    session_history_button: 'Session history',
+    session_empty_title: 'No sessions yet',
+    session_empty_hint: 'Start a session from this project to see it listed here.',
+    session_delete_title: 'Delete session?',
+    session_delete_msg: 'This removes the session from history. This cannot be undone.',
+    session_delete: 'Delete',
+    session_in_progress: 'In progress',
+    session_stitches_label: 'Stitches',
+    session_rows_label: 'Rows',
+    session_duration_under_min: '< 1 min',
+    session_duration_minutes: '{n} min',
+    session_duration_hours: '{n} h',
+    session_duration_hours_mins: '{h}h {m}m',
     
     // ProjectsScreen
     projects_title: 'My Projects',
@@ -386,6 +401,21 @@ const translations = {
     counter_end_session: 'Terminer la session',
     counter_end_session_confirm_title: 'Terminer la session?',
     counter_end_session_confirm_msg: 'Les comptes de rangs et de points seront enregistrés pour cette session.',
+
+    session_history_title: 'Historique des sessions',
+    session_history_button: 'Historique des sessions',
+    session_empty_title: 'Aucune session',
+    session_empty_hint: 'Démarrez une session depuis ce projet pour la voir ici.',
+    session_delete_title: 'Supprimer la session?',
+    session_delete_msg: 'La session sera retirée de l’historique. Action irréversible.',
+    session_delete: 'Supprimer',
+    session_in_progress: 'En cours',
+    session_stitches_label: 'Points',
+    session_rows_label: 'Rangs',
+    session_duration_under_min: '< 1 min',
+    session_duration_minutes: '{n} min',
+    session_duration_hours: '{n} h',
+    session_duration_hours_mins: '{h} h {m} min',
     
     // ProjectsScreen
     projects_title: 'Mes projets',

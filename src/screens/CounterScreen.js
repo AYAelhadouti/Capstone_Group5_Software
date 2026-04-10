@@ -1,5 +1,5 @@
 // src/screens/CounterScreen.js
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
   TouchableOpacity, TextInput, Alert, ActivityIndicator,
@@ -40,6 +40,52 @@ export default function CounterScreen() {
   const [bleConnecting, setBleConnecting] = useState(false);
   const [connectedId, setConnectedId] = useState(null); //smart hook device id
   const [currentSessionId, setCurrentSessionId] = useState(routeSessionId ?? null);
+
+  const leaveRef = useRef({
+    sessionId: null,
+    stitches: 0,
+    rows: 0,
+    bleConnected: false,
+    connectedId: null,
+  });
+  const skipAutoEndOnLeaveRef = useRef(false);
+
+  useEffect(() => {
+    leaveRef.current = {
+      sessionId: currentSessionId,
+      stitches: localStitches,
+      rows: localRows,
+      bleConnected,
+      connectedId,
+    };
+  }, [currentSessionId, localStitches, localRows, bleConnected, connectedId]);
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', (e) => {
+      if (skipAutoEndOnLeaveRef.current) {
+        skipAutoEndOnLeaveRef.current = false;
+        return;
+      }
+      e.preventDefault();
+      (async () => {
+        try {
+          const { sessionId: sid, stitches, rows, bleConnected: ble, connectedId: cid } =
+            leaveRef.current;
+          if (sid) {
+            await databaseService.endSession(sid, stitches, rows);
+          }
+          if (ble && cid) {
+            await hookService.disconnect(cid);
+          }
+          await loadProjects();
+        } catch (err) {
+          console.error('CounterScreen leave cleanup:', err);
+        } finally {
+          navigation.dispatch(e.data.action);
+        }
+      })();
+    });
+  }, [navigation, loadProjects]);
 
   // Bluetooth useEffect
   React.useEffect(() => {
@@ -114,7 +160,9 @@ export default function CounterScreen() {
     } catch (e) { console.error('CounterScreen save error:', e); }
   };
 
-  const handleBack = async () => { await loadProjects(); navigation.goBack(); };
+  const handleBack = () => {
+    navigation.goBack();
+  };
 
   const handleAddRow = async () => {
     const next = localRows + 1;
@@ -268,6 +316,7 @@ export default function CounterScreen() {
                     text: t('counter_end_session'),
                     style: 'destructive',
                     onPress: async () => {
+                      skipAutoEndOnLeaveRef.current = true;
                       try {
                         await databaseService.endSession(
                           currentSessionId,
@@ -275,10 +324,14 @@ export default function CounterScreen() {
                           localRows
                         );
                         setCurrentSessionId(null);
+                        if (bleConnected && connectedId) {
+                          await hookService.disconnect(connectedId);
+                        }
                         await loadProjects();
                         navigation.goBack();
                       } catch (e) {
                         console.error('End session error:', e);
+                        skipAutoEndOnLeaveRef.current = false;
                       }
                     },
                   },

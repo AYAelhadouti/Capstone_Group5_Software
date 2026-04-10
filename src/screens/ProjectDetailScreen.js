@@ -11,11 +11,12 @@ import PatternSection from '../components/PatternSection';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
 import databaseService from '../services/database/DatabaseService';
+import { formatDateEastern } from '../lib/easternTime';
 
 export default function ProjectDetailScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { getProjectById, updateProject, getSubprojects, deleteSubproject } = useProjects();
 
   const [project, setProject] = useState(null);
@@ -161,6 +162,19 @@ export default function ProjectDetailScreen() {
           <Text style={styles.startSessionText}>Start Session</Text>
         </TouchableOpacity>
 
+        <TouchableOpacity
+          style={styles.sessionHistoryButton}
+          onPress={() =>
+            navigation.navigate('SessionHistory', {
+              projectId: project.id,
+              projectName: project.name,
+            })
+          }
+        >
+          <MaterialCommunityIcons name="history" size={22} color="#dc267f" />
+          <Text style={styles.sessionHistoryButtonText}>{t('session_history_button')}</Text>
+        </TouchableOpacity>
+
         {/* ── PATTERN SECTION ── */}
         <PatternSection
           patternRows={patternRows}
@@ -246,7 +260,7 @@ export default function ProjectDetailScreen() {
               <MaterialCommunityIcons name="calendar" size={20} color="#666" />
               <Text style={styles.detailLabel}>Created</Text>
               <Text style={styles.detailValue}>
-                {project.created_at ? new Date(project.created_at).toLocaleDateString('fr-FR') : 'N/A'}
+                {project.created_at ? formatDateEastern(project.created_at, language) || 'N/A' : 'N/A'}
               </Text>
             </View>
             <View style={styles.detailItem}>
@@ -304,6 +318,19 @@ const styles = StyleSheet.create({
     shadowColor: '#dc267f', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
   },
   startSessionText: { color: '#fff', fontSize: 17, fontWeight: 'bold' },
+  sessionHistoryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    paddingVertical: 14,
+    marginBottom: 20,
+    borderWidth: 2,
+    borderColor: '#dc267f',
+  },
+  sessionHistoryButtonText: { color: '#dc267f', fontSize: 16, fontWeight: '700' },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   loadingText: { marginTop: 16, fontSize: 16, color: '#666' },
   errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
