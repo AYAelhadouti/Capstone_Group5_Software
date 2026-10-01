@@ -11,6 +11,8 @@ import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
 import hookService from '../ble/SmartHookService';
 import databaseService from '../services/database/DatabaseService';
+import BatteryIndicator from '../components/BatteryIndicator';
+import useStore from '../store/useStore';
 
 export default function CounterScreen() {
   const navigation = useNavigation();
@@ -152,7 +154,12 @@ export default function CounterScreen() {
     } else {
       hookService.unpause(connectedId); 
     }
-  };
+  };  const batteryLevel = useStore((state) => state.batteryLevel);
+
+  useEffect(() => {
+    useStore.getState().setBatteryLevel(15);
+  }, []);
+
   const save = async (updates) => {
     try {
       if (type === 'project') await updateProject(id, updates);
@@ -403,6 +410,15 @@ export default function CounterScreen() {
                     : t('counter_ble_status_off')}
               </Text>
             </View>
+            {bleConnected ? (
+              <View style={styles.batteryRow}>
+                <BatteryIndicator
+                  level={batteryLevel}
+                  label={t('counter_battery')}
+                  lowText={t('counter_battery_low')}
+                />
+              </View>
+            ) : null}
             <TouchableOpacity
               style={[
                 styles.bleButton,
@@ -546,6 +562,7 @@ const styles = StyleSheet.create({
   bleDotConnecting: { backgroundColor: '#e6a336' },
   bleDotOn: { backgroundColor: '#27A37E' },
   bleStatusText: { fontSize: 15, fontWeight: '600', color: '#444', flex: 1 },
+  batteryRow: { marginBottom: 14 },
   bleButton: {
     flexDirection: 'row',
     alignItems: 'center',

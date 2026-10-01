@@ -171,7 +171,9 @@ const translations = {
     session_duration_minutes: '{n} min',
     session_duration_hours: '{n} h',
     session_duration_hours_mins: '{h}h {m}m',
-    
+        counter_battery: 'Hook battery',
+    counter_battery_low: 'Low battery - please charge the hook',
+
     // ProjectsScreen
     projects_title: 'My Projects',
     projects_delete_title: 'Delete project',
@@ -444,7 +446,9 @@ const translations = {
     session_duration_minutes: '{n} min',
     session_duration_hours: '{n} h',
     session_duration_hours_mins: '{h} h {m} min',
-    
+        counter_battery: 'Batterie du crochet',
+    counter_battery_low: 'Batterie faible - veuillez recharger le crochet',
+
     // ProjectsScreen
     projects_title: 'Mes projets',
     projects_delete_title: 'Supprimer le projet',
