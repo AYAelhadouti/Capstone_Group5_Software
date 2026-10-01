@@ -1,5 +1,5 @@
 // src/screens/CounterScreen.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
   TouchableOpacity, TextInput,
@@ -9,6 +9,8 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import BatteryIndicator from '../components/BatteryIndicator';
+import useStore from '../store/useStore';
 
 export default function CounterScreen() {
   const navigation = useNavigation();
@@ -28,6 +30,11 @@ export default function CounterScreen() {
 
   /** UI-only: replace with real BLE state when integrating the hook. */
   const [bleConnected, setBleConnected] = useState(false);
+  const batteryLevel = useStore((state) => state.batteryLevel);
+
+  useEffect(() => {
+    useStore.getState().setBatteryLevel(15);
+  }, []);
 
   const save = async (updates) => {
     try {
@@ -210,6 +217,15 @@ export default function CounterScreen() {
                 {bleConnected ? t('counter_ble_status_on') : t('counter_ble_status_off')}
               </Text>
             </View>
+            {bleConnected ? (
+              <View style={styles.batteryRow}>
+                <BatteryIndicator
+                  level={batteryLevel}
+                  label={t('counter_battery')}
+                  lowText={t('counter_battery_low')}
+                />
+              </View>
+            ) : null}
             <TouchableOpacity
               style={[styles.bleButton, bleConnected && styles.bleButtonSecondary]}
               onPress={toggleBleConnected}
@@ -305,6 +321,7 @@ const styles = StyleSheet.create({
   bleDotOff: { backgroundColor: '#bbb' },
   bleDotOn: { backgroundColor: '#27A37E' },
   bleStatusText: { fontSize: 15, fontWeight: '600', color: '#444', flex: 1 },
+  batteryRow: { marginBottom: 14 },
   bleButton: {
     flexDirection: 'row',
     alignItems: 'center',

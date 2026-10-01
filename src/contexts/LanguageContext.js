@@ -138,6 +138,8 @@ const translations = {
     counter_ble_connect: 'Connect to Bluetooth',
     counter_ble_disconnect: 'Disconnect',
     counter_ble_placeholder: 'Device pairing will connect here in a future update.',
+    counter_battery: 'Hook battery',
+    counter_battery_low: 'Low battery - please charge the hook',
 
     // ProjectsScreen
     projects_title: 'My Projects',
@@ -378,6 +380,8 @@ const translations = {
     counter_ble_connect: 'Connecter le Bluetooth',
     counter_ble_disconnect: 'Déconnecter',
     counter_ble_placeholder: 'L’appairage de l’appareil sera ajouté dans une prochaine mise à jour.',
+    counter_battery: 'Batterie du crochet',
+    counter_battery_low: 'Batterie faible - veuillez recharger le crochet',
 
     // ProjectsScreen
     projects_title: 'Mes projets',
