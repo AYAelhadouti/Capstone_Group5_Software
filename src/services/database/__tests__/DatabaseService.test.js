@@ -259,5 +259,62 @@ describe('DatabaseService', () => {
       changes: 4,
     });
   });
+
+  test('getProjectSessions queries project and subproject sessions with limit', async () => {
+    const rows = [
+      {
+        id: 1,
+        scope_id: 3,
+        start_time: '2026-01-01 12:00:00',
+        end_time: null,
+        total_stitches: 5,
+        total_rows: 1,
+        subproject_name: null,
+        is_subproject: 0,
+        project_name: 'Hat',
+      },
+    ];
+    const { databaseService, fakeDb } = await loadDatabaseService({
+      getAllAsync: jest.fn().mockResolvedValue(rows),
+    });
+
+    const result = await databaseService.getProjectSessions(3, 100);
+
+    expect(fakeDb.getAllAsync).toHaveBeenCalledTimes(1);
+    const [sql, params] = fakeDb.getAllAsync.mock.calls[0];
+    expect(sql).toContain('FROM sessions s');
+    expect(sql).toContain('LEFT JOIN subprojects sp');
+    expect(sql).toContain('WHERE s.project_id = ? OR s.project_id IN (SELECT id FROM subprojects WHERE project_id = ?)');
+    expect(sql).toContain('LIMIT ?');
+    expect(params).toEqual([3, 3, 100]);
+    expect(result).toEqual(rows);
+  });
+
+  test('getProjectSessions clamps limit to 1–200', async () => {
+    const getAllAsync = jest.fn().mockResolvedValue([]);
+    const { databaseService, fakeDb } = await loadDatabaseService({ getAllAsync });
+
+    await databaseService.getProjectSessions(1, 9999);
+    expect(fakeDb.getAllAsync.mock.calls[0][1][2]).toBe(200);
+
+    // 0 parses as 0 then `|| 50` applies before max(1, …) → effective 50
+    await databaseService.getProjectSessions(1, 0);
+    expect(fakeDb.getAllAsync.mock.calls[1][1][2]).toBe(50);
+
+    await databaseService.getProjectSessions(1, -5);
+    expect(fakeDb.getAllAsync.mock.calls[2][1][2]).toBe(1);
+  });
+
+  test('deleteSession removes stitch_events then session', async () => {
+    const runAsync = jest.fn().mockResolvedValue({ changes: 1 });
+    const { databaseService, fakeDb } = await loadDatabaseService({ runAsync });
+
+    await databaseService.deleteSession(55);
+
+    expect(fakeDb.runAsync.mock.calls).toEqual([
+      ['DELETE FROM stitch_events WHERE session_id = ?', [55]],
+      ['DELETE FROM sessions WHERE id = ?', [55]],
+    ]);
+  });
 });
 

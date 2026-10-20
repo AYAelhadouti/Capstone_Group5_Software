@@ -530,6 +530,187 @@ class DatabaseService {
     await this.executeSql('DELETE FROM stitch_events WHERE session_id = ?', [sessionId]);
     await this.executeSql('DELETE FROM sessions WHERE id = ?', [sessionId]);
   }
+
+  async withTransaction(work) {
+    await this.ensureInitialized();
+    await this.db.execAsync('BEGIN');
+    try {
+      const result = await work();
+      await this.db.execAsync('COMMIT');
+      return result;
+    } catch (error) {
+      await this.db.execAsync('ROLLBACK');
+      throw error;
+    }
+  }
+
+  /**
+   * Snapshot of this account's crochet data (not login credentials).
+   * Session rows may point at a project id or a subproject id.
+   */
+  async exportUserData(userId) {
+    await this.ensureInitialized();
+    const projects = await this.query('SELECT * FROM projects WHERE user_id = ?', [userId]);
+    const projectIds = projects.map((p) => p.id);
+    let subprojects = [];
+    if (projectIds.length > 0) {
+      const placeholders = projectIds.map(() => '?').join(', ');
+      subprojects = await this.query(
+        `SELECT * FROM subprojects WHERE project_id IN (${placeholders})`,
+        projectIds
+      );
+    }
+    const scopeIds = [...projectIds, ...subprojects.map((s) => s.id)];
+    let sessions = [];
+    if (scopeIds.length > 0) {
+      const placeholders = scopeIds.map(() => '?').join(', ');
+      sessions = await this.query(
+        `SELECT * FROM sessions WHERE project_id IN (${placeholders})`,
+        scopeIds
+      );
+    }
+    const sessionIds = sessions.map((s) => s.id);
+    let stitchEvents = [];
+    if (sessionIds.length > 0) {
+      const placeholders = sessionIds.map(() => '?').join(', ');
+      stitchEvents = await this.query(
+        `SELECT * FROM stitch_events WHERE session_id IN (${placeholders})`,
+        sessionIds
+      );
+    }
+    return {
+      version: 1,
+      projects,
+      subprojects,
+      sessions,
+      stitchEvents,
+    };
+  }
+
+  /**
+   * Replace this account's local projects, parts, sessions, and stitch events
+   * with a snapshot from backup. Ids are remapped so links stay intact.
+   */
+  async replaceUserData(userId, snapshot) {
+    const projects = snapshot?.projects || [];
+    const subprojects = snapshot?.subprojects || [];
+    const sessions = snapshot?.sessions || [];
+    const stitchEvents = snapshot?.stitchEvents || [];
+
+    await this.withTransaction(async () => {
+      await this.executeSql(
+        `DELETE FROM stitch_events WHERE session_id IN (
+          SELECT id FROM sessions WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)
+          OR project_id IN (
+            SELECT id FROM subprojects WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)
+          )
+        )`,
+        [userId, userId]
+      );
+      await this.executeSql(
+        `DELETE FROM sessions WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)
+          OR project_id IN (
+            SELECT id FROM subprojects WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)
+          )`,
+        [userId, userId]
+      );
+      await this.executeSql(
+        'DELETE FROM subprojects WHERE project_id IN (SELECT id FROM projects WHERE user_id = ?)',
+        [userId]
+      );
+      await this.executeSql('DELETE FROM projects WHERE user_id = ?', [userId]);
+
+      const projectIdMap = new Map();
+      for (const project of projects) {
+        const result = await this.executeSql(
+          `INSERT INTO projects (
+            user_id, name, description, hook_size, yarn_type, color,
+            target_stitches, target_rows, pattern_url, notes, stitches, rows, status,
+            pattern_rows, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            userId,
+            project.name,
+            project.description || '',
+            project.hook_size || '5.0',
+            project.yarn_type || '',
+            project.color || '',
+            project.target_stitches ?? null,
+            project.target_rows ?? null,
+            project.pattern_url || '',
+            project.notes || '',
+            project.stitches || 0,
+            project.rows || 0,
+            project.status || 'active',
+            project.pattern_rows || '[]',
+            project.created_at || null,
+            project.updated_at || null,
+          ]
+        );
+        projectIdMap.set(project.id, result.lastInsertRowId);
+      }
+
+      const subIdMap = new Map();
+      const subprojectIds = new Set(subprojects.map((s) => s.id));
+      for (const sub of subprojects) {
+        const parentId = projectIdMap.get(sub.project_id);
+        if (parentId == null) continue;
+        const result = await this.executeSql(
+          `INSERT INTO subprojects (
+            project_id, name, description, stitches, rows, target_stitches, target_rows,
+            notes, status, pattern_rows, created_at, updated_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            parentId,
+            sub.name,
+            sub.description || '',
+            sub.stitches || 0,
+            sub.rows || 0,
+            sub.target_stitches ?? null,
+            sub.target_rows ?? null,
+            sub.notes || '',
+            sub.status || 'active',
+            sub.pattern_rows || '[]',
+            sub.created_at || null,
+            sub.updated_at || null,
+          ]
+        );
+        subIdMap.set(sub.id, result.lastInsertRowId);
+      }
+
+      const sessionIdMap = new Map();
+      for (const session of sessions) {
+        const scopeId = subprojectIds.has(session.project_id)
+          ? subIdMap.get(session.project_id)
+          : projectIdMap.get(session.project_id);
+        if (scopeId == null) continue;
+        const result = await this.executeSql(
+          `INSERT INTO sessions (
+            project_id, start_time, end_time, total_stitches, total_rows, notes, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [
+            scopeId,
+            session.start_time,
+            session.end_time ?? null,
+            session.total_stitches || 0,
+            session.total_rows || 0,
+            session.notes || '',
+            session.created_at || null,
+          ]
+        );
+        sessionIdMap.set(session.id, result.lastInsertRowId);
+      }
+
+      for (const event of stitchEvents) {
+        const sessionId = sessionIdMap.get(event.session_id);
+        if (sessionId == null) continue;
+        await this.executeSql(
+          'INSERT INTO stitch_events (session_id, stitch_count, timestamp) VALUES (?, ?, ?)',
+          [sessionId, event.stitch_count, event.timestamp || null]
+        );
+      }
+    });
+  }
 }
 
 

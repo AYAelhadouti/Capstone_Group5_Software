@@ -1,5 +1,5 @@
 // src/screens/ProfileScreen.js
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   SafeAreaView, StatusBar, Alert, Linking, Modal,
@@ -13,12 +13,14 @@ import { useAuth } from '../contexts/AuthContext';
 import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
-import { formatDateEasternLong } from '../lib/easternTime';
+import { formatDateEasternLong, formatDateTimeEastern } from '../lib/easternTime';
 import * as Sharing from 'expo-sharing';
+import { useFocusEffect } from '@react-navigation/native';
+import { backupUserData, fetchBackupInfo, restoreUserData } from '../services/BackupService';
 
 export default function ProfileScreen({ navigation }) {
   const { currentUser, logout, updateProfile } = useAuth();
-  const { projects } = useProjects();
+  const { projects, loadProjects } = useProjects();
   const { t, language } = useLanguage();
 
   // Edit modal state
@@ -26,6 +28,8 @@ export default function ProfileScreen({ navigation }) {
   const [editName, setEditName] = useState('');
   const [editAvatar, setEditAvatar] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [backupBusy, setBackupBusy] = useState(null);
+  const [lastBackupAt, setLastBackupAt] = useState(null);
 
   const openEditModal = () => {
     setEditName(currentUser?.name || '');
@@ -136,6 +140,73 @@ export default function ProfileScreen({ navigation }) {
 
   const handleContactUs = () => {
     Linking.openURL('mailto:elhadoutiiaya@gmail.com');
+  };
+
+  const refreshBackupInfo = useCallback(async () => {
+    if (!currentUser?.id) return;
+    const info = await fetchBackupInfo(currentUser.id);
+    setLastBackupAt(info.updatedAt || null);
+  }, [currentUser?.id]);
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshBackupInfo();
+    }, [refreshBackupInfo])
+  );
+
+  const handleBackup = () => {
+    Alert.alert(t('profile_backup_confirm_title'), t('profile_backup_confirm'), [
+      { text: t('profile_cancel'), style: 'cancel' },
+      {
+        text: t('profile_backup'),
+        onPress: async () => {
+          if (!currentUser?.id) return;
+          setBackupBusy('backup');
+          try {
+            const result = await backupUserData(currentUser.id);
+            if (result.success) {
+              setLastBackupAt(result.updatedAt);
+              Alert.alert(t('profile_backup'), t('profile_backup_done'));
+            } else {
+              Alert.alert('Error', result.message);
+            }
+          } catch (e) {
+            Alert.alert('Error', e.message);
+          } finally {
+            setBackupBusy(null);
+          }
+        },
+      },
+    ]);
+  };
+
+  const handleRestore = () => {
+    Alert.alert(t('profile_restore_confirm_title'), t('profile_restore_confirm'), [
+      { text: t('profile_cancel'), style: 'cancel' },
+      {
+        text: t('profile_restore'),
+        style: 'destructive',
+        onPress: async () => {
+          if (!currentUser?.id) return;
+          setBackupBusy('restore');
+          try {
+            const result = await restoreUserData(currentUser.id);
+            if (result.empty) {
+              Alert.alert(t('profile_restore'), t('profile_restore_empty'));
+            } else if (result.success) {
+              await loadProjects();
+              Alert.alert(t('profile_restore'), t('profile_restore_done'));
+            } else {
+              Alert.alert('Error', result.message);
+            }
+          } catch (e) {
+            Alert.alert('Error', e.message);
+          } finally {
+            setBackupBusy(null);
+          }
+        },
+      },
+    ]);
   };
 
   const shareDb = async () => {
@@ -291,11 +362,48 @@ export default function ProfileScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Export DB */}
-        <TouchableOpacity style={styles.exportButton} onPress={shareDb}>
-          <MaterialCommunityIcons name="database-export" size={24} color="#fff" />
-          <Text style={styles.exportButtonText}>Export SQLite Database</Text>
-        </TouchableOpacity>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{t('profile_data_title')}</Text>
+          <Text style={styles.backupMeta}>
+            {t('profile_last_backup')}{' '}
+            {lastBackupAt
+              ? formatDateTimeEastern(lastBackupAt, language)
+              : t('profile_no_backup_yet')}
+          </Text>
+          <Text style={styles.backupHint}>{t('profile_backup_hint')}</Text>
+          <TouchableOpacity
+            style={styles.backupButton}
+            onPress={handleBackup}
+            disabled={backupBusy != null}
+          >
+            {backupBusy === 'backup' ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <>
+                <MaterialCommunityIcons name="cloud-upload" size={22} color="#fff" />
+                <Text style={styles.backupButtonText}>{t('profile_backup')}</Text>
+              </>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.restoreButton}
+            onPress={handleRestore}
+            disabled={backupBusy != null}
+          >
+            {backupBusy === 'restore' ? (
+              <ActivityIndicator color="#dc267f" />
+            ) : (
+              <>
+                <MaterialCommunityIcons name="cloud-download" size={22} color="#dc267f" />
+                <Text style={styles.restoreButtonText}>{t('profile_restore')}</Text>
+              </>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.exportButton} onPress={shareDb} disabled={backupBusy != null}>
+            <MaterialCommunityIcons name="database-export" size={22} color="#fff" />
+            <Text style={styles.exportButtonText}>{t('profile_export_db')}</Text>
+          </TouchableOpacity>
+        </View>
 
         {/* Logout */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
@@ -430,7 +538,13 @@ const styles = StyleSheet.create({
   infoValue: { fontSize: 14, color: '#333', fontWeight: '500' },
   verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   verifiedText: { fontSize: 14, color: '#4CAF50', fontWeight: '500' },
-  exportButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6c757d', borderRadius: 16, padding: 20, marginBottom: 16, gap: 12, elevation: 2 },
+  backupMeta: { fontSize: 14, color: '#333', fontWeight: '600', marginBottom: 8 },
+  backupHint: { fontSize: 13, color: '#777', lineHeight: 18, marginBottom: 16 },
+  backupButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#dc267f', borderRadius: 12, paddingVertical: 14, marginBottom: 10, gap: 10 },
+  backupButtonText: { fontSize: 16, fontWeight: '700', color: '#fff' },
+  restoreButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', borderRadius: 12, paddingVertical: 14, marginBottom: 10, gap: 10, borderWidth: 2, borderColor: '#dc267f' },
+  restoreButtonText: { fontSize: 16, fontWeight: '700', color: '#dc267f' },
+  exportButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6c757d', borderRadius: 12, paddingVertical: 14, gap: 10 },
   exportButtonText: { fontSize: 16, fontWeight: '600', color: '#fff' },
   logoutButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2, gap: 12 },
   logoutText: { fontSize: 18, fontWeight: '600', color: '#F44336' },

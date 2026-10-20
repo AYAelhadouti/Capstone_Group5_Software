@@ -44,18 +44,23 @@ class SmartHookService {
         // this.writeCountToDevice(peripheralId, this.stitch_count);
     }
 
-    async sendPauseState(){
-        try{
-            const data = [this.isPaused ? 1:0];
+    async sendPauseState() {
+        try {
+            const id = this.connectedDeviceId;
+            if (!id) {
+                return;
+            }
+            const data = [this.isPaused ? 1 : 0];
             const base64 = bytesToBase64(new Uint8Array(data));
-            await this.manager.writeCharacteristicWithResponseForService(
+            const device = await this.manager.connectToDevice(id);
+            await device.writeCharacteristicWithResponseForService(
                 SERVICE_UUID,
                 COUNTER_CHARACTERISTIC_UUID,
                 base64
             );
-            console.error(`Hook state updated: ${this.isPaused ? 'Paused' : 'Running'}`);
-        } catch (error){
-            console.error('Failed to send pause flag, ', error)
+            console.log(`Hook state updated: ${this.isPaused ? 'Paused' : 'Running'}`);
+        } catch (error) {
+            console.error('Failed to send pause flag, ', error);
         }
     }
 
