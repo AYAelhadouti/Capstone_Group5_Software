@@ -72,6 +72,12 @@ export default function ProjectDetailScreen() {
     }
   };
 
+  const handleSavePatternUrl = async (url) => {
+    if (!project) return;
+    await updateProject(project.id, { patternUrl: url });
+    setProject((prev) => (prev ? { ...prev, pattern_url: url } : prev));
+  };
+
   // ─── Subproject delete ─────────────────────────────────────────────────────
 
   const handleDeleteSubproject = (sub) => {
@@ -179,6 +185,8 @@ export default function ProjectDetailScreen() {
         <PatternSection
           patternRows={patternRows}
           onSaveRows={handleSavePatternRows}
+          patternUrl={project.pattern_url || ''}
+          onSavePatternUrl={handleSavePatternUrl}
         />
 
         {/* ── PARTS / SUBPROJECTS ── */}
@@ -279,10 +287,6 @@ export default function ProjectDetailScreen() {
               <View style={styles.statBox}>
                 <Text style={styles.statNumber}>{project.rows || 0}</Text>
                 <Text style={styles.statLabel}>Rows</Text>
-              </View>
-              <View style={styles.statBox}>
-                <Text style={styles.statNumber}>{project.target_stitches || '∞'}</Text>
-                <Text style={styles.statLabel}>Target</Text>
               </View>
             </View>
           </View>

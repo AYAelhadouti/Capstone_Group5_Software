@@ -168,10 +168,6 @@ export default function SubprojectDetailScreen() {
               <Text style={styles.statNumber}>{subproject.rows || 0}</Text>
               <Text style={styles.statLabel}>Rows</Text>
             </View>
-            <View style={styles.statBox}>
-              <Text style={styles.statNumber}>{subproject.target_stitches || '∞'}</Text>
-              <Text style={styles.statLabel}>Target</Text>
-            </View>
           </View>
           {subproject.notes ? (
             <View style={styles.notesSection}>

@@ -161,29 +161,6 @@ export default function ProjectsScreen() {
             />
           )}
         </View>
-
-        {/* Global stats */}
-        {projects.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Global Statistics</Text>
-            <View style={styles.statsCard}>
-              <View style={styles.statRow}>
-                <View style={styles.statBox}>
-                  <Text style={styles.statNumber}>{projects.reduce((total, p) => total + (p.stitches || 0), 0)}</Text>
-                  <Text style={styles.statLabel}>Total {t('counter_stitches').toLowerCase()}</Text>
-                </View>
-                <View style={styles.statBox}>
-                  <Text style={styles.statNumber}>{projects.reduce((total, p) => total + (p.rows || 0), 0)}</Text>
-                  <Text style={styles.statLabel}>Total {t('counter_rows').toLowerCase()}</Text>
-                </View>
-                <View style={styles.statBox}>
-                  <Text style={styles.statNumber}>{projects.filter(p => p.status === 'active').length}</Text>
-                  <Text style={styles.statLabel}>{t('home_stats_active')}</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-        )}
       </ScrollView>
 
       {/* FAB */}
@@ -226,10 +203,5 @@ const styles = StyleSheet.create({
   statText: { fontSize: 12, color: '#666' },
   deleteButton: { backgroundColor: '#FF6B6B', justifyContent: 'center', alignItems: 'center', width: 80, height: '100%', borderRadius: 12, marginLeft: 8 },
   deleteButtonSmall: { position: 'absolute', top: 16, right: 16, padding: 8 },
-  statsCard: { backgroundColor: '#FFF', borderRadius: 12, padding: 20, elevation: 2 },
-  statRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  statBox: { alignItems: 'center', flex: 1 },
-  statNumber: { fontSize: 24, fontWeight: 'bold', color: '#dc267f', marginBottom: 4 },
-  statLabel: { fontSize: 12, color: '#666', textAlign: 'center' },
   floatingButton: { position: 'absolute', right: 20, bottom: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: '#dc267f', justifyContent: 'center', alignItems: 'center', elevation: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8 },
 });

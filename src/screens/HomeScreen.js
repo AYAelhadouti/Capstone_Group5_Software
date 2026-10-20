@@ -68,40 +68,6 @@ export default function HomeScreen({ navigation }) {
           {currentUser ? (
             <>
               <Text style={styles.welcome}>{t('home_hello')}, {currentUser.name}!</Text>
-              <Text style={styles.subtitle}>{t('home_subtitle')}</Text>
-              
-              <View style={styles.statsCard}>
-                <Text style={styles.statsTitle}>{t('home_stats_title')}</Text>
-                <View style={styles.statsRow}>
-                  <View style={styles.stat}>
-                    <Text style={styles.statNumber}>{projects.length}</Text>
-                    <Text style={styles.statLabel}>{t('home_stats_projects')}</Text>
-                  </View>
-                  <View style={styles.stat}>
-                    <Text style={styles.statNumber}>
-                      {projects.reduce((total, p) => total + (p.stitches || 0), 0)}
-                    </Text>
-                    <Text style={styles.statLabel}>{t('home_stats_stitches')}</Text>
-                  </View>
-                  <View style={styles.stat}>
-                    <Text style={styles.statNumber}>
-                      {projects.filter(p => p.status === 'active').length}
-                    </Text>
-                    <Text style={styles.statLabel}>{t('home_stats_active')}</Text>
-                  </View>
-                </View>
-              </View>
-
-              <View style={styles.quickActions}>
-                <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('CreateProject')}>
-                  <MaterialCommunityIcons name="folder-plus" size={32} color="#dc267f" />
-                  <Text style={styles.actionText}>{t('home_new_project')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('Profile')}>
-                  <MaterialCommunityIcons name="account" size={32} color="#dc267f" />
-                  <Text style={styles.actionText}>{t('home_my_profile')}</Text>
-                </TouchableOpacity>
-              </View>
 
               <View style={styles.recentSection}>
                 <TouchableOpacity style={styles.recentHeader} onPress={() => navigation.navigate('Projects')} activeOpacity={0.8}>
@@ -156,6 +122,17 @@ export default function HomeScreen({ navigation }) {
                   </View>
                 )}
               </View>
+
+              <View style={styles.quickActions}>
+                <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('CreateProject')}>
+                  <MaterialCommunityIcons name="folder-plus" size={32} color="#dc267f" />
+                  <Text style={styles.actionText}>{t('home_new_project')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('Profile')}>
+                  <MaterialCommunityIcons name="account" size={32} color="#dc267f" />
+                  <Text style={styles.actionText}>{t('home_my_profile')}</Text>
+                </TouchableOpacity>
+              </View>
             </>
           ) : (
             <View style={styles.notLoggedIn}>
@@ -188,17 +165,7 @@ const styles = StyleSheet.create({
   langToggle: { marginRight: 4 },
   profileButton: { padding: 8 },
   content: { flex: 1, padding: 20 },
-  welcome: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 8 },
-  subtitle: { fontSize: 16, color: '#666', marginBottom: 30 },
-  statsCard: {
-    backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 30,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 2,
-  },
-  statsTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginBottom: 16 },
-  statsRow: { flexDirection: 'row', justifyContent: 'space-around' },
-  stat: { alignItems: 'center' },
-  statNumber: { fontSize: 28, fontWeight: 'bold', color: '#dc267f' },
-  statLabel: { fontSize: 14, color: '#666', marginTop: 4 },
+  welcome: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 20 },
   quickActions: { flexDirection: 'row', justifyContent: 'space-around', flexWrap: 'wrap', marginBottom: 25, gap: 16 },
   actionButton: {
     alignItems: 'center', backgroundColor: '#fff', padding: 20, borderRadius: 12, minWidth: 100,
