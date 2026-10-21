@@ -34,8 +34,6 @@ export default function EditProjectScreen() {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    targetStitches: '',
-    targetRows: '',
     patternUrl: '',
     notes: '',
     status: 'active'
@@ -53,8 +51,6 @@ export default function EditProjectScreen() {
           setFormData({
             name: project.name || '',
             description: project.description || '',
-            targetStitches: project.targetStitches || project.target_stitches ? String(project.targetStitches || project.target_stitches) : '',
-            targetRows: project.targetRows || project.target_rows ? String(project.targetRows || project.target_rows) : '',
             patternUrl: project.patternUrl || project.pattern_url || '',
             notes: project.notes || '',
             status: project.status || 'active'
@@ -67,8 +63,6 @@ export default function EditProjectScreen() {
             setFormData({
               name: project.name || '',
               description: project.description || '',
-              targetStitches: project.targetStitches || project.target_stitches ? String(project.targetStitches || project.target_stitches) : '',
-              targetRows: project.targetRows || project.target_rows ? String(project.targetRows || project.target_rows) : '',
               patternUrl: project.patternUrl || project.pattern_url || '',
               notes: project.notes || '',
               status: project.status || 'active'
@@ -110,8 +104,6 @@ export default function EditProjectScreen() {
       const updates = {
         name: formData.name.trim(),
         description: formData.description.trim(),
-        targetStitches: formData.targetStitches ? parseInt(formData.targetStitches) : null,
-        targetRows: formData.targetRows ? parseInt(formData.targetRows) : null,
         patternUrl: formData.patternUrl.trim(),
         notes: formData.notes.trim(),
         status: formData.status
@@ -246,33 +238,6 @@ export default function EditProjectScreen() {
                 numberOfLines={3}
                 editable={!isUpdating}
               />
-            </View>
-
-            {/* Goals */}
-            <View style={styles.row}>
-              <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>Target stitches</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Ex: 1000"
-                  keyboardType="numeric"
-                  value={formData.targetStitches}
-                  onChangeText={(value) => handleInputChange('targetStitches', value)}
-                  editable={!isUpdating}
-                />
-              </View>
-              
-              <View style={[styles.inputGroup, styles.halfWidth]}>
-                <Text style={styles.label}>Target rows</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Ex: 50"
-                  keyboardType="numeric"
-                  value={formData.targetRows}
-                  onChangeText={(value) => handleInputChange('targetRows', value)}
-                  editable={!isUpdating}
-                />
-              </View>
             </View>
 
             {/* Status */}
@@ -436,14 +401,6 @@ const styles = StyleSheet.create({
   textArea: {
     height: 100,
     textAlignVertical: 'top',
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 10,
-  },
-  halfWidth: {
-    flex: 1,
   },
   statusContainer: {
     flexDirection: 'row',

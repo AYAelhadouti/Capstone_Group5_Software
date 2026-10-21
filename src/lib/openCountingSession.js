@@ -1,0 +1,36 @@
+import databaseService from '../services/database/DatabaseService';
+import useStore from '../store/useStore';
+
+function counterParams(session) {
+  return {
+    type: session.type,
+    id: session.id,
+    name: session.name,
+    stitches: session.stitches || 0,
+    rows: session.rows || 0,
+    sessionId: session.sessionId,
+  };
+}
+
+/**
+ * Open the counter for this project or part.
+ * Going back keeps the session; starting a different one ends the previous session.
+ */
+export async function openCountingSession(navigation, next) {
+  const active = useStore.getState().activeSession;
+  if (active?.sessionId) {
+    const same = active.type === next.type && String(active.id) === String(next.id);
+    if (same) {
+      navigation.navigate('Counter', counterParams(active));
+      return { success: true, resumed: true };
+    }
+    await databaseService.endSession(active.sessionId, active.stitches || 0, active.rows || 0);
+    useStore.getState().clearActiveSession();
+  }
+
+  const sessionId = await databaseService.startSession(next.id);
+  if (sessionId == null) return { success: false };
+
+  navigation.navigate('Counter', counterParams({ ...next, sessionId }));
+  return { success: true, resumed: false };
+}

@@ -236,11 +236,12 @@ export default function ProfileScreen({ navigation }) {
 
   const calculateStats = () => {
     if (!projects || projects.length === 0)
-      return { totalProjects: 0, totalStitches: 0, completedProjects: 0 };
+      return { totalProjects: 0, ongoingProjects: 0, completedProjects: 0 };
+    const completedProjects = projects.filter(p => p.status === 'completed').length;
     return {
       totalProjects: projects.length,
-      totalStitches: projects.reduce((sum, p) => sum + (p.stitches || 0), 0),
-      completedProjects: projects.filter(p => p.status === 'completed').length,
+      ongoingProjects: projects.length - completedProjects,
+      completedProjects,
     };
   };
 
@@ -295,8 +296,8 @@ export default function ProfileScreen({ navigation }) {
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>{stats.totalStitches}</Text>
-              <Text style={styles.statLabel}>{t('profile_stitches')}</Text>
+              <Text style={styles.statNumber}>{stats.ongoingProjects}</Text>
+              <Text style={styles.statLabel}>{t('profile_ongoing')}</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statItem}>

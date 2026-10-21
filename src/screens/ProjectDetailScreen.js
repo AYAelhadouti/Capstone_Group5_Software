@@ -10,13 +10,15 @@ import { useProjects } from '../contexts/ProjectContext';
 import PatternSection from '../components/PatternSection';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
-import databaseService from '../services/database/DatabaseService';
 import { formatDateEastern } from '../lib/easternTime';
+import { openCountingSession } from '../lib/openCountingSession';
+import useStore from '../store/useStore';
 
 export default function ProjectDetailScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { t, language } = useLanguage();
+  const activeSession = useStore((state) => state.activeSession);
   const { getProjectById, updateProject, getSubprojects, deleteSubproject } = useProjects();
 
   const [project, setProject] = useState(null);
@@ -120,9 +122,10 @@ export default function ProjectDetailScreen() {
     );
   }
 
-  const targetStitches = project.target_stitches || 0;
-  const progressPercentage = targetStitches > 0
-    ? Math.min(100, Math.round(((project.stitches || 0) / targetStitches) * 100)) : 0;
+  const parentHasProgress = (project.stitches || 0) > 0 || (project.rows || 0) > 0;
+  const createdLabel = project.created_at
+    ? formatDateEastern(project.created_at, language) || 'N/A'
+    : 'N/A';
 
   // ─── Render ────────────────────────────────────────────────────────────────
 
@@ -143,30 +146,29 @@ export default function ProjectDetailScreen() {
         </View>
       </View>
 
-      <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 110 }}>
 
         {/* ── START SESSION ── */}
-        <TouchableOpacity
-          style={styles.startSessionButton}
-          onPress={async () => {
-            const sessionId = await databaseService.startSession(project.id);
-            if (sessionId == null) {
-              Alert.alert(t('error_title'), t('counter_start_session_error'));
-              return;
-            }
-            navigation.navigate('Counter', {
-              type: 'project',
-              id: project.id,
-              name: project.name,
-              stitches: project.stitches || 0,
-              rows: project.rows || 0,
-              sessionId,
-            });
-          }}
-        >
-          <MaterialCommunityIcons name="play-circle" size={26} color="#fff" />
-          <Text style={styles.startSessionText}>Start Session</Text>
-        </TouchableOpacity>
+        {!activeSession ? (
+          <TouchableOpacity
+            style={styles.startSessionButton}
+            onPress={async () => {
+              const result = await openCountingSession(navigation, {
+                type: 'project',
+                id: project.id,
+                name: project.name,
+                stitches: project.stitches || 0,
+                rows: project.rows || 0,
+              });
+              if (!result.success) {
+                Alert.alert(t('error_title'), t('counter_start_session_error'));
+              }
+            }}
+          >
+            <MaterialCommunityIcons name="play-circle" size={26} color="#fff" />
+            <Text style={styles.startSessionText}>Start Session</Text>
+          </TouchableOpacity>
+        ) : null}
 
         <TouchableOpacity
           style={styles.sessionHistoryButton}
@@ -213,8 +215,9 @@ export default function ProjectDetailScreen() {
             </View>
           ) : (
             subprojects.map(sub => {
+              const subHasProgress = (sub.stitches || 0) > 0 || (sub.rows || 0) > 0;
               const subProgress = sub.target_stitches > 0
-                ? Math.min(100, Math.round((sub.stitches / sub.target_stitches) * 100)) : null;
+                ? Math.min(100, Math.round(((sub.stitches || 0) / sub.target_stitches) * 100)) : null;
               return (
                 <TouchableOpacity
                   key={sub.id} style={styles.subprojectCard}
@@ -223,10 +226,12 @@ export default function ProjectDetailScreen() {
                     <MaterialCommunityIcons name="puzzle" size={22} color="#dc267f" />
                     <View style={styles.subprojectInfo}>
                       <Text style={styles.subprojectName}>{sub.name}</Text>
-                      <Text style={styles.subprojectStats}>
-                        {sub.stitches} stitches · {sub.rows} rows{subProgress !== null ? ` · ${subProgress}%` : ''}
-                      </Text>
-                      {subProgress !== null && (
+                      {subHasProgress ? (
+                        <Text style={styles.subprojectStats}>
+                          stitch {sub.stitches || 0}, row {sub.rows || 0}{subProgress !== null ? ` · ${subProgress}%` : ''}
+                        </Text>
+                      ) : null}
+                      {subHasProgress && subProgress !== null && (
                         <View style={styles.miniProgressBg}>
                           <View style={[styles.miniProgressFill, { width: `${subProgress}%` }]} />
                         </View>
@@ -250,46 +255,28 @@ export default function ProjectDetailScreen() {
 
         {/* ── MAIN INFO CARD ── */}
         <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View style={[styles.statusBadge, { backgroundColor: project.status === 'active' ? '#4CAF50' : '#FF9800' }]}>
-              <Text style={styles.statusText}>{project.status === 'active' ? 'Active' : 'Completed'}</Text>
-            </View>
-            <Text style={styles.projectId}>ID: {project.id || 'N/A'}</Text>
-          </View>
-          <Text style={styles.projectName}>{project.name || 'Project name'}</Text>
           {project.description ? (
             <View style={styles.descriptionSection}>
               <Text style={styles.cardSectionTitle}>Description</Text>
               <Text style={styles.description}>{project.description}</Text>
             </View>
           ) : null}
-          <View style={styles.detailsGrid}>
-            <View style={styles.detailItem}>
-              <MaterialCommunityIcons name="calendar" size={20} color="#666" />
-              <Text style={styles.detailLabel}>Created</Text>
-              <Text style={styles.detailValue}>
-                {project.created_at ? formatDateEastern(project.created_at, language) || 'N/A' : 'N/A'}
-              </Text>
-            </View>
-            <View style={styles.detailItem}>
-              <MaterialCommunityIcons name="progress-clock" size={20} color="#666" />
-              <Text style={styles.detailLabel}>Progress</Text>
-              <Text style={styles.detailValue}>{progressPercentage}%</Text>
-            </View>
-          </View>
-          <View style={styles.projectStatsSection}>
-            <Text style={styles.cardSectionTitle}>Statistics</Text>
-            <View style={styles.statsRow}>
-              <View style={styles.statBox}>
-                <Text style={styles.statNumber}>{project.stitches || 0}</Text>
-                <Text style={styles.statLabel}>Stitches</Text>
-              </View>
-              <View style={styles.statBox}>
-                <Text style={styles.statNumber}>{project.rows || 0}</Text>
-                <Text style={styles.statLabel}>Rows</Text>
+          <Text style={styles.createdNote}>Created {createdLabel}</Text>
+          {parentHasProgress ? (
+            <View style={styles.projectStatsSection}>
+              <Text style={styles.cardSectionTitle}>Progress</Text>
+              <View style={styles.statsRow}>
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{project.stitches || 0}</Text>
+                  <Text style={styles.statLabel}>Stitch</Text>
+                </View>
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{project.rows || 0}</Text>
+                  <Text style={styles.statLabel}>Row</Text>
+                </View>
               </View>
             </View>
-          </View>
+          ) : null}
         </View>
 
         {/* ── NOTES ── */}
@@ -429,19 +416,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF', borderRadius: 12, padding: 20, marginBottom: 20,
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3,
   },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  statusBadge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
-  statusText: { color: '#FFF', fontSize: 12, fontWeight: '600' },
-  projectId: { fontSize: 12, color: '#666' },
-  projectName: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 16 },
-  descriptionSection: { marginBottom: 20, paddingBottom: 20, borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
+  descriptionSection: { marginBottom: 16 },
   cardSectionTitle: { fontSize: 16, fontWeight: '600', color: '#333', marginBottom: 12 },
   description: { fontSize: 14, color: '#666', lineHeight: 20 },
-  detailsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 20 },
-  detailItem: { width: '48%', backgroundColor: '#F8F9FA', borderRadius: 8, padding: 12, marginBottom: 12, alignItems: 'center' },
-  detailLabel: { fontSize: 12, color: '#666', marginTop: 6, marginBottom: 4 },
-  detailValue: { fontSize: 14, fontWeight: '600', color: '#333' },
-  projectStatsSection: { paddingTop: 20, borderTopWidth: 1, borderTopColor: '#F0F0F0' },
+  createdNote: { fontSize: 14, color: '#666' },
+  projectStatsSection: { marginTop: 20, paddingTop: 20, borderTopWidth: 1, borderTopColor: '#F0F0F0' },
   statsRow: { flexDirection: 'row', justifyContent: 'space-around' },
   statBox: { alignItems: 'center' },
   statNumber: { fontSize: 28, fontWeight: 'bold', color: '#dc267f' },

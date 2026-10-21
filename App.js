@@ -1,12 +1,13 @@
 import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
+import { View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { ProjectProvider } from './src/contexts/ProjectContext';
 import { LanguageProvider, useLanguage } from './src/contexts/LanguageContext';
+import useStore from './src/store/useStore';
 import './src/lib/polyfills';
 
 // Screen imports
@@ -24,10 +25,11 @@ import CreateSubprojectScreen from './src/screens/Createsubprojectscreen';
 import SubprojectDetailScreen from './src/screens/Subprojectdetailscreen';
 import CounterScreen from './src/screens/CounterScreen';
 import SessionHistoryScreen from './src/screens/SessionHistoryScreen';
-import ForgotPasswordScreen from './src/screens/Forgotpasswordscreen';
+import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
+const navigationRef = createNavigationContainerRef();
 
 const TAB_LABELS = {
   en: { Home: 'Home', Projects: 'Projects', Pattern: 'Pattern', Analytics: 'Stats', Profile: 'Profile' },
@@ -78,13 +80,62 @@ function MainTabs() {
   );
 }
 
+function ActiveSessionBar({ routeName }) {
+  const { t } = useLanguage();
+  const activeSession = useStore((state) => state.activeSession);
+  if (!activeSession || routeName === 'Counter') return null;
+
+  const aboveTabs = routeName === 'Home' || routeName === 'Projects' || routeName === 'Analytics' || routeName === 'Profile';
+
+  return (
+    <TouchableOpacity
+      style={[styles.sessionBar, aboveTabs && styles.sessionBarAboveTabs]}
+      activeOpacity={0.85}
+      onPress={() => {
+        if (!navigationRef.isReady()) return;
+        navigationRef.navigate('Counter', {
+          type: activeSession.type,
+          id: activeSession.id,
+          name: activeSession.name,
+          stitches: activeSession.stitches || 0,
+          rows: activeSession.rows || 0,
+          sessionId: activeSession.sessionId,
+        });
+      }}
+    >
+      <View style={styles.sessionBarIcon}>
+        <MaterialCommunityIcons name="play-circle" size={22} color="#fff" />
+      </View>
+      <View style={styles.sessionBarText}>
+        <Text style={styles.sessionBarTitle}>{t('session_bar_title')}</Text>
+        <Text style={styles.sessionBarName} numberOfLines={1}>
+          {activeSession.name || ''}
+        </Text>
+      </View>
+      <Text style={styles.sessionBarReturn}>{t('session_bar_return')}</Text>
+    </TouchableOpacity>
+  );
+}
+
 function AppNavigation() {
   const { currentUser, isLoading } = useAuth();
+  const [routeName, setRouteName] = React.useState(null);
+
+  React.useEffect(() => {
+    if (!currentUser) useStore.getState().clearActiveSession();
+  }, [currentUser]);
 
   if (isLoading) return <LoadingScreen />;
 
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      ref={navigationRef}
+      onStateChange={() => {
+        const route = navigationRef.getCurrentRoute();
+        setRouteName(route?.name ?? null);
+      }}
+    >
+      <View style={styles.navRoot}>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
@@ -111,6 +162,8 @@ function AppNavigation() {
           </>
         )}
       </Stack.Navigator>
+      {currentUser ? <ActiveSessionBar routeName={routeName} /> : null}
+      </View>
     </NavigationContainer>
   );
 }
@@ -128,6 +181,38 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  navRoot: { flex: 1 },
+  sessionBar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#dc267f',
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    gap: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  sessionBarAboveTabs: { bottom: 76 },
+  sessionBarIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sessionBarText: { flex: 1 },
+  sessionBarTitle: { color: '#fff', fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
+  sessionBarName: { color: '#fff', fontSize: 15, fontWeight: '700', marginTop: 1 },
+  sessionBarReturn: { color: '#fff', fontSize: 13, fontWeight: '700' },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',

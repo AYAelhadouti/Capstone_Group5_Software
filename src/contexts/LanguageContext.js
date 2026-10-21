@@ -86,7 +86,7 @@ const translations = {
     profile_user_not_signed: 'User not signed in',
     profile_sign_in: 'Sign In',
     profile_projects: 'Projects',
-    profile_stitches: 'Stitches',
+    profile_ongoing: 'Ongoing',
     profile_completed: 'Completed',
     profile_my_account: 'My Account',
     profile_edit_profile: 'Edit profile',
@@ -133,6 +133,8 @@ const translations = {
     // CounterScreen
     counter_row: 'Row Counter',
     counter_stitch: 'Stitch Counter',
+    counter_current_row: 'Current row',
+    counter_current_stitch: 'Current stitch',
     counter_rows: 'Rows',
     counter_stitches: 'Stitches',
     counter_remove: 'Remove',
@@ -156,6 +158,8 @@ const translations = {
     counter_end_session: 'End session',
     counter_end_session_confirm_title: 'End session?',
     counter_end_session_confirm_msg: 'Your current stitch and row counts will be saved to this session.',
+    session_bar_title: 'Session in progress',
+    session_bar_return: 'Return',
 
     session_history_title: 'Session history',
     session_history_button: 'Session history',
@@ -189,6 +193,10 @@ const translations = {
     projects_create_first: 'Create your first project',
     projects_new: 'New Project',
     projects_loading: 'Loading...',
+    projects_filter_title: 'Filter projects',
+    projects_filter_all: 'All',
+    projects_filter_empty: 'Nothing here',
+    projects_filter_empty_hint: 'No projects match this filter',
 
     // AnalyticsScreen
     analytics_title: 'Analytics Dashboard',
@@ -361,7 +369,7 @@ const translations = {
     profile_user_not_signed: 'Utilisateur non connecté',
     profile_sign_in: 'Se connecter',
     profile_projects: 'Projets',
-    profile_stitches: 'Points',
+    profile_ongoing: 'En cours',
     profile_completed: 'Terminés',
     profile_my_account: 'Mon compte',
     profile_edit_profile: 'Modifier le profil',
@@ -408,6 +416,8 @@ const translations = {
     // CounterScreen
     counter_row: 'Compteur de rangs',
     counter_stitch: 'Compteur de points',
+    counter_current_row: 'Rang actuel',
+    counter_current_stitch: 'Point actuel',
     counter_rows: 'Rangs',
     counter_stitches: 'Points',
     counter_remove: 'Retirer',
@@ -431,6 +441,8 @@ const translations = {
     counter_end_session: 'Terminer la session',
     counter_end_session_confirm_title: 'Terminer la session?',
     counter_end_session_confirm_msg: 'Les comptes de rangs et de points seront enregistrés pour cette session.',
+    session_bar_title: 'Session en cours',
+    session_bar_return: 'Revenir',
 
     session_history_title: 'Historique des sessions',
     session_history_button: 'Historique des sessions',
@@ -464,6 +476,10 @@ const translations = {
     projects_create_first: 'Créez votre premier projet',
     projects_new: 'Nouveau projet',
     projects_loading: 'Chargement...',
+    projects_filter_title: 'Filtrer les projets',
+    projects_filter_all: 'Tous',
+    projects_filter_empty: 'Rien ici',
+    projects_filter_empty_hint: 'Aucun projet pour ce filtre',
 
     // AnalyticsScreen
     analytics_title: 'Tableau de bord analytique',

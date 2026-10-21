@@ -63,31 +63,29 @@ export default function CounterScreen() {
   }, [currentSessionId, localStitches, localRows, bleConnected, connectedId]);
 
   useEffect(() => {
-    return navigation.addListener('beforeRemove', (e) => {
+    if (!currentSessionId) return;
+    useStore.getState().setActiveSession({
+      sessionId: currentSessionId,
+      type,
+      id,
+      name,
+      stitches: localStitches,
+      rows: localRows,
+    });
+  }, [currentSessionId, type, id, name, localStitches, localRows]);
+
+  useEffect(() => {
+    return navigation.addListener('beforeRemove', () => {
       if (skipAutoEndOnLeaveRef.current) {
         skipAutoEndOnLeaveRef.current = false;
         return;
       }
-      e.preventDefault();
-      (async () => {
-        try {
-          const { sessionId: sid, stitches, rows, bleConnected: ble, connectedId: cid } =
-            leaveRef.current;
-          if (sid) {
-            await databaseService.endSession(sid, stitches, rows);
-          }
-          if (ble && cid) {
-            await hookService.disconnect(cid);
-          }
-          await loadProjects();
-        } catch (err) {
-          console.error('CounterScreen leave cleanup:', err);
-        } finally {
-          navigation.dispatch(e.data.action);
-        }
-      })();
+      const { bleConnected: ble, connectedId: cid } = leaveRef.current;
+      if (ble && cid) {
+        hookService.disconnect(cid);
+      }
     });
-  }, [navigation, loadProjects]);
+  }, [navigation]);
 
   // Bluetooth useEffect
   React.useEffect(() => {
@@ -173,8 +171,15 @@ export default function CounterScreen() {
 
   const handleAddRow = async () => {
     const next = localRows + 1;
-    setLocalRows(next); setTempRows(next.toString());
-    await save({ rows: next });
+    setLocalRows(next);
+    setTempRows(next.toString());
+    setLocalStitches(0);
+    setTempStitches('0');
+    hookService.stitch_count = 0;
+    if (bleConnected && connectedId) {
+      await hookService.writeCountToDevice(connectedId, 0);
+    }
+    await save({ rows: next, stitches: 0 });
   };
   const handleRemoveRow = async () => {
     if (localRows === 0) return;
@@ -254,7 +259,7 @@ export default function CounterScreen() {
               ) : (
                 <>
                   <Text style={styles.countNumber}>{localRows}</Text>
-                  <Text style={styles.countLabel}>{t('counter_rows')}</Text>
+                  <Text style={styles.countLabel}>{t('counter_current_row')}</Text>
                   <Text style={styles.editHint}>{t('counter_tap_edit')}</Text>
                 </>
               )}
@@ -292,7 +297,7 @@ export default function CounterScreen() {
               ) : (
                 <>
                   <Text style={styles.countNumber}>{localStitches}</Text>
-                  <Text style={styles.countLabel}>{t('counter_stitches')}</Text>
+                  <Text style={styles.countLabel}>{t('counter_current_stitch')}</Text>
                   <Text style={styles.editHint}>{t('counter_tap_edit')}</Text>
                 </>
               )}
@@ -331,6 +336,7 @@ export default function CounterScreen() {
                           localRows
                         );
                         setCurrentSessionId(null);
+                        useStore.getState().clearActiveSession();
                         if (bleConnected && connectedId) {
                           await hookService.disconnect(connectedId);
                         }

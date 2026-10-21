@@ -10,12 +10,14 @@ import { useProjects } from '../contexts/ProjectContext';
 import PatternSection from '../components/PatternSection';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
-import databaseService from '../services/database/DatabaseService';
+import { openCountingSession } from '../lib/openCountingSession';
+import useStore from '../store/useStore';
 
 export default function SubprojectDetailScreen() {
   const navigation = useNavigation();
   const route = useRoute();
   const { t } = useLanguage();
+  const activeSession = useStore((state) => state.activeSession);
   const { getSubprojectById, updateSubproject } = useProjects();
 
   const subprojectId = route.params?.subprojectId;
@@ -87,6 +89,7 @@ export default function SubprojectDetailScreen() {
 
   if (!subproject) return null;
 
+  const hasProgress = (subproject.stitches || 0) > 0 || (subproject.rows || 0) > 0;
   const targetStitches = subproject.target_stitches || 0;
   const progress = targetStitches > 0
     ? Math.min(100, Math.round(((subproject.stitches || 0) / targetStitches) * 100))
@@ -106,33 +109,32 @@ export default function SubprojectDetailScreen() {
         <LanguageToggle />
       </View>
 
-      <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 40 }}>
+      <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 110 }}>
 
         {/* ── START SESSION ── */}
-        <TouchableOpacity
-          style={styles.startSessionButton}
-          onPress={async () => {
-            const sessionId = await databaseService.startSession(subproject.id);
-            if (sessionId == null) {
-              Alert.alert(t('error_title'), t('counter_start_session_error'));
-              return;
-            }
-            navigation.navigate('Counter', {
-              type: 'subproject',
-              id: subproject.id,
-              name: subproject.name,
-              stitches: subproject.stitches || 0,
-              rows: subproject.rows || 0,
-              sessionId,
-            });
-          }}
-        >
-          <MaterialCommunityIcons name="play-circle" size={26} color="#fff" />
-          <Text style={styles.startSessionText}>Start Session</Text>
-        </TouchableOpacity>
+        {!activeSession ? (
+          <TouchableOpacity
+            style={styles.startSessionButton}
+            onPress={async () => {
+              const result = await openCountingSession(navigation, {
+                type: 'subproject',
+                id: subproject.id,
+                name: subproject.name,
+                stitches: subproject.stitches || 0,
+                rows: subproject.rows || 0,
+              });
+              if (!result.success) {
+                Alert.alert(t('error_title'), t('counter_start_session_error'));
+              }
+            }}
+          >
+            <MaterialCommunityIcons name="play-circle" size={26} color="#fff" />
+            <Text style={styles.startSessionText}>Start Session</Text>
+          </TouchableOpacity>
+        ) : null}
 
         {/* ── PROGRESS BAR ── */}
-        {targetStitches > 0 && (
+        {hasProgress && targetStitches > 0 && (
           <View style={styles.progressCard}>
             <View style={styles.progressHeader}>
               <Text style={styles.progressLabel}>Progress</Text>
@@ -154,28 +156,34 @@ export default function SubprojectDetailScreen() {
         />
 
         {/* ── INFO CARD ── */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>{subproject.name}</Text>
-          {subproject.description ? (
-            <Text style={styles.cardDesc}>{subproject.description}</Text>
-          ) : null}
-          <View style={styles.statsRow}>
-            <View style={styles.statBox}>
-              <Text style={styles.statNumber}>{subproject.stitches || 0}</Text>
-              <Text style={styles.statLabel}>Stitches</Text>
-            </View>
-            <View style={styles.statBox}>
-              <Text style={styles.statNumber}>{subproject.rows || 0}</Text>
-              <Text style={styles.statLabel}>Rows</Text>
-            </View>
+        {(hasProgress || subproject.description || subproject.notes) ? (
+          <View style={styles.card}>
+            {hasProgress ? (
+              <Text style={styles.cardTitle}>Progress</Text>
+            ) : null}
+            {subproject.description ? (
+              <Text style={styles.cardDesc}>{subproject.description}</Text>
+            ) : null}
+            {hasProgress ? (
+              <View style={styles.statsRow}>
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{subproject.stitches || 0}</Text>
+                  <Text style={styles.statLabel}>Stitch</Text>
+                </View>
+                <View style={styles.statBox}>
+                  <Text style={styles.statNumber}>{subproject.rows || 0}</Text>
+                  <Text style={styles.statLabel}>Row</Text>
+                </View>
+              </View>
+            ) : null}
+            {subproject.notes ? (
+              <View style={styles.notesSection}>
+                <Text style={styles.notesLabel}>Notes</Text>
+                <Text style={styles.notesText}>{subproject.notes}</Text>
+              </View>
+            ) : null}
           </View>
-          {subproject.notes ? (
-            <View style={styles.notesSection}>
-              <Text style={styles.notesLabel}>Notes</Text>
-              <Text style={styles.notesText}>{subproject.notes}</Text>
-            </View>
-          ) : null}
-        </View>
+        ) : null}
 
       </ScrollView>
     </SafeAreaView>
