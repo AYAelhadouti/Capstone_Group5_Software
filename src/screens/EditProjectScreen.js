@@ -157,7 +157,7 @@ export default function EditProjectScreen() {
               const result = await deleteProject(projectId);
               if (result.success) {
                 Alert.alert('✓', t('edit_project_delete_success'), [
-                  { text: 'OK', onPress: () => navigation.navigate('Projects') }
+                  { text: 'OK', onPress: () => navigation.navigate('Main', { screen: 'Projects' }) }
                 ]);
               } else {
                 Alert.alert(t('register_error_title'), result.message || (language === 'fr' ? 'Impossible de supprimer' : 'Unable to delete project'));
@@ -202,14 +202,16 @@ export default function EditProjectScreen() {
               <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
             </TouchableOpacity>
             <Text style={styles.title}>{t('edit_project_title')}</Text>
-            <LanguageToggle />
-            <TouchableOpacity 
-              style={styles.deleteButton}
-              onPress={handleDeleteProject}
-              disabled={isUpdating}
-            >
-              <MaterialCommunityIcons name="trash-can" size={22} color="#FF6B6B" />
-            </TouchableOpacity>
+            <View style={styles.headerRight}>
+              <LanguageToggle />
+              <TouchableOpacity
+                style={styles.deleteButton}
+                onPress={handleDeleteProject}
+                disabled={isUpdating}
+              >
+                <MaterialCommunityIcons name="trash-can" size={22} color="#FF6B6B" />
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* Formulaire */}
@@ -361,7 +363,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
@@ -371,9 +372,16 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   title: {
+    flex: 1,
     fontSize: 20,
     fontWeight: 'bold',
     color: '#333',
+    textAlign: 'center',
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   deleteButton: {
     padding: 8,

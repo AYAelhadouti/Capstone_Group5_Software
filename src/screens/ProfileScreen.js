@@ -415,9 +415,6 @@ export default function ProfileScreen({ navigation }) {
         {/* Footer */}
         <View style={styles.footer}>
           <Text style={styles.version}>{t('profile_version')}</Text>
-          <TouchableOpacity onPress={() => Alert.alert(t('profile_legal'), t('profile_feature_soon'))}>
-            <Text style={styles.legalLink}>{t('profile_legal')}</Text>
-          </TouchableOpacity>
         </View>
       </ScrollView>
 
@@ -551,7 +548,6 @@ const styles = StyleSheet.create({
   logoutText: { fontSize: 18, fontWeight: '600', color: '#F44336' },
   footer: { alignItems: 'center', padding: 20 },
   version: { color: '#999', fontSize: 12, marginBottom: 8 },
-  legalLink: { color: '#dc267f', fontSize: 12, textDecorationLine: 'underline' },
 
   // Modal
   modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },

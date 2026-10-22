@@ -12,7 +12,7 @@ import LanguageToggle from '../components/LanguageToggle';
 
 export default function HomeScreen({ navigation }) {
   const { currentUser } = useAuth();
-  const { projects, loadProjects, isLoading } = useProjects();
+  const { projects, loadProjects } = useProjects();
   const { t } = useLanguage();
   const [recentProjects, setRecentProjects] = useState([]);
 
@@ -69,31 +69,19 @@ export default function HomeScreen({ navigation }) {
             <>
               <Text style={styles.welcome}>{t('home_hello')}, {currentUser.name}!</Text>
 
-              <View style={styles.recentSection}>
-                <TouchableOpacity style={styles.recentHeader} onPress={() => navigation.navigate('Projects')} activeOpacity={0.8}>
-                  <View style={styles.recentTitleRow}>
-                    <MaterialCommunityIcons name="history" size={22} color="#dc267f" />
-                    <Text style={styles.recentTitle}>{t('home_recent_projects')}</Text>
-                  </View>
-                  <View style={styles.goToButton}>
-                    <Text style={styles.goToButtonText}>{t('home_view_all')}</Text>
-                    <MaterialCommunityIcons name="chevron-right" size={18} color="#fff" />
-                  </View>
-                </TouchableOpacity>
+              {recentProjects.length > 0 ? (
+                <View style={styles.recentSection}>
+                  <TouchableOpacity style={styles.recentHeader} onPress={() => navigation.navigate('Projects')} activeOpacity={0.8}>
+                    <View style={styles.recentTitleRow}>
+                      <MaterialCommunityIcons name="history" size={22} color="#dc267f" />
+                      <Text style={styles.recentTitle}>{t('home_recent_projects')}</Text>
+                    </View>
+                    <View style={styles.goToButton}>
+                      <Text style={styles.goToButtonText}>{t('home_view_all')}</Text>
+                      <MaterialCommunityIcons name="chevron-right" size={18} color="#fff" />
+                    </View>
+                  </TouchableOpacity>
 
-                {isLoading ? (
-                  <View style={styles.emptyState}>
-                    <Text style={styles.emptyText}>{t('home_loading')}</Text>
-                  </View>
-                ) : recentProjects.length === 0 ? (
-                  <View style={styles.emptyState}>
-                    <MaterialCommunityIcons name="folder-open-outline" size={40} color="#ccc" />
-                    <Text style={styles.emptyText}>{t('home_no_projects')}</Text>
-                    <TouchableOpacity onPress={() => navigation.navigate('CreateProject')}>
-                      <Text style={styles.emptyLink}>{t('home_create_first')}</Text>
-                    </TouchableOpacity>
-                  </View>
-                ) : (
                   <View style={styles.projectList}>
                     {recentProjects.map((project) => (
                       <TouchableOpacity
@@ -120,8 +108,8 @@ export default function HomeScreen({ navigation }) {
                       </TouchableOpacity>
                     ))}
                   </View>
-                )}
-              </View>
+                </View>
+              ) : null}
 
               <View style={styles.quickActions}>
                 <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('CreateProject')}>
@@ -192,9 +180,6 @@ const styles = StyleSheet.create({
   projectMeta: { flexDirection: 'row', alignItems: 'center' },
   statusDot: { width: 7, height: 7, borderRadius: 4, marginRight: 5 },
   projectStatus: { fontSize: 12, color: '#888' },
-  emptyState: { alignItems: 'center', paddingVertical: 24, backgroundColor: '#fff', borderRadius: 12 },
-  emptyText: { fontSize: 14, color: '#aaa', marginTop: 8 },
-  emptyLink: { fontSize: 14, color: '#dc267f', fontWeight: '600', marginTop: 8 },
   notLoggedIn: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 60 },
   notLoggedInTitle: { fontSize: 32, fontWeight: 'bold', color: '#333', marginTop: 20, marginBottom: 16 },
   notLoggedInText: { fontSize: 16, color: '#666', textAlign: 'center', marginBottom: 30, paddingHorizontal: 20, lineHeight: 24 },

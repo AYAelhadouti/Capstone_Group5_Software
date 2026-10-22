@@ -152,7 +152,7 @@ function AppNavigation() {
           <>
             <Stack.Screen name="Main" component={MainTabs} options={{ gestureEnabled: false }} />
             <Stack.Screen name="CreateProject" component={CreateProjectScreen} options={{ presentation: 'modal' }} />
-            <Stack.Screen name="EditProject" component={EditProjectScreen} options={{ presentation: 'modal' }} />
+            <Stack.Screen name="EditProject" component={EditProjectScreen} options={{ presentation: 'card' }} />
             <Stack.Screen name="ProjectDetail" component={ProjectDetailScreen} options={{ presentation: 'card' }} />
             <Stack.Screen name="CreateSubproject" component={CreateSubprojectScreen} options={{ presentation: 'modal' }} />
             <Stack.Screen name="SubprojectDetail" component={SubprojectDetailScreen} options={{ presentation: 'card' }} />

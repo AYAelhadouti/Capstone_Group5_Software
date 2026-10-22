@@ -2,7 +2,7 @@
 import React, { useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
-  TouchableOpacity, FlatList, Alert, Animated,
+  TouchableOpacity, Alert, Animated,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -116,8 +116,9 @@ export default function ProjectsScreen() {
     } catch { Alert.alert('Error', 'An error occurred during deletion'); }
   };
 
-  const renderProjectItem = ({ item }) => (
+  const renderProjectItem = (item) => (
     <ProjectItem
+      key={String(item.id)}
       item={item}
       t={t}
       language={language}
@@ -178,14 +179,9 @@ export default function ProjectsScreen() {
               )}
             </View>
           ) : (
-            <FlatList
-              data={filteredProjects}
-              renderItem={renderProjectItem}
-              keyExtractor={(item) => item.id}
-              scrollEnabled={false}
-              contentContainerStyle={styles.listContainer}
-              showsVerticalScrollIndicator={false}
-            />
+            <View style={styles.listContainer}>
+              {filteredProjects.map(renderProjectItem)}
+            </View>
           )}
         </View>
       </ScrollView>

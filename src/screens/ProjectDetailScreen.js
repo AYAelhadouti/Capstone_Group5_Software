@@ -280,20 +280,16 @@ export default function ProjectDetailScreen() {
         </View>
 
         {/* ── NOTES ── */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Notes</Text>
+        {project.notes?.trim() ? (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Notes</Text>
+            </View>
+            <View style={styles.notesCard}>
+              <Text style={styles.notesText}>{project.notes}</Text>
+            </View>
           </View>
-          <View style={styles.notesCard}>
-            {project.notes
-              ? <Text style={styles.notesText}>{project.notes}</Text>
-              : <>
-                  <Text style={styles.noDataText}>No notes yet</Text>
-                  <Text style={styles.hintText}>Add important notes about your project</Text>
-                </>
-            }
-          </View>
-        </View>
+        ) : null}
 
       </ScrollView>
     </SafeAreaView>
@@ -430,6 +426,4 @@ const styles = StyleSheet.create({
     shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 2,
   },
   notesText: { fontSize: 14, color: '#333', lineHeight: 20 },
-  noDataText: { fontSize: 16, color: '#999', marginBottom: 8, textAlign: 'center' },
-  hintText: { fontSize: 12, color: '#CCC', textAlign: 'center' },
 });
