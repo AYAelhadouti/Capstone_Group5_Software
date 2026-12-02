@@ -1,4 +1,3 @@
-// src/screens/EditProjectScreen.js
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -34,6 +33,8 @@ export default function EditProjectScreen() {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
+    targetStitches: '',
+    targetRows: '',
     patternUrl: '',
     notes: '',
     status: 'active'
@@ -45,24 +46,26 @@ export default function EditProjectScreen() {
         console.log('Chargement projet ID:', projectId);
         
         if (route.params?.projectData) {
-          // Données passées en paramètres
           const project = route.params.projectData;
           setInitialProjectData(project);
           setFormData({
             name: project.name || '',
             description: project.description || '',
+            targetStitches: project.targetStitches || project.target_stitches ? String(project.targetStitches || project.target_stitches) : '',
+            targetRows: project.targetRows || project.target_rows ? String(project.targetRows || project.target_rows) : '',
             patternUrl: project.patternUrl || project.pattern_url || '',
             notes: project.notes || '',
             status: project.status || 'active'
           });
         } else if (projectId) {
-          // Charger depuis la base de données
           const project = await getProjectById(projectId);
           if (project) {
             setInitialProjectData(project);
             setFormData({
               name: project.name || '',
               description: project.description || '',
+              targetStitches: project.targetStitches || project.target_stitches ? String(project.targetStitches || project.target_stitches) : '',
+              targetRows: project.targetRows || project.target_rows ? String(project.targetRows || project.target_rows) : '',
               patternUrl: project.patternUrl || project.pattern_url || '',
               notes: project.notes || '',
               status: project.status || 'active'
@@ -104,6 +107,8 @@ export default function EditProjectScreen() {
       const updates = {
         name: formData.name.trim(),
         description: formData.description.trim(),
+        targetStitches: formData.targetStitches ? parseInt(formData.targetStitches, 10) || null : null,
+        targetRows: formData.targetRows ? parseInt(formData.targetRows, 10) || null : null,
         patternUrl: formData.patternUrl.trim(),
         notes: formData.notes.trim(),
         status: formData.status
@@ -192,7 +197,6 @@ export default function EditProjectScreen() {
         style={styles.keyboardView}
       >
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity 
               style={styles.backButton}
@@ -214,9 +218,7 @@ export default function EditProjectScreen() {
             </View>
           </View>
 
-          {/* Formulaire */}
           <View style={styles.form}>
-            {/* Project name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Project name *</Text>
               <TextInput
@@ -228,7 +230,6 @@ export default function EditProjectScreen() {
               />
             </View>
 
-            {/* Description */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Description</Text>
               <TextInput
@@ -242,7 +243,31 @@ export default function EditProjectScreen() {
               />
             </View>
 
-            {/* Status */}
+            <View style={styles.row}>
+              <View style={[styles.inputGroup, styles.halfWidth]}>
+                <Text style={styles.label}>{t('edit_project_target_rows')}</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Ex: 50"
+                  keyboardType="numeric"
+                  value={formData.targetRows}
+                  onChangeText={(value) => handleInputChange('targetRows', value.replace(/[^0-9]/g, ''))}
+                  editable={!isUpdating}
+                />
+              </View>
+              <View style={[styles.inputGroup, styles.halfWidth]}>
+                <Text style={styles.label}>{t('edit_project_target_stitches')}</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Ex: 1000"
+                  keyboardType="numeric"
+                  value={formData.targetStitches}
+                  onChangeText={(value) => handleInputChange('targetStitches', value.replace(/[^0-9]/g, ''))}
+                  editable={!isUpdating}
+                />
+              </View>
+            </View>
+
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Project status</Text>
               <View style={styles.statusContainer}>
@@ -280,7 +305,6 @@ export default function EditProjectScreen() {
               </View>
             </View>
 
-            {/* Pattern link */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Pattern link (optional)</Text>
               <TextInput
@@ -292,7 +316,6 @@ export default function EditProjectScreen() {
               />
             </View>
 
-            {/* Notes */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Additional notes</Text>
               <TextInput
@@ -306,7 +329,6 @@ export default function EditProjectScreen() {
               />
             </View>
 
-            {/* Action buttons */}
             <View style={styles.actionButtons}>
               <TouchableOpacity 
                 style={[styles.cancelButton, isUpdating && styles.buttonDisabled]}
@@ -388,6 +410,14 @@ const styles = StyleSheet.create({
   },
   form: {
     padding: 20,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  halfWidth: {
+    flex: 1,
   },
   inputGroup: {
     marginBottom: 20,

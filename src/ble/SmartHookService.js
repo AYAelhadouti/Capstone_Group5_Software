@@ -24,7 +24,6 @@ class SmartHookService {
         this.handlerUpdate = null;
         this.onCountUpdate = null;
         this.connected = false;
-        /** Last connected device id (used when disconnect() is called with no argument). */
         this.connectedDeviceId = null;
 
         this.manager.onStateChange((state) => {
@@ -41,7 +40,6 @@ class SmartHookService {
     async unpause(peripheralId) {
         this.isPaused = false;
         this.sendPauseState();
-        // this.writeCountToDevice(peripheralId, this.stitch_count);
     }
 
     async sendPauseState() {

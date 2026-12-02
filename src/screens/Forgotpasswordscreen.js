@@ -1,4 +1,3 @@
-// src/screens/ForgotPasswordScreen.js
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
@@ -50,7 +49,6 @@ export default function ForgotPasswordScreen({ navigation }) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
 
-          {/* Back button */}
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()} disabled={isLoading}>
             <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
           </TouchableOpacity>
@@ -59,7 +57,6 @@ export default function ForgotPasswordScreen({ navigation }) {
           <Text style={styles.title}>Change Password</Text>
           <Text style={styles.subtitle}>Enter and confirm your new password.</Text>
 
-          {/* New password */}
           <View style={styles.inputRow}>
             <MaterialCommunityIcons name="lock" size={20} color="#999" style={styles.inputIcon} />
             <TextInput
@@ -76,7 +73,6 @@ export default function ForgotPasswordScreen({ navigation }) {
             </TouchableOpacity>
           </View>
 
-          {/* Confirm password */}
           <View style={styles.inputRow}>
             <MaterialCommunityIcons name="lock-check" size={20} color="#999" style={styles.inputIcon} />
             <TextInput

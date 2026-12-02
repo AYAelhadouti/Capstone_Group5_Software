@@ -1,13 +1,5 @@
-/**
- * Display times in US Eastern (EST/EDT). Matches Montreal/Toronto/New York wall clock.
- */
 export const APP_TIME_ZONE = 'America/New_York';
 
-/**
- * SQLite CURRENT_TIMESTAMP / datetime('now') are UTC but returned without a timezone.
- * `new Date('2026-04-10T02:00:00')` is parsed as *local* wall time, so a real 10pm Eastern
- * instant (stored as 02:00 UTC) shows as 2am. Treat naive "YYYY-MM-DD HH:mm:ss" as UTC.
- */
 export function parseSqliteUtcDate(value) {
   if (value == null || value === '') return null;
   const s = String(value).trim();
@@ -39,7 +31,6 @@ export function formatDateTimeEastern(value, language = 'en') {
   }).format(d);
 }
 
-/** Short numeric date (lists, cards). */
 export function formatDateEastern(value, language = 'en') {
   const d = parseFlexibleDate(value);
   if (!d) return null;
@@ -51,7 +42,6 @@ export function formatDateEastern(value, language = 'en') {
   }).format(d);
 }
 
-/** Long date (e.g. profile). */
 export function formatDateEasternLong(value, language = 'en') {
   const d = parseFlexibleDate(value);
   if (!d) return null;

@@ -1,4 +1,3 @@
-// src/screens/ProjectsScreen.js
 import React, { useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
@@ -129,7 +128,6 @@ export default function ProjectsScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
@@ -144,7 +142,6 @@ export default function ProjectsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Projects list */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>{t('projects_title')} ({filteredProjects.length})</Text>

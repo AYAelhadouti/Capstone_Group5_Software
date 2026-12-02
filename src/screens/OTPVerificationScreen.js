@@ -1,4 +1,3 @@
-// OTPVerificationScreen.js 
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
@@ -105,7 +104,6 @@ export default function OTPVerificationScreen({ navigation, route }) {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        {/* Language toggle */}
         <View style={styles.langRow}><LanguageToggle /></View>
 
         <View style={styles.content}>

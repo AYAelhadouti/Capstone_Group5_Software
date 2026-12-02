@@ -10,6 +10,8 @@ import {
   Alert,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import useEventStore from '../analytics/eventStore';
+import { useRemoteRefresh } from '../services/AutoBackup';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
@@ -69,6 +71,7 @@ export default function SessionHistoryScreen() {
       load();
     }, [load])
   );
+  useRemoteRefresh(() => load());
 
   const onDelete = (row) => {
     Alert.alert(t('session_delete_title'), t('session_delete_msg'), [
@@ -79,6 +82,7 @@ export default function SessionHistoryScreen() {
         onPress: async () => {
           try {
             await databaseService.deleteSession(row.id);
+            useEventStore.getState().forgetSession(row.id);
             await load();
           } catch (e) {
             console.error('SessionHistory delete:', e);

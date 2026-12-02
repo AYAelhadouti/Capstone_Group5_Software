@@ -1,7 +1,3 @@
-/**
- * Session history UI: load list, empty state, delete confirmation.
- */
-
 import React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 import { Text, Alert, TouchableOpacity } from 'react-native';

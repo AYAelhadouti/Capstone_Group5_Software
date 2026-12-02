@@ -109,7 +109,6 @@ export default function CreateProjectScreen({ navigation }) {
         style={styles.keyboardView}
       >
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity 
               style={styles.backButton}
@@ -122,9 +121,7 @@ export default function CreateProjectScreen({ navigation }) {
             <LanguageToggle />
           </View>
 
-          {/* Formulaire */}
           <View style={styles.form}>
-            {/* Project name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>{t('create_project_name_label')}</Text>
               <TextInput
@@ -136,7 +133,6 @@ export default function CreateProjectScreen({ navigation }) {
               />
             </View>
 
-            {/* Description */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>{t('create_project_desc_label')}</Text>
               <TextInput
@@ -150,7 +146,6 @@ export default function CreateProjectScreen({ navigation }) {
               />
             </View>
 
-            {/* Notes */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>{t('create_project_notes_label')}</Text>
               <TextInput
@@ -164,7 +159,6 @@ export default function CreateProjectScreen({ navigation }) {
               />
             </View>
 
-            {/* Bouton de création */}
             <TouchableOpacity 
               style={[
                 styles.createButton, 
@@ -187,7 +181,6 @@ export default function CreateProjectScreen({ navigation }) {
             </TouchableOpacity>
           </View>
 
-          {/* Project examples */}
           <View style={styles.examples}>
             <Text style={styles.examplesTitle}>{t('create_project_ideas')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>

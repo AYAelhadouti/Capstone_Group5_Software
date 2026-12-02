@@ -1,4 +1,3 @@
-// src/screens/PatternScreen.js
 import React from 'react';
 import {
   View, Text, StyleSheet, ScrollView, SafeAreaView,
@@ -28,20 +27,17 @@ export default function PatternScreen() {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
-      {/* Top bar with language toggle */}
       <View style={styles.topBar}>
         <Text style={styles.topBarTitle}>{t('pattern_title')}</Text>
         <LanguageToggle />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Debug: Export DB */}
         <TouchableOpacity style={styles.debugButton} onPress={shareDb}>
           <MaterialCommunityIcons name="database-export" size={18} color="#fff" />
           <Text style={styles.debugButtonText}>Export SQLite Database</Text>
         </TouchableOpacity>
 
-        {/* Current Stats */}
         <View style={styles.statsCard}>
           <View style={styles.statRow}>
             <View style={styles.stat}>
@@ -55,7 +51,6 @@ export default function PatternScreen() {
           </View>
         </View>
 
-        {/* Pattern Chart */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Pattern Chart</Text>
           <View style={styles.chartContainer}>
@@ -69,7 +64,6 @@ export default function PatternScreen() {
           <Text style={styles.chartNote}>SC = Single Crochet, DC = Double Crochet</Text>
         </View>
 
-        {/* Notes */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Notes</Text>
           <View style={styles.notesContainer}><MaterialCommunityIcons name="note-text" size={24} color="#dc267f" /><Text style={styles.notesText}>Using chunky yarn with 6mm hook</Text></View>
@@ -77,7 +71,6 @@ export default function PatternScreen() {
           <View style={styles.notesContainer}><MaterialCommunityIcons name="ruler" size={24} color="#dc267f" /><Text style={styles.notesText}>Target size: 40x60 inches</Text></View>
         </View>
 
-        {/* Instructions */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Instructions</Text>
           {['Chain 100 stitches','Single crochet in each chain','Repeat for 12 rows','Fasten off and weave ends'].map((step, i) => (

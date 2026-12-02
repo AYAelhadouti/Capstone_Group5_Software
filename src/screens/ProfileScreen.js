@@ -1,5 +1,4 @@
-// src/screens/ProfileScreen.js
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
   SafeAreaView, StatusBar, Alert, Linking, Modal,
@@ -15,21 +14,21 @@ import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
 import { formatDateEasternLong, formatDateTimeEastern } from '../lib/easternTime';
 import * as Sharing from 'expo-sharing';
-import { useFocusEffect } from '@react-navigation/native';
-import { backupUserData, fetchBackupInfo, restoreUserData } from '../services/BackupService';
+import { restoreUserData } from '../services/BackupService';
+import autoBackup, { useBackupStatus } from '../services/AutoBackup';
+import BackupStatus from '../components/BackupStatus';
 
 export default function ProfileScreen({ navigation }) {
   const { currentUser, logout, updateProfile } = useAuth();
   const { projects, loadProjects } = useProjects();
   const { t, language } = useLanguage();
 
-  // Edit modal state
   const [editVisible, setEditVisible] = useState(false);
   const [editName, setEditName] = useState('');
   const [editAvatar, setEditAvatar] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [backupBusy, setBackupBusy] = useState(null);
-  const [lastBackupAt, setLastBackupAt] = useState(null);
+  const lastBackupAt = useBackupStatus((s) => s.lastBackupAt);
 
   const openEditModal = () => {
     setEditName(currentUser?.name || '');
@@ -142,18 +141,6 @@ export default function ProfileScreen({ navigation }) {
     Linking.openURL('mailto:elhadoutiiaya@gmail.com');
   };
 
-  const refreshBackupInfo = useCallback(async () => {
-    if (!currentUser?.id) return;
-    const info = await fetchBackupInfo(currentUser.id);
-    setLastBackupAt(info.updatedAt || null);
-  }, [currentUser?.id]);
-
-  useFocusEffect(
-    useCallback(() => {
-      refreshBackupInfo();
-    }, [refreshBackupInfo])
-  );
-
   const handleBackup = () => {
     Alert.alert(t('profile_backup_confirm_title'), t('profile_backup_confirm'), [
       { text: t('profile_cancel'), style: 'cancel' },
@@ -163,9 +150,8 @@ export default function ProfileScreen({ navigation }) {
           if (!currentUser?.id) return;
           setBackupBusy('backup');
           try {
-            const result = await backupUserData(currentUser.id);
+            const result = await autoBackup.backupNow();
             if (result.success) {
-              setLastBackupAt(result.updatedAt);
               Alert.alert(t('profile_backup'), t('profile_backup_done'));
             } else {
               Alert.alert('Error', result.message);
@@ -194,6 +180,7 @@ export default function ProfileScreen({ navigation }) {
             if (result.empty) {
               Alert.alert(t('profile_restore'), t('profile_restore_empty'));
             } else if (result.success) {
+              autoBackup.markRestored(result.updatedAt);
               await loadProjects();
               Alert.alert(t('profile_restore'), t('profile_restore_done'));
             } else {
@@ -267,13 +254,11 @@ export default function ProfileScreen({ navigation }) {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
 
-      {/* Language toggle */}
       <View style={styles.topBar}>
         <LanguageToggle />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Profile header */}
         <View style={styles.profileHeader}>
           <View style={styles.avatarContainer}>
             {avatarUri ? (
@@ -307,7 +292,6 @@ export default function ProfileScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Account */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('profile_my_account')}</Text>
           <TouchableOpacity style={styles.menuItem} onPress={openEditModal}>
@@ -322,7 +306,6 @@ export default function ProfileScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Projects */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('profile_my_projects')}</Text>
           <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Projects')}>
@@ -337,7 +320,6 @@ export default function ProfileScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Account info */}
         <View style={styles.accountInfo}>
           <Text style={styles.infoTitle}>{t('profile_account_info')}</Text>
           <View style={styles.infoRow}>
@@ -353,7 +335,6 @@ export default function ProfileScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Help */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>{t('profile_help')}</Text>
           <TouchableOpacity style={styles.menuItem} onPress={handleContactUs}>
@@ -371,6 +352,7 @@ export default function ProfileScreen({ navigation }) {
               ? formatDateTimeEastern(lastBackupAt, language)
               : t('profile_no_backup_yet')}
           </Text>
+          <BackupStatus style={{ paddingHorizontal: 0, marginBottom: 4 }} />
           <Text style={styles.backupHint}>{t('profile_backup_hint')}</Text>
           <TouchableOpacity
             style={styles.backupButton}
@@ -406,19 +388,16 @@ export default function ProfileScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Logout */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
           <MaterialCommunityIcons name="logout" size={24} color="#F44336" />
           <Text style={styles.logoutText}>{t('profile_sign_out')}</Text>
         </TouchableOpacity>
 
-        {/* Footer */}
         <View style={styles.footer}>
           <Text style={styles.version}>{t('profile_version')}</Text>
         </View>
       </ScrollView>
 
-      {/* ── Edit Profile Modal ── */}
       <Modal
         visible={editVisible}
         animationType="slide"
@@ -430,7 +409,6 @@ export default function ProfileScreen({ navigation }) {
           style={styles.modalOverlay}
         >
           <View style={styles.modalSheet}>
-            {/* Modal header */}
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t('profile_edit_profile')}</Text>
               <TouchableOpacity onPress={() => setEditVisible(false)} disabled={isSaving}>
@@ -438,7 +416,6 @@ export default function ProfileScreen({ navigation }) {
               </TouchableOpacity>
             </View>
 
-            {/* Avatar picker */}
             <TouchableOpacity style={styles.modalAvatarWrapper} onPress={handlePhotoOptions} disabled={isSaving}>
               {editAvatar ? (
                 <Image source={{ uri: editAvatar }} style={styles.modalAvatarImage} />
@@ -453,7 +430,6 @@ export default function ProfileScreen({ navigation }) {
             </TouchableOpacity>
             <Text style={styles.modalAvatarHint}>Tap to change photo</Text>
 
-            {/* Name input */}
             <View style={styles.modalInputGroup}>
               <Text style={styles.modalLabel}>Display Name</Text>
               <View style={styles.modalInputRow}>
@@ -470,7 +446,6 @@ export default function ProfileScreen({ navigation }) {
               </View>
             </View>
 
-            {/* Save button */}
             <TouchableOpacity
               style={[styles.modalSaveButton, isSaving && styles.modalSaveButtonDisabled]}
               onPress={handleSaveProfile}
@@ -486,7 +461,6 @@ export default function ProfileScreen({ navigation }) {
               )}
             </TouchableOpacity>
 
-            {/* Cancel */}
             <TouchableOpacity
               style={styles.modalCancelButton}
               onPress={() => setEditVisible(false)}
@@ -510,7 +484,6 @@ const styles = StyleSheet.create({
   loginButton: { backgroundColor: '#dc267f', paddingHorizontal: 32, paddingVertical: 12, borderRadius: 8 },
   loginButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
 
-  // Profile header
   profileHeader: { alignItems: 'center', backgroundColor: '#fff', borderRadius: 20, padding: 24, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
   avatarContainer: { position: 'relative', marginBottom: 16 },
   avatarImage: { width: 100, height: 100, borderRadius: 50 },
@@ -524,7 +497,6 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 14, color: '#666', marginTop: 4 },
   statDivider: { width: 1, height: 40, backgroundColor: '#eee' },
 
-  // Sections
   section: { backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
   sectionTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginBottom: 16 },
   menuItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
@@ -549,7 +521,6 @@ const styles = StyleSheet.create({
   footer: { alignItems: 'center', padding: 20 },
   version: { color: '#999', fontSize: 12, marginBottom: 8 },
 
-  // Modal
   modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
   modalSheet: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },

@@ -1,4 +1,3 @@
-// src/components/PatternSection.js
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, TextInput,
@@ -54,8 +53,6 @@ const rowS = StyleSheet.create({
   deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#FEF2F2', borderRadius: 6, borderWidth: 1, borderColor: '#FECACA' },
   deleteText: { fontSize: 12, color: '#e15554', fontWeight: '600' },
 });
-
-// ─── Row Editor (Add or Edit) ─────────────────────────────────────────────────
 
 function RowEditor({ existingRow, nextRowNumber = 1, onSave, onClose }) {
   const isEditing = !!existingRow;
@@ -117,8 +114,6 @@ const editorS = StyleSheet.create({
   saveBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#dc267f', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
   saveText: { fontSize: 13, fontWeight: '600', color: '#fff' },
 });
-
-// ─── URL Input ────────────────────────────────────────────────────────────────
 
 function openPatternLink(url) {
   const trimmed = (url || '').trim();
@@ -182,8 +177,6 @@ const urlS = StyleSheet.create({
   openRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF0F6', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, borderWidth: 1, borderColor: '#F9A8D4' },
   urlText: { flex: 1, fontSize: 13, color: '#dc267f', fontWeight: '600' },
 });
-
-// ─── Main PatternSection ──────────────────────────────────────────────────────
 
 export default function PatternSection({ patternRows = [], onSaveRows, patternUrl = '', onSavePatternUrl }) {
   const [rows, setRows] = useState(patternRows);

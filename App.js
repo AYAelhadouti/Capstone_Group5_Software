@@ -7,10 +7,11 @@ import { View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'rea
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { ProjectProvider } from './src/contexts/ProjectContext';
 import { LanguageProvider, useLanguage } from './src/contexts/LanguageContext';
+import { PaperProvider } from 'react-native-paper';
+import paperTheme from './src/theme/paperTheme';
 import useStore from './src/store/useStore';
 import './src/lib/polyfills';
 
-// Screen imports
 import LoginScreen from './src/screens/LoginScreen';
 import RegisterScreen from './src/screens/RegisterScreen';
 import OTPVerificationScreen from './src/screens/OTPVerificationScreen';
@@ -25,7 +26,7 @@ import CreateSubprojectScreen from './src/screens/Createsubprojectscreen';
 import SubprojectDetailScreen from './src/screens/Subprojectdetailscreen';
 import CounterScreen from './src/screens/CounterScreen';
 import SessionHistoryScreen from './src/screens/SessionHistoryScreen';
-import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
+import ForgotPasswordScreen from './src/screens/Forgotpasswordscreen';
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -100,6 +101,7 @@ function ActiveSessionBar({ routeName }) {
           stitches: activeSession.stitches || 0,
           rows: activeSession.rows || 0,
           sessionId: activeSession.sessionId,
+          ...(activeSession.projectId != null ? { projectId: activeSession.projectId } : {}),
         });
       }}
     >
@@ -170,6 +172,7 @@ function AppNavigation() {
 
 export default function App() {
   return (
+    <PaperProvider theme={paperTheme}>
     <LanguageProvider>
       <AuthProvider>
         <ProjectProvider>
@@ -177,6 +180,7 @@ export default function App() {
         </ProjectProvider>
       </AuthProvider>
     </LanguageProvider>
+    </PaperProvider>
   );
 }
 

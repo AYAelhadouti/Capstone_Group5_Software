@@ -1,4 +1,3 @@
-// src/screens/CreateSubprojectScreen.js
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
@@ -55,7 +54,6 @@ export default function CreateSubprojectScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
@@ -102,7 +100,6 @@ export default function CreateSubprojectScreen() {
         </View>
       </ScrollView>
 
-      {/* Save button */}
       <View style={styles.footer}>
         <TouchableOpacity
           style={[styles.saveButton, isSaving && styles.saveButtonDisabled]}

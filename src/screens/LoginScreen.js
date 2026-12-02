@@ -1,4 +1,3 @@
-// src/screens/LoginScreen.js
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
@@ -101,19 +100,16 @@ export default function LoginScreen({ navigation }) {
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          {/* Language toggle top-right */}
           <View style={styles.langRow}>
             <LanguageToggle />
           </View>
 
-          {/* Logo/Header */}
           <View style={styles.header}>
             <Image source={Mainlogo} style={styles.logoImage} resizeMode="contain" />
             <Text style={styles.title}>{t('login_title')}</Text>
             <Text style={styles.subtitle}>{t('login_subtitle')}</Text>
           </View>
 
-          {/* Login form */}
           <View style={styles.form}>
             <Text style={styles.formTitle}>{t('login_form_title')}</Text>
 

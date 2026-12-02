@@ -1,4 +1,3 @@
-// src/screens/ProjectDetailScreen.js
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
@@ -6,6 +5,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
+import { useRemoteRefresh, isFetchingFromCloud } from '../services/AutoBackup';
 import { useProjects } from '../contexts/ProjectContext';
 import PatternSection from '../components/PatternSection';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -31,10 +31,9 @@ export default function ProjectDetailScreen() {
 
   const projectId = route.params?.project?.id || route.params?.projectId;
 
-  // ─── Loaders ───────────────────────────────────────────────────────────────
-
   const loadProject = async () => {
     setIsLoading(true);
+    let waiting = false;
     try {
       if (!projectId) { Alert.alert('Error', 'Project ID missing'); navigation.goBack(); return; }
       const found = await getProjectById(projectId);
@@ -42,13 +41,15 @@ export default function ProjectDetailScreen() {
         setProject(found);
         try { setPatternRows(JSON.parse(found.pattern_rows || '[]')); }
         catch { setPatternRows([]); }
+      } else if (isFetchingFromCloud()) {
+        waiting = true;
       } else {
         Alert.alert('Error', 'Project not found'); navigation.goBack();
       }
     } catch (e) {
       Alert.alert('Error', 'Unable to load project');
     } finally {
-      setIsLoading(false);
+      if (!waiting) setIsLoading(false);
     }
   };
 
@@ -64,8 +65,7 @@ export default function ProjectDetailScreen() {
 
   useEffect(() => { loadProject(); }, [projectId]);
   useFocusEffect(useCallback(() => { loadProject(); loadSubprojects(); }, [projectId]));
-
-  // ─── Pattern rows ──────────────────────────────────────────────────────────
+  useRemoteRefresh(() => { loadProject(); loadSubprojects(); });
 
   const handleSavePatternRows = async (rows) => {
     setPatternRows(rows);
@@ -80,8 +80,6 @@ export default function ProjectDetailScreen() {
     setProject((prev) => (prev ? { ...prev, pattern_url: url } : prev));
   };
 
-  // ─── Subproject delete ─────────────────────────────────────────────────────
-
   const handleDeleteSubproject = (sub) => {
     Alert.alert('Delete Part', `Delete "${sub.name}"?`, [
       { text: 'Cancel', style: 'cancel' },
@@ -94,8 +92,6 @@ export default function ProjectDetailScreen() {
       }
     ]);
   };
-
-  // ─── Loading / error states ────────────────────────────────────────────────
 
   if (isLoading) {
     return (
@@ -127,12 +123,9 @@ export default function ProjectDetailScreen() {
     ? formatDateEastern(project.created_at, language) || 'N/A'
     : 'N/A';
 
-  // ─── Render ────────────────────────────────────────────────────────────────
-
   return (
     <SafeAreaView style={styles.container}>
 
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
@@ -148,7 +141,6 @@ export default function ProjectDetailScreen() {
 
       <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 110 }}>
 
-        {/* ── START SESSION ── */}
         {!activeSession ? (
           <TouchableOpacity
             style={styles.startSessionButton}
@@ -183,7 +175,6 @@ export default function ProjectDetailScreen() {
           <Text style={styles.sessionHistoryButtonText}>{t('session_history_button')}</Text>
         </TouchableOpacity>
 
-        {/* ── PATTERN SECTION ── */}
         <PatternSection
           patternRows={patternRows}
           onSaveRows={handleSavePatternRows}
@@ -191,7 +182,6 @@ export default function ProjectDetailScreen() {
           onSavePatternUrl={handleSavePatternUrl}
         />
 
-        {/* ── PARTS / SUBPROJECTS ── */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>
@@ -253,7 +243,6 @@ export default function ProjectDetailScreen() {
           )}
         </View>
 
-        {/* ── MAIN INFO CARD ── */}
         <View style={styles.card}>
           {project.description ? (
             <View style={styles.descriptionSection}>
@@ -279,7 +268,6 @@ export default function ProjectDetailScreen() {
           ) : null}
         </View>
 
-        {/* ── NOTES ── */}
         {project.notes?.trim() ? (
           <View style={styles.section}>
             <View style={styles.sectionHeader}>

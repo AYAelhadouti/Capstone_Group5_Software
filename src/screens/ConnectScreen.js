@@ -1,4 +1,3 @@
-// src/screens/ConnectScreen.js
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { Card, Button, List, ActivityIndicator } from 'react-native-paper';
@@ -60,7 +59,6 @@ export default function ConnectScreen() {
 
   return (
     <ScrollView style={styles.container}>
-      {/* Language toggle */}
       <View style={styles.langRow}><LanguageToggle /></View>
 
       <Card style={styles.statusCard}>

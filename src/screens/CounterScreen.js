@@ -1,4 +1,3 @@
-// src/screens/CounterScreen.js
 import React, { useState, useEffect, useRef } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
@@ -13,11 +12,12 @@ import hookService from '../ble/SmartHookService';
 import databaseService from '../services/database/DatabaseService';
 import BatteryIndicator from '../components/BatteryIndicator';
 import useStore from '../store/useStore';
+import useEventStore, { sessionKey } from '../analytics/eventStore';
 
 export default function CounterScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const { updateProject, updateSubproject, loadProjects } = useProjects();
+  const { updateProject, updateSubproject, loadProjects, getSubprojectById } = useProjects();
   const { t } = useLanguage();
 
   const {
@@ -27,7 +27,16 @@ export default function CounterScreen() {
     stitches: initStitches,
     rows: initRows,
     sessionId: routeSessionId,
+    projectId: parentProjectId,
   } = route.params || {};
+
+  const [parentId, setParentId] = useState(type === 'project' ? id : parentProjectId);
+  useEffect(() => {
+    if (type === 'project' || parentId != null || id === undefined) return;
+    let cancelled = false;
+    getSubprojectById(id).then((sub) => { if (!cancelled && sub?.project_id != null) setParentId(sub.project_id); });
+    return () => { cancelled = true; };
+  }, [type, id, parentId]);
 
   const [localRows, setLocalRows] = useState(initRows || 0);
   const [localStitches, setLocalStitches] = useState(initStitches || 0);
@@ -40,8 +49,26 @@ export default function CounterScreen() {
   
   const [bleConnected, setBleConnected] = useState(false);
   const [bleConnecting, setBleConnecting] = useState(false);
-  const [connectedId, setConnectedId] = useState(null); //smart hook device id
+  const [connectedId, setConnectedId] = useState(null);
   const [currentSessionId, setCurrentSessionId] = useState(routeSessionId ?? null);
+
+  const eventTargetRef = useRef({});
+  eventTargetRef.current = {
+    projectId: type === 'project' ? id : parentId,
+    subprojectId: type === 'project' ? undefined : id,
+    sessionId: sessionKey(currentSessionId) || undefined,
+  };
+  const logStitch = (count, source = 'manual') => {
+    const target = eventTargetRef.current;
+    if (count && target.projectId != null) useEventStore.getState().recordStitch({ ...target, count, source });
+  };
+  const logRow = (count, source = 'manual') => {
+    const target = eventTargetRef.current;
+    if (count && target.projectId != null) useEventStore.getState().recordRow({ ...target, count, source });
+  };
+  const stitchesRef = useRef(initStitches || 0);
+  const logStitchRef = useRef(logStitch);
+  logStitchRef.current = logStitch;
 
   const leaveRef = useRef({
     sessionId: null,
@@ -71,8 +98,11 @@ export default function CounterScreen() {
       name,
       stitches: localStitches,
       rows: localRows,
+      ...(type !== 'project' && parentId != null ? { projectId: parentId } : {}),
     });
-  }, [currentSessionId, type, id, name, localStitches, localRows]);
+  }, [currentSessionId, type, id, name, localStitches, localRows, parentId]);
+
+  useEffect(() => { stitchesRef.current = localStitches; }, [localStitches]);
 
   useEffect(() => {
     return navigation.addListener('beforeRemove', () => {
@@ -87,32 +117,31 @@ export default function CounterScreen() {
     });
   }, [navigation]);
 
-  // Bluetooth useEffect
   React.useEffect(() => {
 
-    // setting up listeners -> when new count sent, update the screen
     hookService.setupListeners((newCount) => {
+      const delta = newCount - stitchesRef.current;
+      stitchesRef.current = newCount;
+      logStitchRef.current(delta, 'device');
       setLocalStitches(newCount);
       setTempStitches(newCount.toString());
       
-      // JELLY: idk if this will work, but you can replace this and save to database here
       save({ stitches: newCount });
     });
 
     return () => {
-      // Clean up listener when user leaves the screen
       if (hookService.handlerUpdate) {
         hookService.handlerUpdate.remove();
       }
     };
   }, []);
 
-  //TODO: call this handler in onPress for bluetooth button
   const handleBLEConnection = async () => {
     if (bleConnected) {
         console.log("trying to disconnect");
 
         await hookService.disconnect(connectedId);
+        useEventStore.getState().endSession(eventTargetRef.current.projectId);
         setBleConnected(false);
         setConnectedId(null);
     } else {
@@ -120,7 +149,6 @@ export default function CounterScreen() {
         try {
             console.log("trying to connect");
 
-            // find and connect to hook
             const id = await hookService.findAndConnect();
             if (!id) throw new Error("No device ID returned from findAndConnect");
             setConnectedId(id);
@@ -142,9 +170,8 @@ export default function CounterScreen() {
     }
 };
 
-  //TODO: call this handler in onPress for pause button
   const handleTogglePause = () => {
-    const nextPauseState = !isPaused; // toggle pause
+    const nextPauseState = !isPaused;
     setIsPaused(nextPauseState);
     
     if (nextPauseState) {
@@ -171,8 +198,10 @@ export default function CounterScreen() {
 
   const handleAddRow = async () => {
     const next = localRows + 1;
+    logRow(1);
     setLocalRows(next);
     setTempRows(next.toString());
+    stitchesRef.current = 0;
     setLocalStitches(0);
     setTempStitches('0');
     hookService.stitch_count = 0;
@@ -184,28 +213,33 @@ export default function CounterScreen() {
   const handleRemoveRow = async () => {
     if (localRows === 0) return;
     const next = localRows - 1;
-    setLocalRows(next); setTempRows(next.toString());
+    setLocalRows(next); setTempRows(next.toString()); logRow(-1);
     await save({ rows: next });
   };
   const handleSaveRows = async () => {
     const val = parseInt(tempRows) || 0;
+    logRow(val - localRows, 'edit');
     setLocalRows(val); setIsEditingRows(false);
     await save({ rows: val });
   };
 
   const handleAddStitch = async () => {
     const next = localStitches + 1;
-    setLocalStitches(next); setTempStitches(next.toString());
+    stitchesRef.current = next;
+    setLocalStitches(next); setTempStitches(next.toString()); logStitch(1);
     await save({ stitches: next });
   };
   const handleRemoveStitch = async () => {
     if (localStitches === 0) return;
     const next = localStitches - 1;
-    setLocalStitches(next); setTempStitches(next.toString());
+    stitchesRef.current = next;
+    setLocalStitches(next); setTempStitches(next.toString()); logStitch(-1);
     await save({ stitches: next });
   };
   const handleSaveStitches = async () => {
     const val = parseInt(tempStitches) || 0;
+    logStitch(val - localStitches, 'edit');
+    stitchesRef.current = val;
     setLocalStitches(val); setIsEditingStitches(false);
     await save({ stitches: val });
   };
@@ -234,7 +268,6 @@ export default function CounterScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-        {/* ROW COUNTER */}
         <View style={styles.counterCard}>
           <Text style={styles.counterTitle}>{t('counter_row')}</Text>
           <View style={styles.counterRow}>
@@ -272,7 +305,6 @@ export default function CounterScreen() {
           </View>
         </View>
 
-        {/* STITCH COUNTER */}
         <View style={styles.counterCard}>
           <Text style={styles.counterTitle}>{t('counter_stitch')}</Text>
           <View style={styles.counterRow}>
@@ -337,6 +369,7 @@ export default function CounterScreen() {
                         );
                         setCurrentSessionId(null);
                         useStore.getState().clearActiveSession();
+                        useEventStore.getState().endSession(eventTargetRef.current.projectId);
                         if (bleConnected && connectedId) {
                           await hookService.disconnect(connectedId);
                         }
@@ -370,7 +403,6 @@ export default function CounterScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Pause / resume only when hook (Bluetooth) is connected */}
         {bleConnected ? (
           <View style={styles.pauseSection}>
             <View style={styles.pauseCard}>
@@ -392,7 +424,6 @@ export default function CounterScreen() {
           </View>
         ) : null}
 
-        {/* Pinned to bottom of screen (outside scroll) */}
         <View style={styles.bleFooter}>
           <View style={styles.bleCard}>
             <View style={styles.bleHeaderRow}>
@@ -463,7 +494,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEE', elevation: 2 },
   backButton: { padding: 8, width: 40 },
   headerTitle: { flex: 1, fontSize: 18, fontWeight: 'bold', color: '#333', textAlign: 'center' },
-  /** Match back button slot width for balance; let the pill size naturally (fixed width was squashing "FR"). */
   langToggle: { flexShrink: 0, minWidth: 40, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, paddingBottom: 24, flexGrow: 1 },
   sessionEndSection: {

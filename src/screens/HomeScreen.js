@@ -1,4 +1,3 @@
-// src/screens/HomeScreen.js 
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, StatusBar,
@@ -51,7 +50,6 @@ export default function HomeScreen({ navigation }) {
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#dc267f" />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>{t('home_title')}</Text>
           <View style={styles.headerRight}>

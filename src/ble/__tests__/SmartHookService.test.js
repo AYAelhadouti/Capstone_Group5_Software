@@ -1,8 +1,3 @@
-/**
- * Smart Hook BLE flow: mocked react-native-ble-plx (no radio).
- * Each test reloads the service module so the singleton picks up a fresh BleManager mock.
- */
-
 jest.mock('react-native-ble-plx', () => ({
   BleManager: jest.fn(),
 }));

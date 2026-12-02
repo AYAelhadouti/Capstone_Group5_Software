@@ -1,4 +1,3 @@
-// src/screens/SubprojectDetailScreen.js
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, ScrollView,
@@ -6,6 +5,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
+import { useRemoteRefresh, isFetchingFromCloud } from '../services/AutoBackup';
 import { useProjects } from '../contexts/ProjectContext';
 import PatternSection from '../components/PatternSection';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -26,10 +26,9 @@ export default function SubprojectDetailScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [patternRows, setPatternRows] = useState([]);
 
-  // ─── Load from DB ──────────────────────────────────────────────────────────
-
   const loadSubproject = async () => {
     setIsLoading(true);
+    let waiting = false;
     try {
       if (!subprojectId) {
         Alert.alert('Error', 'Subproject ID missing');
@@ -41,6 +40,8 @@ export default function SubprojectDetailScreen() {
         setSubproject(found);
         try { setPatternRows(JSON.parse(found.pattern_rows || '[]')); }
         catch { setPatternRows([]); }
+      } else if (isFetchingFromCloud()) {
+        waiting = true;
       } else {
         Alert.alert('Error', 'Subproject not found');
         navigation.goBack();
@@ -48,14 +49,13 @@ export default function SubprojectDetailScreen() {
     } catch (e) {
       Alert.alert('Error', 'Unable to load subproject');
     } finally {
-      setIsLoading(false);
+      if (!waiting) setIsLoading(false);
     }
   };
 
   useEffect(() => { loadSubproject(); }, [subprojectId]);
   useFocusEffect(useCallback(() => { loadSubproject(); }, [subprojectId]));
-
-  // ─── Save helper ───────────────────────────────────────────────────────────
+  useRemoteRefresh(() => loadSubproject());
 
   const save = async (updates) => {
     if (!subproject) return;
@@ -67,14 +67,10 @@ export default function SubprojectDetailScreen() {
     }
   };
 
-  // ─── Pattern rows ──────────────────────────────────────────────────────────
-
   const handleSavePatternRows = async (rows) => {
     setPatternRows(rows);
     await save({ patternRows: JSON.stringify(rows) });
   };
-
-  // ─── Loading / error states ────────────────────────────────────────────────
 
   if (isLoading) {
     return (
@@ -95,12 +91,9 @@ export default function SubprojectDetailScreen() {
     ? Math.min(100, Math.round(((subproject.stitches || 0) / targetStitches) * 100))
     : 0;
 
-  // ─── Render ────────────────────────────────────────────────────────────────
-
   return (
     <SafeAreaView style={styles.container}>
 
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
@@ -111,7 +104,6 @@ export default function SubprojectDetailScreen() {
 
       <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 110 }}>
 
-        {/* ── START SESSION ── */}
         {!activeSession ? (
           <TouchableOpacity
             style={styles.startSessionButton}
@@ -119,6 +111,7 @@ export default function SubprojectDetailScreen() {
               const result = await openCountingSession(navigation, {
                 type: 'subproject',
                 id: subproject.id,
+                projectId: subproject.project_id,
                 name: subproject.name,
                 stitches: subproject.stitches || 0,
                 rows: subproject.rows || 0,
@@ -133,7 +126,6 @@ export default function SubprojectDetailScreen() {
           </TouchableOpacity>
         ) : null}
 
-        {/* ── PROGRESS BAR ── */}
         {hasProgress && targetStitches > 0 && (
           <View style={styles.progressCard}>
             <View style={styles.progressHeader}>
@@ -149,13 +141,11 @@ export default function SubprojectDetailScreen() {
           </View>
         )}
 
-        {/* ── PATTERN SECTION ── */}
         <PatternSection
           patternRows={patternRows}
           onSaveRows={handleSavePatternRows}
         />
 
-        {/* ── INFO CARD ── */}
         {(hasProgress || subproject.description || subproject.notes) ? (
           <View style={styles.card}>
             {hasProgress ? (

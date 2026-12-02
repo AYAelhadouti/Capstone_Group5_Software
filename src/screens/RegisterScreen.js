@@ -1,4 +1,3 @@
-// src/screens/RegisterScreen.js 
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
@@ -125,7 +124,6 @@ export default function RegisterScreen({ navigation }) {
       <StatusBar barStyle="dark-content" backgroundColor="#fff" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} disabled={isLoading}>
               <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
@@ -135,7 +133,6 @@ export default function RegisterScreen({ navigation }) {
           </View>
 
           <View style={styles.form}>
-            {/* Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
                 {t('register_name_placeholder')} <Text style={styles.required}>*</Text>
@@ -157,7 +154,6 @@ export default function RegisterScreen({ navigation }) {
               {touchedFields.name && errors.name ? <Text style={styles.errorText}>{errors.name}</Text> : null}
             </View>
 
-            {/* Email */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Email <Text style={styles.required}>*</Text></Text>
               <View style={[styles.inputContainer, touchedFields.email && errors.email && styles.inputContainerError, touchedFields.email && isEmailValid && styles.inputContainerSuccess]}>
@@ -182,7 +178,6 @@ export default function RegisterScreen({ navigation }) {
                   : <Text style={styles.hintText}>Exemple: nom@domaine.com</Text>}
             </View>
 
-            {/* Password */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
                 {t('register_password_placeholder')} <Text style={styles.required}>*</Text>
@@ -209,7 +204,6 @@ export default function RegisterScreen({ navigation }) {
                   : <Text style={styles.hintText}>{t('register_error_password_short')}</Text>}
             </View>
 
-            {/* Confirm password */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
                 {t('register_confirm_placeholder')} <Text style={styles.required}>*</Text>
@@ -235,7 +229,6 @@ export default function RegisterScreen({ navigation }) {
                   : null}
             </View>
 
-            {/* Password strength */}
             {formData.password.length > 0 && (
               <View style={styles.passwordStrength}>
                 <View style={[styles.strengthBar, {
@@ -246,7 +239,6 @@ export default function RegisterScreen({ navigation }) {
               </View>
             )}
 
-            {/* Register button */}
             <TouchableOpacity
               style={[styles.registerButton, (!isFormValid() || isLoading) && styles.registerButtonDisabled]}
               onPress={handleRegister}
@@ -262,7 +254,6 @@ export default function RegisterScreen({ navigation }) {
               )}
             </TouchableOpacity>
 
-            {/* Login link */}
             <TouchableOpacity style={styles.loginLink} onPress={() => navigation.navigate('Login')} disabled={isLoading}>
               <Text style={styles.loginLinkText}>
                 {t('register_have_account')} <Text style={styles.loginLinkBold}>{t('register_sign_in')}</Text>
