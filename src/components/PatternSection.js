@@ -4,6 +4,8 @@ import {
   Alert, Linking,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Card } from './DashboardUI';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 
 function RowCard({ row, isActive, onPress, onDelete, onEdit }) {
   return (
@@ -24,11 +26,11 @@ function RowCard({ row, isActive, onPress, onDelete, onEdit }) {
       {isActive && (
         <View style={rowS.actions}>
           <TouchableOpacity style={rowS.editBtn} onPress={onEdit}>
-            <MaterialCommunityIcons name="pencil-outline" size={13} color="#4F46E5" />
+            <MaterialCommunityIcons name="pencil-outline" size={13} color={colors.info} />
             <Text style={rowS.editText}>Edit</Text>
           </TouchableOpacity>
           <TouchableOpacity style={rowS.deleteBtn} onPress={onDelete}>
-            <MaterialCommunityIcons name="trash-can-outline" size={13} color="#e15554" />
+            <MaterialCommunityIcons name="trash-can-outline" size={13} color={colors.danger} />
             <Text style={rowS.deleteText}>Remove</Text>
           </TouchableOpacity>
         </View>
@@ -38,20 +40,20 @@ function RowCard({ row, isActive, onPress, onDelete, onEdit }) {
 }
 
 const rowS = StyleSheet.create({
-  wrapper: { marginBottom: 8 },
-  card: { backgroundColor: '#FAFAFA', borderRadius: 12, borderWidth: 1, borderColor: '#E5E7EB', overflow: 'hidden', flexDirection: 'row', alignItems: 'stretch' },
-  cardActive: { borderColor: '#dc267f', backgroundColor: '#FFF0F6' },
-  badge: { width: 44, minHeight: 44, backgroundColor: '#F3F4F6', alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: '#E5E7EB', paddingVertical: 10 },
-  badgeActive: { backgroundColor: '#dc267f', borderRightColor: '#dc267f' },
-  badgeText: { fontSize: 11, fontWeight: '800', color: '#6B7280', letterSpacing: 0.5 },
-  badgeTextActive: { color: '#fff' },
+  wrapper: { marginBottom: spacing.sm },
+  card: { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', flexDirection: 'row', alignItems: 'stretch' },
+  cardActive: { borderColor: colors.primary, backgroundColor: colors.primarySofter },
+  badge: { width: 44, minHeight: 44, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center', borderRightWidth: 1, borderRightColor: colors.border, paddingVertical: 10 },
+  badgeActive: { backgroundColor: colors.primary, borderRightColor: colors.primary },
+  badgeText: { fontSize: 11, fontWeight: '800', color: colors.textMuted, letterSpacing: 0.5 },
+  badgeTextActive: { color: colors.onPrimary },
   body: { flex: 1, paddingHorizontal: 10, paddingVertical: 10, justifyContent: 'center' },
   rawText: { lineHeight: 16 },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 2 },
-  editBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#EEF2FF', borderRadius: 6, borderWidth: 1, borderColor: '#C7D2FE' },
-  editText: { fontSize: 12, color: '#4F46E5', fontWeight: '600' },
-  deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: '#FEF2F2', borderRadius: 6, borderWidth: 1, borderColor: '#FECACA' },
-  deleteText: { fontSize: 12, color: '#e15554', fontWeight: '600' },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: 2 },
+  editBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: colors.infoSoft, borderRadius: 6, borderWidth: 1, borderColor: colors.info },
+  editText: { fontSize: fontSize.caption, color: colors.info, fontWeight: '600' },
+  deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: colors.dangerSoft, borderRadius: 6, borderWidth: 1, borderColor: colors.danger },
+  deleteText: { fontSize: fontSize.caption, color: colors.danger, fontWeight: '600' },
 });
 
 function RowEditor({ existingRow, nextRowNumber = 1, onSave, onClose }) {
@@ -82,7 +84,7 @@ function RowEditor({ existingRow, nextRowNumber = 1, onSave, onClose }) {
             value={rowText}
             onChangeText={setRowText}
             placeholder="e.g. (INC, 1SC) x 6 (18)"
-            placeholderTextColor="#aaa"
+            placeholderTextColor={colors.textFaint}
             multiline
           />
         </View>
@@ -92,7 +94,7 @@ function RowEditor({ existingRow, nextRowNumber = 1, onSave, onClose }) {
           <Text style={editorS.cancelText}>Cancel</Text>
         </TouchableOpacity>
         <TouchableOpacity style={editorS.saveBtn} onPress={handleSave}>
-          <MaterialCommunityIcons name={isEditing ? 'content-save' : 'plus'} size={16} color="#fff" />
+          <MaterialCommunityIcons name={isEditing ? 'content-save' : 'plus'} size={16} color={colors.onPrimary} />
           <Text style={editorS.saveText}>{isEditing ? 'Save' : 'Add Row'}</Text>
         </TouchableOpacity>
       </View>
@@ -101,18 +103,18 @@ function RowEditor({ existingRow, nextRowNumber = 1, onSave, onClose }) {
 }
 
 const editorS = StyleSheet.create({
-  container: { backgroundColor: '#FFF', borderRadius: 12, padding: 16, borderWidth: 1, borderColor: '#E5E7EB', marginBottom: 12 },
-  title: { fontSize: 14, fontWeight: '700', color: '#333', marginBottom: 10 },
-  row: { flexDirection: 'row', gap: 8 },
+  container: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.lg, borderWidth: 1, borderColor: colors.border, marginBottom: spacing.md },
+  title: { fontSize: fontSize.body, fontWeight: '700', color: colors.text, marginBottom: 10 },
+  row: { flexDirection: 'row', gap: spacing.sm },
   rowTextField: { flex: 1 },
-  label: { fontSize: 11, fontWeight: '600', color: '#666', marginBottom: 4 },
-  input: { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 13, color: '#333', backgroundColor: '#FAFAFA' },
+  label: { fontSize: 11, fontWeight: '600', color: colors.textMuted, marginBottom: spacing.xs },
+  input: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: spacing.sm, fontSize: 13, color: colors.text, backgroundColor: colors.surfaceAlt },
   multiInput: { minHeight: 60, textAlignVertical: 'top' },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 12 },
-  cancelBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#D1D5DB' },
-  cancelText: { fontSize: 13, color: '#555' },
-  saveBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#dc267f', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
-  saveText: { fontSize: 13, fontWeight: '600', color: '#fff' },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: spacing.md },
+  cancelBtn: { paddingHorizontal: 14, paddingVertical: spacing.sm, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.borderStrong },
+  cancelText: { fontSize: 13, color: colors.textMuted },
+  saveBtn: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: spacing.sm, borderRadius: radius.sm },
+  saveText: { fontSize: 13, fontWeight: '600', color: colors.onPrimary },
 });
 
 function openPatternLink(url) {
@@ -134,7 +136,7 @@ function PatternLinkForm({ initialUrl, onSave, onClose }) {
         value={url}
         onChangeText={setUrl}
         placeholder="https://..."
-        placeholderTextColor="#aaa"
+        placeholderTextColor={colors.textFaint}
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="url"
@@ -162,20 +164,20 @@ function PatternLinkForm({ initialUrl, onSave, onClose }) {
 }
 
 const urlS = StyleSheet.create({
-  container: { marginBottom: 12 },
-  label: { fontSize: 13, fontWeight: '600', color: '#444', marginBottom: 6 },
-  input: { borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13, color: '#333', backgroundColor: '#FAFAFA' },
-  hint: { fontSize: 11, color: '#888', marginTop: 6, lineHeight: 16 },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8, marginTop: 10 },
-  cancelBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#D1D5DB' },
-  cancelText: { fontSize: 13, color: '#555' },
-  saveBtn: { backgroundColor: '#dc267f', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
-  saveBtnDisabled: { backgroundColor: '#F9A8D4' },
-  saveText: { fontSize: 13, fontWeight: '600', color: '#fff' },
-  removeBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#e15554' },
-  removeText: { fontSize: 13, fontWeight: '600', color: '#e15554' },
-  openRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFF0F6', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, borderWidth: 1, borderColor: '#F9A8D4' },
-  urlText: { flex: 1, fontSize: 13, color: '#dc267f', fontWeight: '600' },
+  container: { marginBottom: spacing.md },
+  label: { fontSize: 13, fontWeight: '600', color: colors.text, marginBottom: 6 },
+  input: { borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 10, paddingHorizontal: spacing.md, paddingVertical: 10, fontSize: 13, color: colors.text, backgroundColor: colors.surfaceAlt },
+  hint: { fontSize: 11, color: colors.textFaint, marginTop: 6, lineHeight: 16 },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: spacing.sm, marginTop: 10 },
+  cancelBtn: { paddingHorizontal: 14, paddingVertical: spacing.sm, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.borderStrong },
+  cancelText: { fontSize: 13, color: colors.textMuted },
+  saveBtn: { backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: spacing.sm, borderRadius: radius.sm },
+  saveBtnDisabled: { backgroundColor: colors.primaryLight },
+  saveText: { fontSize: 13, fontWeight: '600', color: colors.onPrimary },
+  removeBtn: { paddingHorizontal: 14, paddingVertical: spacing.sm, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.danger },
+  removeText: { fontSize: 13, fontWeight: '600', color: colors.danger },
+  openRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.primarySofter, borderRadius: 10, paddingHorizontal: spacing.md, paddingVertical: 10, marginBottom: spacing.md, borderWidth: 1, borderColor: colors.primaryLight },
+  urlText: { flex: 1, fontSize: 13, color: colors.primary, fontWeight: '600' },
 });
 
 export default function PatternSection({ patternRows = [], onSaveRows, patternUrl = '', onSavePatternUrl }) {
@@ -224,10 +226,10 @@ export default function PatternSection({ patternRows = [], onSaveRows, patternUr
   };
 
   return (
-    <View style={mainS.container}>
+    <Card style={mainS.container}>
       <View style={mainS.header}>
         <View style={mainS.headerLeft}>
-          <MaterialCommunityIcons name="book-open-variant" size={20} color="#dc267f" />
+          <MaterialCommunityIcons name="book-open-variant" size={20} color={colors.primary} />
           <Text style={mainS.headerTitle}>Pattern</Text>
           {rows.length > 0 && (
             <View style={mainS.countBadge}>
@@ -241,21 +243,21 @@ export default function PatternSection({ patternRows = [], onSaveRows, patternUr
               style={[mainS.headerBtn, showUrlInput && mainS.headerBtnActive]}
               onPress={() => { setShowUrlInput(v => !v); setShowAddRow(false); setEditingRow(null); }}
             >
-              <MaterialCommunityIcons name="link" size={16} color={showUrlInput ? '#fff' : '#dc267f'} />
+              <MaterialCommunityIcons name="link" size={16} color={showUrlInput ? colors.onPrimary : colors.primary} />
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity
             style={[mainS.headerBtn, showAddRow && mainS.headerBtnActive]}
             onPress={() => { setShowAddRow(v => !v); setShowUrlInput(false); setEditingRow(null); }}
           >
-            <MaterialCommunityIcons name="plus" size={16} color={showAddRow ? '#fff' : '#dc267f'} />
+            <MaterialCommunityIcons name="plus" size={16} color={showAddRow ? colors.onPrimary : colors.primary} />
           </TouchableOpacity>
         </View>
       </View>
 
       {!!patternUrl && !showUrlInput && (
         <TouchableOpacity style={urlS.openRow} onPress={() => openPatternLink(patternUrl)}>
-          <MaterialCommunityIcons name="open-in-new" size={18} color="#dc267f" />
+          <MaterialCommunityIcons name="open-in-new" size={18} color={colors.primary} />
           <Text style={urlS.urlText}>Written Pattern</Text>
         </TouchableOpacity>
       )}
@@ -286,7 +288,7 @@ export default function PatternSection({ patternRows = [], onSaveRows, patternUr
 
       {rows.length === 0 && !patternUrl.trim() ? (
         <View style={mainS.empty}>
-          <MaterialCommunityIcons name="book-open-outline" size={36} color="#ddd" />
+          <MaterialCommunityIcons name="book-open-outline" size={36} color={colors.borderStrong} />
           <Text style={mainS.emptyText}>No pattern rows yet</Text>
           <Text style={mainS.emptyHint}>Add rows manually, or save a pattern link to open later</Text>
         </View>
@@ -304,21 +306,21 @@ export default function PatternSection({ patternRows = [], onSaveRows, patternUr
           ))}
         </View>
       )}
-    </View>
+    </Card>
   );
 }
 
 const mainS = StyleSheet.create({
-  container: { backgroundColor: '#FFF', borderRadius: 12, padding: 16, marginBottom: 20, elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 4 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: '#333' },
-  countBadge: { backgroundColor: '#FCE7F3', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
-  countBadgeText: { fontSize: 11, fontWeight: '600', color: '#dc267f' },
+  container: { borderRadius: radius.md, marginBottom: spacing.xl },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  headerTitle: { fontSize: fontSize.bodyLg, fontWeight: '700', color: colors.text },
+  countBadge: { backgroundColor: colors.primarySoft, borderRadius: 10, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  countBadgeText: { fontSize: 11, fontWeight: '600', color: colors.primary },
   headerActions: { flexDirection: 'row', gap: 6 },
-  headerBtn: { width: 32, height: 32, borderRadius: 8, borderWidth: 1, borderColor: '#dc267f', alignItems: 'center', justifyContent: 'center' },
-  headerBtnActive: { backgroundColor: '#dc267f' },
-  empty: { alignItems: 'center', paddingVertical: 24 },
-  emptyText: { fontSize: 14, color: '#aaa', marginTop: 8, fontWeight: '600' },
-  emptyHint: { fontSize: 12, color: '#ccc', marginTop: 4 },
+  headerBtn: { width: 32, height: 32, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  headerBtnActive: { backgroundColor: colors.primary },
+  empty: { alignItems: 'center', paddingVertical: spacing.xxl },
+  emptyText: { fontSize: fontSize.body, color: colors.textFaint, marginTop: spacing.sm, fontWeight: '600' },
+  emptyHint: { fontSize: fontSize.caption, color: colors.borderStrong, marginTop: spacing.xs },
 });

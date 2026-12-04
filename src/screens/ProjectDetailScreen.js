@@ -9,10 +9,11 @@ import { useRemoteRefresh, isFetchingFromCloud } from '../services/AutoBackup';
 import { useProjects } from '../contexts/ProjectContext';
 import PatternSection from '../components/PatternSection';
 import { useLanguage } from '../contexts/LanguageContext';
-import LanguageToggle from '../components/LanguageToggle';
 import { formatDateEastern } from '../lib/easternTime';
 import { openCountingSession } from '../lib/openCountingSession';
 import useStore from '../store/useStore';
+import { Button, Card, EmptyState, LoadingState, ProgressBar, ScreenHeader, SectionTitle } from '../components/DashboardUI';
+import { colors, fontSize, spacing } from '../theme/tokens';
 
 export default function ProjectDetailScreen() {
   const navigation = useNavigation();
@@ -96,10 +97,7 @@ export default function ProjectDetailScreen() {
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#dc267f" />
-          <Text style={styles.loadingText}>Loading project...</Text>
-        </View>
+        <LoadingState label="Loading project..." />
       </SafeAreaView>
     );
   }
@@ -108,11 +106,9 @@ export default function ProjectDetailScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.errorContainer}>
-          <MaterialCommunityIcons name="alert-circle" size={60} color="#FF9800" />
+          <MaterialCommunityIcons name="alert-circle" size={60} color={colors.warning} />
           <Text style={styles.errorText}>Project not found</Text>
-          <TouchableOpacity style={styles.backButtonLarge} onPress={() => navigation.goBack()}>
-            <Text style={styles.backButtonText}>Back</Text>
-          </TouchableOpacity>
+          <Button label="Back" onPress={() => navigation.goBack()} />
         </View>
       </SafeAreaView>
     );
@@ -126,24 +122,23 @@ export default function ProjectDetailScreen() {
   return (
     <SafeAreaView style={styles.container}>
 
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>{project.name || 'Project name'}</Text>
-        <View style={styles.headerRight}>
+      <ScreenHeader
+        title={project.name || 'Project name'}
+        right={
           <TouchableOpacity style={styles.iconButton}
             onPress={() => navigation.navigate('EditProject', { projectId: project.id, projectData: project })}>
-            <MaterialCommunityIcons name="pencil" size={22} color="#dc267f" />
+            <MaterialCommunityIcons name="pencil" size={22} color={colors.primary} />
           </TouchableOpacity>
-        </View>
-      </View>
+        }
+      />
 
       <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 110 }}>
 
         {!activeSession ? (
-          <TouchableOpacity
-            style={styles.startSessionButton}
+          <Button
+            label="Start Session"
+            icon="play-circle"
+            style={styles.actionButton}
             onPress={async () => {
               const result = await openCountingSession(navigation, {
                 type: 'project',
@@ -156,24 +151,21 @@ export default function ProjectDetailScreen() {
                 Alert.alert(t('error_title'), t('counter_start_session_error'));
               }
             }}
-          >
-            <MaterialCommunityIcons name="play-circle" size={26} color="#fff" />
-            <Text style={styles.startSessionText}>Start Session</Text>
-          </TouchableOpacity>
+          />
         ) : null}
 
-        <TouchableOpacity
-          style={styles.sessionHistoryButton}
+        <Button
+          variant="secondary"
+          label={t('session_history_button')}
+          icon="history"
+          style={styles.actionButton}
           onPress={() =>
             navigation.navigate('SessionHistory', {
               projectId: project.id,
               projectName: project.name,
             })
           }
-        >
-          <MaterialCommunityIcons name="history" size={22} color="#dc267f" />
-          <Text style={styles.sessionHistoryButtonText}>{t('session_history_button')}</Text>
-        </TouchableOpacity>
+        />
 
         <PatternSection
           patternRows={patternRows}
@@ -183,26 +175,26 @@ export default function ProjectDetailScreen() {
         />
 
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>
-              Parts{subprojects.length > 0 ? ` (${subprojects.length})` : ''}
-            </Text>
-            <TouchableOpacity
-              style={styles.addPartButton}
-              onPress={() => navigation.navigate('CreateSubproject', { projectId: project.id, projectName: project.name })}>
-              <MaterialCommunityIcons name="plus" size={16} color="#fff" />
-              <Text style={styles.addPartButtonText}>Add Part</Text>
-            </TouchableOpacity>
-          </View>
+          <SectionTitle
+            title={`Parts${subprojects.length > 0 ? ` (${subprojects.length})` : ''}`}
+            right={
+              <TouchableOpacity
+                style={styles.addPartButton}
+                onPress={() => navigation.navigate('CreateSubproject', { projectId: project.id, projectName: project.name })}>
+                <MaterialCommunityIcons name="plus" size={16} color={colors.onPrimary} />
+                <Text style={styles.addPartButtonText}>Add Part</Text>
+              </TouchableOpacity>
+            }
+          />
 
           {subprojectsLoading ? (
-            <ActivityIndicator color="#dc267f" style={{ marginVertical: 16 }} />
+            <ActivityIndicator color={colors.primary} style={{ marginVertical: spacing.lg }} />
           ) : subprojects.length === 0 ? (
-            <View style={styles.emptySubprojects}>
-              <MaterialCommunityIcons name="puzzle-outline" size={40} color="#ccc" />
-              <Text style={styles.emptySubprojectsText}>No parts yet</Text>
-              <Text style={styles.emptySubprojectsHint}>Break your project into parts, e.g. Arms, Head, Body...</Text>
-            </View>
+            <EmptyState
+              icon="puzzle-outline"
+              title="No parts yet"
+              text="Break your project into parts, e.g. Arms, Head, Body..."
+            />
           ) : (
             subprojects.map(sub => {
               const subHasProgress = (sub.stitches || 0) > 0 || (sub.rows || 0) > 0;
@@ -210,10 +202,11 @@ export default function ProjectDetailScreen() {
                 ? Math.min(100, Math.round(((sub.stitches || 0) / sub.target_stitches) * 100)) : null;
               return (
                 <TouchableOpacity
-                  key={sub.id} style={styles.subprojectCard}
+                  key={sub.id}
                   onPress={() => navigation.navigate('SubprojectDetail', { subprojectId: sub.id })}>
+                  <Card style={styles.subprojectCard}>
                   <View style={styles.subprojectCardLeft}>
-                    <MaterialCommunityIcons name="puzzle" size={22} color="#dc267f" />
+                    <MaterialCommunityIcons name="puzzle" size={22} color={colors.primary} />
                     <View style={styles.subprojectInfo}>
                       <Text style={styles.subprojectName}>{sub.name}</Text>
                       {subHasProgress ? (
@@ -222,8 +215,8 @@ export default function ProjectDetailScreen() {
                         </Text>
                       ) : null}
                       {subHasProgress && subProgress !== null && (
-                        <View style={styles.miniProgressBg}>
-                          <View style={[styles.miniProgressFill, { width: `${subProgress}%` }]} />
+                        <View style={styles.miniProgress}>
+                          <ProgressBar value={subProgress} height={4} />
                         </View>
                       )}
                     </View>
@@ -233,17 +226,18 @@ export default function ProjectDetailScreen() {
                       style={styles.deleteSubBtn}
                       onPress={() => handleDeleteSubproject(sub)}
                       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                      <MaterialCommunityIcons name="trash-can-outline" size={18} color="#e15554" />
+                      <MaterialCommunityIcons name="trash-can-outline" size={18} color={colors.danger} />
                     </TouchableOpacity>
-                    <MaterialCommunityIcons name="chevron-right" size={22} color="#ccc" />
+                    <MaterialCommunityIcons name="chevron-right" size={22} color={colors.borderStrong} />
                   </View>
+                  </Card>
                 </TouchableOpacity>
               );
             })
           )}
         </View>
 
-        <View style={styles.card}>
+        <Card style={styles.descriptionCard}>
           {project.description ? (
             <View style={styles.descriptionSection}>
               <Text style={styles.cardSectionTitle}>Description</Text>
@@ -266,16 +260,14 @@ export default function ProjectDetailScreen() {
               </View>
             </View>
           ) : null}
-        </View>
+        </Card>
 
         {project.notes?.trim() ? (
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Notes</Text>
-            </View>
-            <View style={styles.notesCard}>
+            <SectionTitle title="Notes" />
+            <Card>
               <Text style={styles.notesText}>{project.notes}</Text>
-            </View>
+            </Card>
           </View>
         ) : null}
 
@@ -285,133 +277,38 @@ export default function ProjectDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F5F5' },
-  startSessionButton: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#dc267f', borderRadius: 14, paddingVertical: 14,
-    marginBottom: 20, gap: 10,
-    shadowColor: '#dc267f', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
-  },
-  startSessionText: { color: '#fff', fontSize: 17, fontWeight: 'bold' },
-  sessionHistoryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    backgroundColor: '#fff',
-    borderRadius: 14,
-    paddingVertical: 14,
-    marginBottom: 20,
-    borderWidth: 2,
-    borderColor: '#dc267f',
-  },
-  sessionHistoryButtonText: { color: '#dc267f', fontSize: 16, fontWeight: '700' },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { marginTop: 16, fontSize: 16, color: '#666' },
-  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  errorText: { fontSize: 20, color: '#FF9800', marginTop: 16, marginBottom: 24 },
-  backButtonLarge: { backgroundColor: '#dc267f', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 8 },
-  backButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  header: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEE', elevation: 2,
-  },
-  backButton: { padding: 8 },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: 'bold', color: '#333', textAlign: 'center', marginHorizontal: 8 },
-  headerRight: { width: 48, alignItems: 'flex-end', justifyContent: 'center' },
-  iconButton: { padding: 8 },
-  content: { flex: 1, padding: 16 },
-  counterSection: {
-    backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 20,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 2,
-  },
-  stitchCounterSection: { marginTop: 0 },
-  counterTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginBottom: 20, textAlign: 'center' },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 },
-  bottomRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    marginTop: 0, marginBottom: 20, paddingHorizontal: 16,
-  },
-  controlButton: {
-    alignItems: 'center', justifyContent: 'center', borderRadius: 12,
-    paddingVertical: 12, paddingHorizontal: 8, width: '30%', minHeight: 100,
-  },
-  addButton: { backgroundColor: '#27A37E' },
-  removeButton: { backgroundColor: '#e15554' },
-  addStitchButton: { backgroundColor: '#27A37E' },
-  removeStitchButton: { backgroundColor: '#e15554' },
-  pauseButton: { backgroundColor: '#5DA9E9' },
-  pauseButtonActive: { backgroundColor: '#27A37E' },
-  resetAllButton: { backgroundColor: '#FDCA40' },
-  disabledButton: { backgroundColor: '#e0e0e0' },
-  pausedButton: { backgroundColor: '#e0e0e0' },
-  totalContainer: { alignItems: 'center', justifyContent: 'center', width: '35%', paddingVertical: 10 },
-  totalLabel: { fontSize: 12, color: '#666', fontWeight: '600', textTransform: 'uppercase', textAlign: 'center' },
-  totalNumber: { fontSize: 48, fontWeight: 'bold', color: '#dc267f', marginVertical: 5 },
-  pausedNumber: { color: '#ccc' },
-  editHint: { fontSize: 10, color: '#999', fontStyle: 'italic', marginTop: 5 },
-  editContainer: { alignItems: 'center', justifyContent: 'center', marginVertical: 5 },
-  editInput: {
-    fontSize: 40, fontWeight: 'bold', color: '#dc267f',
-    borderWidth: 2, borderColor: '#dc267f', borderRadius: 8,
-    paddingHorizontal: 10, paddingVertical: 5, textAlign: 'center', minWidth: 100, backgroundColor: '#fff',
-  },
-  editButtons: { flexDirection: 'row', marginTop: 8, gap: 10 },
-  saveButton: { backgroundColor: '#27A37E', width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  saveButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  cancelButton: { backgroundColor: '#F44336', width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  cancelButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  buttonText: { color: '#fff', fontSize: 14, fontWeight: '600', textAlign: 'center', marginTop: 6 },
-  pausedButtonText: { color: '#aaa' },
-  disabledText: { color: '#aaa' },
-  pauseIndicatorContainer: { width: '35%', alignItems: 'center', justifyContent: 'center' },
-  pausedIndicator: { paddingHorizontal: 15, paddingVertical: 6, backgroundColor: '#FF9800', borderRadius: 15 },
-  pausedText: { color: '#fff', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase' },
-  counterInfo: {
-    backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 20, elevation: 2, alignItems: 'center',
-  },
-  infoText: { fontSize: 14, color: '#666', marginBottom: 5 },
-  infoTextSmall: { fontSize: 12, color: '#999', marginTop: 10, fontStyle: 'italic' },
-  section: { marginBottom: 20 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#333' },
+  container: { flex: 1, backgroundColor: colors.bg },
+  actionButton: { marginBottom: spacing.xl },
+  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
+  errorText: { fontSize: 20, color: colors.warning, marginTop: spacing.lg, marginBottom: spacing.xxl },
+  iconButton: { padding: spacing.sm },
+  content: { flex: 1, padding: spacing.lg },
+  section: { marginBottom: spacing.xl },
   addPartButton: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: '#dc267f', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20,
+    flexDirection: 'row', alignItems: 'center', gap: spacing.xs,
+    backgroundColor: colors.primary, paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 20,
   },
-  addPartButtonText: { color: '#fff', fontSize: 13, fontWeight: '600' },
-  emptySubprojects: { backgroundColor: '#FFF', borderRadius: 12, padding: 28, alignItems: 'center', elevation: 1 },
-  emptySubprojectsText: { fontSize: 15, color: '#999', marginTop: 10, fontWeight: '600' },
-  emptySubprojectsHint: { fontSize: 12, color: '#ccc', marginTop: 6, textAlign: 'center' },
+  addPartButtonText: { color: colors.onPrimary, fontSize: 13, fontWeight: '600' },
   subprojectCard: {
-    backgroundColor: '#FFF', borderRadius: 12, padding: 14, marginBottom: 10,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', elevation: 2,
+    padding: 14, marginBottom: spacing.md,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   subprojectCardLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  subprojectInfo: { marginLeft: 12, flex: 1 },
-  subprojectName: { fontSize: 15, fontWeight: '600', color: '#333' },
-  subprojectStats: { fontSize: 12, color: '#888', marginTop: 2 },
-  miniProgressBg: { height: 4, backgroundColor: '#F0F0F0', borderRadius: 2, marginTop: 6, overflow: 'hidden' },
-  miniProgressFill: { height: 4, backgroundColor: '#dc267f', borderRadius: 2 },
-  subprojectCardRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  deleteSubBtn: { padding: 4 },
-  card: {
-    backgroundColor: '#FFF', borderRadius: 12, padding: 20, marginBottom: 20,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 3,
-  },
-  descriptionSection: { marginBottom: 16 },
-  cardSectionTitle: { fontSize: 16, fontWeight: '600', color: '#333', marginBottom: 12 },
-  description: { fontSize: 14, color: '#666', lineHeight: 20 },
-  createdNote: { fontSize: 14, color: '#666' },
-  projectStatsSection: { marginTop: 20, paddingTop: 20, borderTopWidth: 1, borderTopColor: '#F0F0F0' },
+  subprojectInfo: { marginLeft: spacing.md, flex: 1 },
+  subprojectName: { fontSize: 15, fontWeight: '600', color: colors.text },
+  subprojectStats: { fontSize: fontSize.caption, color: colors.textMuted, marginTop: 2 },
+  miniProgress: { marginTop: 6 },
+  subprojectCardRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  deleteSubBtn: { padding: spacing.xs },
+  descriptionCard: { padding: spacing.xl, marginBottom: spacing.xl },
+  descriptionSection: { marginBottom: spacing.lg },
+  cardSectionTitle: { fontSize: fontSize.bodyLg, fontWeight: '600', color: colors.text, marginBottom: spacing.md },
+  description: { fontSize: fontSize.body, color: colors.textMuted, lineHeight: 20 },
+  createdNote: { fontSize: fontSize.body, color: colors.textMuted },
+  projectStatsSection: { marginTop: spacing.xl, paddingTop: spacing.xl, borderTopWidth: 1, borderTopColor: colors.border },
   statsRow: { flexDirection: 'row', justifyContent: 'space-around' },
   statBox: { alignItems: 'center' },
-  statNumber: { fontSize: 28, fontWeight: 'bold', color: '#dc267f' },
-  statLabel: { fontSize: 14, color: '#666', marginTop: 4 },
-  notesCard: {
-    backgroundColor: '#FFF', borderRadius: 8, padding: 20,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 2,
-  },
-  notesText: { fontSize: 14, color: '#333', lineHeight: 20 },
+  statNumber: { fontSize: 28, fontWeight: 'bold', color: colors.primary },
+  statLabel: { fontSize: fontSize.body, color: colors.textMuted, marginTop: spacing.xs },
+  notesText: { fontSize: fontSize.body, color: colors.text, lineHeight: 20 },
 });

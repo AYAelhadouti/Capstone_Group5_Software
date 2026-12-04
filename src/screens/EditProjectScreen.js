@@ -11,13 +11,14 @@ import {
   Alert,
   Platform,
   KeyboardAvoidingView,
-  ActivityIndicator,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useProjects } from '../contexts/ProjectContext';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import { ScreenHeader, LoadingState } from '../components/DashboardUI';
+import { colors, spacing, radius, fontSize } from '../theme/tokens';
 
 export default function EditProjectScreen() {
   const navigation = useNavigation();
@@ -180,43 +181,36 @@ export default function EditProjectScreen() {
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#dc267f" />
-          <Text style={styles.loadingText}>Loading project...</Text>
-        </View>
+        <LoadingState label="Loading project..." />
       </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
       
       <KeyboardAvoidingView 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          <View style={styles.header}>
-            <TouchableOpacity 
-              style={styles.backButton}
-              onPress={() => navigation.goBack()}
-              disabled={isUpdating}
-            >
-              <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
-            </TouchableOpacity>
-            <Text style={styles.title}>{t('edit_project_title')}</Text>
-            <View style={styles.headerRight}>
-              <LanguageToggle />
-              <TouchableOpacity
-                style={styles.deleteButton}
-                onPress={handleDeleteProject}
-                disabled={isUpdating}
-              >
-                <MaterialCommunityIcons name="trash-can" size={22} color="#FF6B6B" />
-              </TouchableOpacity>
-            </View>
-          </View>
+          <ScreenHeader
+            title={t('edit_project_title')}
+            onBack={() => { if (!isUpdating) navigation.goBack(); }}
+            right={
+              <>
+                <LanguageToggle />
+                <TouchableOpacity
+                  style={styles.deleteButton}
+                  onPress={handleDeleteProject}
+                  disabled={isUpdating}
+                >
+                  <MaterialCommunityIcons name="trash-can" size={22} color={colors.danger} />
+                </TouchableOpacity>
+              </>
+            }
+          />
 
           <View style={styles.form}>
             <View style={styles.inputGroup}>
@@ -347,7 +341,7 @@ export default function EditProjectScreen() {
                   <Text style={styles.updateButtonText}>Updating...</Text>
                 ) : (
                   <>
-                    <MaterialCommunityIcons name="check" size={20} color="#fff" />
+                    <MaterialCommunityIcons name="check" size={20} color={colors.onPrimary} />
                     <Text style={styles.updateButtonText}>Update</Text>
                   </>
                 )}
@@ -363,17 +357,7 @@ export default function EditProjectScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: 20,
-    fontSize: 16,
-    color: '#666',
+    backgroundColor: colors.surface,
   },
   keyboardView: {
     flex: 1,
@@ -382,34 +366,12 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingBottom: 40,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  backButton: {
-    padding: 8,
-  },
-  title: {
-    flex: 1,
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    textAlign: 'center',
-  },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
   deleteButton: {
-    padding: 8,
+    padding: spacing.sm,
+    marginLeft: spacing.xs,
   },
   form: {
-    padding: 20,
+    padding: spacing.xl,
   },
   row: {
     flexDirection: 'row',
@@ -420,21 +382,21 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   inputGroup: {
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   label: {
-    fontSize: 16,
+    fontSize: fontSize.bodyLg,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    color: colors.text,
+    marginBottom: spacing.sm,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
-    backgroundColor: '#f9f9f9',
+    borderColor: colors.borderStrong,
+    borderRadius: radius.md,
+    padding: spacing.lg,
+    fontSize: fontSize.bodyLg,
+    backgroundColor: colors.surfaceAlt,
   },
   textArea: {
     height: 100,
@@ -442,70 +404,70 @@ const styles = StyleSheet.create({
   },
   statusContainer: {
     flexDirection: 'row',
-    gap: 12,
+    gap: spacing.md,
   },
   statusButton: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 8,
-    backgroundColor: '#f0f0f0',
+    paddingVertical: spacing.md,
+    borderRadius: radius.sm,
+    backgroundColor: colors.border,
     alignItems: 'center',
   },
   statusButtonActive: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: colors.success,
   },
   statusButtonCompleted: {
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.info,
   },
   statusButtonText: {
-    fontSize: 14,
+    fontSize: fontSize.body,
     fontWeight: '600',
-    color: '#666',
+    color: colors.textMuted,
   },
   statusButtonTextActive: {
-    color: '#fff',
+    color: colors.onPrimary,
   },
   statusButtonTextCompleted: {
-    color: '#fff',
+    color: colors.onPrimary,
   },
   actionButtons: {
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 20,
+    gap: spacing.md,
+    marginTop: spacing.xl,
   },
   cancelButton: {
     flex: 1,
     borderWidth: 2,
-    borderColor: '#ddd',
-    paddingVertical: 16,
-    borderRadius: 12,
+    borderColor: colors.borderStrong,
+    paddingVertical: spacing.lg,
+    borderRadius: radius.md,
     alignItems: 'center',
   },
   updateButton: {
     flex: 2,
-    backgroundColor: '#dc267f',
+    backgroundColor: colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 16,
-    borderRadius: 12,
-    gap: 8,
+    paddingVertical: spacing.lg,
+    borderRadius: radius.md,
+    gap: spacing.sm,
   },
   updateButtonDisabled: {
-    backgroundColor: '#b39ddb',
+    backgroundColor: colors.primaryLight,
     opacity: 0.7,
   },
   buttonDisabled: {
     opacity: 0.5,
   },
   cancelButtonText: {
-    color: '#666',
-    fontSize: 16,
+    color: colors.textMuted,
+    fontSize: fontSize.bodyLg,
     fontWeight: 'bold',
   },
   updateButtonText: {
-    color: '#fff',
-    fontSize: 16,
+    color: colors.onPrimary,
+    fontSize: fontSize.bodyLg,
     fontWeight: 'bold',
   },
 });

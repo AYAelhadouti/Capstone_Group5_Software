@@ -7,6 +7,7 @@ import { LineChart, BarChart } from 'react-native-chart-kit';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
 import { Card, StatTile, ProgressBar, SectionTitle, Button, colors } from '../components/DashboardUI';
+import { fontSize, radius, spacing } from '../theme/tokens';
 import { useAnalytics } from '../analytics/useAnalytics';
 import useEventStore from '../analytics/eventStore';
 import { formatDuration, formatNumber, formatDate } from '../analytics/metrics';
@@ -26,7 +27,7 @@ const rgba = (hex, o) => {
 };
 
 const chartConfig = (hex) => ({
-  backgroundColor: '#fff', backgroundGradientFrom: '#fff', backgroundGradientTo: '#fff',
+  backgroundColor: colors.surface, backgroundGradientFrom: colors.surface, backgroundGradientTo: colors.surface,
   decimalPlaces: 0,
   color: (o = 1) => rgba(hex, o),
   labelColor: (o = 1) => rgba(colors.textMuted, o),
@@ -41,7 +42,7 @@ const formatClock = (ts) => {
   return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
-const STITCH_COLORS = { sc: colors.primary, hdc: colors.info, dc: colors.success, tr: colors.warning, ch: '#f48fb1', sl: colors.textFaint };
+const STITCH_COLORS = { sc: colors.primary, hdc: colors.info, dc: colors.success, tr: colors.warning, ch: colors.primaryLight, sl: colors.textFaint };
 
 function EmptyChart({ label }) {
   return (
@@ -310,29 +311,27 @@ function LiveStat({ value, label }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
-  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
-  scrollContent: { padding: 16, paddingBottom: 32 },
-  scrollDesktop: { paddingHorizontal: 40, paddingTop: 36, paddingBottom: 48 },
-  transparent: { backgroundColor: 'transparent' },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 16 },
+  container: { flex: 1, backgroundColor: colors.surfaceAlt },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: spacing.lg, paddingVertical: 10, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
+  scrollContent: { padding: spacing.lg, paddingBottom: 32 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, marginBottom: spacing.lg },
   title: { fontSize: 26, fontWeight: 'bold', color: colors.text, flexShrink: 1 },
-  segmentedButtons: { marginBottom: 12 },
+  segmentedButtons: { marginBottom: spacing.md },
   segmentedDesktop: { maxWidth: 480 },
 
-  demoBadge: { backgroundColor: colors.warningSoft, paddingHorizontal: 10, height: 26, borderRadius: 999, justifyContent: 'center' },
-  demoText: { color: colors.warning, fontSize: 12, fontWeight: '700' },
+  demoBadge: { backgroundColor: colors.warningSoft, paddingHorizontal: 10, height: 26, borderRadius: radius.pill, justifyContent: 'center' },
+  demoText: { color: colors.warning, fontSize: fontSize.caption, fontWeight: '700' },
 
-  chips: { gap: 8, paddingBottom: 16 },
-  chip: { paddingHorizontal: 14, height: 32, borderRadius: 999, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, justifyContent: 'center' },
+  chips: { gap: spacing.sm, paddingBottom: spacing.lg },
+  chip: { paddingHorizontal: 14, height: 32, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, justifyContent: 'center' },
   chipHover: { backgroundColor: colors.surfaceAlt },
   chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
-  chipTextActive: { color: '#fff' },
+  chipTextActive: { color: colors.onPrimary },
 
-  row: { flexDirection: 'row', gap: 16, alignItems: 'stretch' },
+  row: { flexDirection: 'row', gap: spacing.lg, alignItems: 'stretch' },
   col: { flex: 1, minWidth: 0 },
-  block: { marginBottom: 16 },
+  block: { marginBottom: spacing.lg },
   chart: { marginLeft: -8, marginTop: 4 },
 
   liveCard: { borderColor: colors.primary, backgroundColor: colors.primarySofter },
@@ -345,7 +344,7 @@ const styles = StyleSheet.create({
   liveValue: { fontSize: 26, fontWeight: '800', color: colors.primary, letterSpacing: -0.5 },
 
   simCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderStyle: 'dashed' },
-  simText: { flex: 1, flexShrink: 1, color: colors.textMuted, fontSize: 14 },
+  simText: { flex: 1, flexShrink: 1, color: colors.textMuted, fontSize: fontSize.body },
 
   kpis: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 4 },
   kpi: { width: '48.5%', marginBottom: 12 },
@@ -354,7 +353,7 @@ const styles = StyleSheet.create({
   simCardNarrow: { flexDirection: 'column', alignItems: 'flex-start' },
 
   emptyChart: { height: 200, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  emptyText: { color: colors.textFaint, fontSize: 14 },
+  emptyText: { color: colors.textFaint, fontSize: fontSize.body },
   centerText: { textAlign: 'center', maxWidth: 280 },
   singleSpeed: { fontSize: 40, fontWeight: '800', color: colors.success, letterSpacing: -1 },
 

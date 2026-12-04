@@ -8,6 +8,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 import Mainlogo from '../../assets/Mainlogo.png';
 
 export default function LoginScreen({ navigation }) {
@@ -97,7 +98,7 @@ export default function LoginScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.langRow}>
@@ -114,11 +115,11 @@ export default function LoginScreen({ navigation }) {
             <Text style={styles.formTitle}>{t('login_form_title')}</Text>
 
             <View style={styles.inputContainer}>
-              <MaterialCommunityIcons name="email" size={24} color="#666" style={styles.inputIcon} />
+              <MaterialCommunityIcons name="email" size={24} color={colors.textMuted} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder={t('login_email_placeholder')}
-                placeholderTextColor="#999"
+                placeholderTextColor={colors.textFaint}
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
@@ -129,18 +130,18 @@ export default function LoginScreen({ navigation }) {
             </View>
 
             <View style={styles.inputContainer}>
-              <MaterialCommunityIcons name="lock" size={24} color="#666" style={styles.inputIcon} />
+              <MaterialCommunityIcons name="lock" size={24} color={colors.textMuted} style={styles.inputIcon} />
               <TextInput
                 style={styles.input}
                 placeholder={t('login_password_placeholder')}
-                placeholderTextColor="#999"
+                placeholderTextColor={colors.textFaint}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
                 editable={!isLoading}
               />
               <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.passwordToggle} disabled={isLoading}>
-                <MaterialCommunityIcons name={showPassword ? 'eye-off' : 'eye'} size={24} color="#666" />
+                <MaterialCommunityIcons name={showPassword ? 'eye-off' : 'eye'} size={24} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
 
@@ -150,7 +151,7 @@ export default function LoginScreen({ navigation }) {
 
             {needsVerification && pendingEmail && (
               <View style={styles.verificationBanner}>
-                <MaterialCommunityIcons name="email-alert" size={20} color="#dc267f" />
+                <MaterialCommunityIcons name="email-alert" size={20} color={colors.primary} />
                 <Text style={styles.verificationText}>
                   {t('login_verification_banner')}
                   <Text style={styles.resendLink} onPress={() => handleResendVerification(pendingEmail)}>
@@ -162,10 +163,10 @@ export default function LoginScreen({ navigation }) {
 
             <TouchableOpacity style={[styles.loginButton, isLoading && styles.loginButtonDisabled]} onPress={handleLogin} disabled={isLoading}>
               {isLoading ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={colors.onPrimary} />
               ) : (
                 <>
-                  <MaterialCommunityIcons name="login" size={20} color="#fff" />
+                  <MaterialCommunityIcons name="login" size={20} color={colors.onPrimary} />
                   <Text style={styles.loginButtonText}>{t('login_sign_in_btn')}</Text>
                 </>
               )}
@@ -178,7 +179,7 @@ export default function LoginScreen({ navigation }) {
             </View>
 
             <TouchableOpacity style={styles.registerButton} onPress={() => navigation.navigate('Register')} disabled={isLoading}>
-              <MaterialCommunityIcons name="account-plus" size={20} color="#dc267f" />
+              <MaterialCommunityIcons name="account-plus" size={20} color={colors.primary} />
               <Text style={styles.registerButtonText}>{t('login_create_account')}</Text>
             </TouchableOpacity>
           </View>
@@ -187,7 +188,7 @@ export default function LoginScreen({ navigation }) {
 
       {resending && (
         <View style={styles.loadingOverlay}>
-          <ActivityIndicator size="large" color="#dc267f" />
+          <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>{t('login_loading_email')}</Text>
         </View>
       )}
@@ -196,33 +197,33 @@ export default function LoginScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: colors.surface },
   keyboardView: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingHorizontal: 24, paddingVertical: 40, justifyContent: 'center' },
-  langRow: { alignItems: 'flex-end', marginBottom: 8 },
+  scrollContent: { flexGrow: 1, paddingHorizontal: spacing.xxl, paddingVertical: 40, justifyContent: 'center' },
+  langRow: { alignItems: 'flex-end', marginBottom: spacing.sm },
   header: { alignItems: 'center', marginBottom: 50 },
   logoImage: { width: 120, height: 120 },
-  title: { fontSize: 36, fontWeight: 'bold', color: '#333', marginTop: 20 },
-  subtitle: { fontSize: 16, color: '#666', marginTop: 8, textAlign: 'center' },
-  form: { backgroundColor: '#fff', borderRadius: 20, padding: 24, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 },
-  formTitle: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 24, textAlign: 'center' },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#ddd', borderRadius: 12, marginBottom: 16, backgroundColor: '#f9f9f9' },
-  inputIcon: { marginLeft: 16, marginRight: 12 },
-  input: { flex: 1, height: 56, fontSize: 16, color: '#333', paddingRight: 16 },
-  passwordToggle: { padding: 16 },
-  forgotPassword: { alignSelf: 'flex-end', marginBottom: 24 },
-  forgotPasswordText: { color: '#dc267f', fontSize: 14, fontWeight: '500' },
-  verificationBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF3E0', padding: 12, borderRadius: 8, marginBottom: 16, gap: 8 },
-  verificationText: { flex: 1, fontSize: 14, color: '#E65100' },
-  resendLink: { color: '#dc267f', fontWeight: 'bold', textDecorationLine: 'underline' },
-  loginButton: { backgroundColor: '#dc267f', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 56, borderRadius: 12, marginBottom: 16, gap: 12 },
-  loginButtonDisabled: { backgroundColor: '#b39ddb' },
-  loginButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
-  separator: { flexDirection: 'row', alignItems: 'center', marginVertical: 24 },
-  separatorLine: { flex: 1, height: 1, backgroundColor: '#eee' },
-  separatorText: { marginHorizontal: 16, color: '#999', fontSize: 14 },
-  registerButton: { borderWidth: 2, borderColor: '#dc267f', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 56, borderRadius: 12, marginBottom: 16, gap: 12 },
-  registerButtonText: { color: '#dc267f', fontSize: 18, fontWeight: 'bold' },
+  title: { fontSize: 36, fontWeight: 'bold', color: colors.text, marginTop: spacing.xl },
+  subtitle: { fontSize: fontSize.bodyLg, color: colors.textMuted, marginTop: spacing.sm, textAlign: 'center' },
+  form: { backgroundColor: colors.surface, borderRadius: 20, padding: spacing.xxl, shadowColor: colors.text, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 10, elevation: 3 },
+  formTitle: { fontSize: 24, fontWeight: 'bold', color: colors.text, marginBottom: spacing.xxl, textAlign: 'center' },
+  inputContainer: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.borderStrong, borderRadius: radius.md, marginBottom: spacing.lg, backgroundColor: colors.surfaceAlt },
+  inputIcon: { marginLeft: spacing.lg, marginRight: spacing.md },
+  input: { flex: 1, height: 56, fontSize: fontSize.bodyLg, color: colors.text, paddingRight: spacing.lg },
+  passwordToggle: { padding: spacing.lg },
+  forgotPassword: { alignSelf: 'flex-end', marginBottom: spacing.xxl },
+  forgotPasswordText: { color: colors.primary, fontSize: fontSize.body, fontWeight: '500' },
+  verificationBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.warningSoft, padding: spacing.md, borderRadius: radius.sm, marginBottom: spacing.lg, gap: spacing.sm },
+  verificationText: { flex: 1, fontSize: fontSize.body, color: colors.warning },
+  resendLink: { color: colors.primary, fontWeight: 'bold', textDecorationLine: 'underline' },
+  loginButton: { backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 56, borderRadius: radius.md, marginBottom: spacing.lg, gap: spacing.md },
+  loginButtonDisabled: { backgroundColor: colors.primaryLight },
+  loginButtonText: { color: colors.onPrimary, fontSize: fontSize.title, fontWeight: 'bold' },
+  separator: { flexDirection: 'row', alignItems: 'center', marginVertical: spacing.xxl },
+  separatorLine: { flex: 1, height: 1, backgroundColor: colors.border },
+  separatorText: { marginHorizontal: spacing.lg, color: colors.textFaint, fontSize: fontSize.body },
+  registerButton: { borderWidth: 2, borderColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', height: 56, borderRadius: radius.md, marginBottom: spacing.lg, gap: spacing.md },
+  registerButtonText: { color: colors.primary, fontSize: fontSize.title, fontWeight: 'bold' },
   loadingOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255,255,255,0.9)', justifyContent: 'center', alignItems: 'center', zIndex: 1000 },
-  loadingText: { marginTop: 12, fontSize: 16, color: '#dc267f', fontWeight: '500' },
+  loadingText: { marginTop: spacing.md, fontSize: fontSize.bodyLg, color: colors.primary, fontWeight: '500' },
 });

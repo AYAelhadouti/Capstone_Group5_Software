@@ -6,7 +6,6 @@ import {
   SafeAreaView,
   ScrollView,
   TouchableOpacity,
-  ActivityIndicator,
   Alert,
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -17,6 +16,8 @@ import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
 import databaseService from '../services/database/DatabaseService';
 import { formatDateTimeEastern, parseSqliteUtcDate } from '../lib/easternTime';
+import { Card, ScreenHeader, LoadingState, EmptyState } from '../components/DashboardUI';
+import { colors, spacing, radius, fontSize } from '../theme/tokens';
 
 function parseSqliteDate(value) {
   return parseSqliteUtcDate(value);
@@ -94,15 +95,11 @@ export default function SessionHistoryScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>
-          {t('session_history_title')}
-        </Text>
-        <LanguageToggle style={styles.langToggle} />
-      </View>
+      <ScreenHeader
+        title={t('session_history_title')}
+        onBack={() => navigation.goBack()}
+        right={<LanguageToggle style={styles.langToggle} />}
+      />
 
       {projectName ? (
         <Text style={styles.projectSubtitle} numberOfLines={2}>
@@ -111,14 +108,14 @@ export default function SessionHistoryScreen() {
       ) : null}
 
       {loading ? (
-        <View style={styles.centered}>
-          <ActivityIndicator size="large" color="#dc267f" />
-        </View>
+        <LoadingState />
       ) : sessions.length === 0 ? (
         <View style={styles.emptyWrap}>
-          <MaterialCommunityIcons name="history" size={48} color="#ccc" />
-          <Text style={styles.emptyTitle}>{t('session_empty_title')}</Text>
-          <Text style={styles.emptyHint}>{t('session_empty_hint')}</Text>
+          <EmptyState
+            icon="history"
+            title={t('session_empty_title')}
+            text={t('session_empty_hint')}
+          />
         </View>
       ) : (
         <ScrollView
@@ -133,7 +130,7 @@ export default function SessionHistoryScreen() {
             const active = !row.end_time;
 
             return (
-              <View key={row.id} style={styles.card}>
+              <Card key={row.id} style={styles.card}>
                 <View style={styles.cardTop}>
                   <View style={styles.cardTitleBlock}>
                     <Text style={styles.cardTitle}>{title}</Text>
@@ -151,12 +148,12 @@ export default function SessionHistoryScreen() {
                     style={styles.deleteBtn}
                     hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                   >
-                    <MaterialCommunityIcons name="trash-can-outline" size={22} color="#c45c5c" />
+                    <MaterialCommunityIcons name="trash-can-outline" size={22} color={colors.danger} />
                   </TouchableOpacity>
                 </View>
 
                 <View style={styles.metaRow}>
-                  <MaterialCommunityIcons name="clock-outline" size={18} color="#666" />
+                  <MaterialCommunityIcons name="clock-outline" size={18} color={colors.textMuted} />
                   <Text style={styles.metaText}>
                     {formatDuration(row.start_time, row.end_time, t)}
                     {' · '}
@@ -175,7 +172,7 @@ export default function SessionHistoryScreen() {
                     <Text style={styles.statChipValue}>{row.total_rows ?? 0}</Text>
                   </View>
                 </View>
-              </View>
+              </Card>
             );
           })}
         </ScrollView>
@@ -185,82 +182,49 @@ export default function SessionHistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F5F5' },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: '#FFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#EEE',
-    elevation: 2,
-  },
-  backButton: { padding: 8, width: 40 },
-  headerTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    textAlign: 'center',
-  },
+  container: { flex: 1, backgroundColor: colors.bg },
   langToggle: { flexShrink: 0, minWidth: 40, alignItems: 'center', justifyContent: 'center' },
   projectSubtitle: {
-    paddingHorizontal: 20,
-    paddingTop: 12,
-    paddingBottom: 4,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
     fontSize: 15,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '600',
   },
-  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyWrap: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 32,
   },
-  emptyTitle: { marginTop: 16, fontSize: 18, fontWeight: '700', color: '#333', textAlign: 'center' },
-  emptyHint: { marginTop: 8, fontSize: 14, color: '#888', textAlign: 'center', lineHeight: 20 },
   scroll: { flex: 1 },
-  scrollContent: { padding: 16, paddingBottom: 32 },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: '#f0e6ec',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
-  },
+  scrollContent: { padding: spacing.lg, paddingBottom: 32 },
+  card: { marginBottom: 14 },
   cardTop: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 10 },
-  cardTitleBlock: { flex: 1, paddingRight: 8 },
-  cardTitle: { fontSize: 17, fontWeight: '700', color: '#333' },
-  cardSubtitle: { fontSize: 14, color: '#888', marginTop: 2 },
+  cardTitleBlock: { flex: 1, paddingRight: spacing.sm },
+  cardTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
+  cardSubtitle: { fontSize: fontSize.body, color: colors.textFaint, marginTop: 2 },
   badge: {
     alignSelf: 'flex-start',
-    marginTop: 8,
-    backgroundColor: '#e8f4fd',
+    marginTop: spacing.sm,
+    backgroundColor: colors.infoSoft,
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.sm,
   },
-  badgeText: { fontSize: 12, fontWeight: '700', color: '#5DA9E9' },
-  deleteBtn: { padding: 4 },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  metaText: { flex: 1, fontSize: 14, color: '#555' },
+  badgeText: { fontSize: fontSize.caption, fontWeight: '700', color: colors.info },
+  deleteBtn: { padding: spacing.xs },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+  metaText: { flex: 1, fontSize: fontSize.body, color: colors.textMuted },
   statsRow: { flexDirection: 'row', gap: 10 },
   statChip: {
     flex: 1,
-    backgroundColor: '#f9f5f7',
-    borderRadius: 12,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.md,
     paddingVertical: 10,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.md,
   },
-  statChipLabel: { fontSize: 12, color: '#888', fontWeight: '600', marginBottom: 4 },
-  statChipValue: { fontSize: 20, fontWeight: '800', color: '#dc267f' },
+  statChipLabel: { fontSize: fontSize.caption, color: colors.textFaint, fontWeight: '600', marginBottom: spacing.xs },
+  statChipValue: { fontSize: 20, fontWeight: '800', color: colors.primary },
 });

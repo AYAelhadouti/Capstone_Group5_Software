@@ -18,6 +18,7 @@ import { useProjects } from '../contexts/ProjectContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 
 export default function CreateProjectScreen({ navigation }) {
   const { createProject } = useProjects();
@@ -102,7 +103,7 @@ export default function CreateProjectScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
       
       <KeyboardAvoidingView 
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -115,7 +116,7 @@ export default function CreateProjectScreen({ navigation }) {
               onPress={() => navigation.goBack()}
               disabled={isLoading || isSubmitting}
             >
-              <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
+              <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
             </TouchableOpacity>
             <Text style={styles.title}>{t('create_project_title')}</Text>
             <LanguageToggle />
@@ -169,12 +170,12 @@ export default function CreateProjectScreen({ navigation }) {
             >
               {isLoading || isSubmitting ? (
                 <>
-                  <ActivityIndicator color="#fff" size="small" />
+                  <ActivityIndicator color={colors.onPrimary} size="small" />
                   <Text style={styles.createButtonText}>{t('create_project_creating')}</Text>
                 </>
               ) : (
                 <>
-                  <MaterialCommunityIcons name="plus-circle" size={20} color="#fff" />
+                  <MaterialCommunityIcons name="plus-circle" size={20} color={colors.onPrimary} />
                   <Text style={styles.createButtonText}>{t('create_project_btn')}</Text>
                 </>
               )}
@@ -197,7 +198,7 @@ export default function CreateProjectScreen({ navigation }) {
                 }}
                 disabled={isLoading || isSubmitting}
               >
-                <MaterialCommunityIcons name="scarf" size={32} color="#45B7D1" />
+                <MaterialCommunityIcons name="scarf" size={32} color={colors.info} />
                 <Text style={styles.exampleText}>{t('example_scarf')}</Text>
               </TouchableOpacity>
               
@@ -214,7 +215,7 @@ export default function CreateProjectScreen({ navigation }) {
                 }}
                 disabled={isLoading || isSubmitting}
               >
-                <MaterialCommunityIcons name="baby" size={32} color="#FF6B6B" />
+                <MaterialCommunityIcons name="baby" size={32} color={colors.danger} />
                 <Text style={styles.exampleText}>{t('example_blanket')}</Text>
               </TouchableOpacity>
               
@@ -231,7 +232,7 @@ export default function CreateProjectScreen({ navigation }) {
                 }}
                 disabled={isLoading || isSubmitting}
               >
-                <MaterialCommunityIcons name="teddy-bear" size={32} color="#F7DC6F" />
+                <MaterialCommunityIcons name="teddy-bear" size={32} color={colors.highlight} />
                 <Text style={styles.exampleText}>{t('example_amigurumi')}</Text>
               </TouchableOpacity>
             </ScrollView>
@@ -245,7 +246,7 @@ export default function CreateProjectScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   keyboardView: {
     flex: 1,
@@ -258,41 +259,38 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.lg,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: colors.border,
   },
   backButton: {
-    padding: 8,
+    padding: spacing.sm,
   },
   title: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
-  },
-  headerSpacer: {
-    width: 40,
+    color: colors.text,
   },
   form: {
-    padding: 20,
+    padding: spacing.xl,
   },
   inputGroup: {
-    marginBottom: 20,
+    marginBottom: spacing.xl,
   },
   label: {
-    fontSize: 16,
+    fontSize: fontSize.bodyLg,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 8,
+    color: colors.text,
+    marginBottom: spacing.sm,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 12,
-    padding: 16,
-    fontSize: 16,
-    backgroundColor: '#f9f9f9',
+    borderColor: colors.borderStrong,
+    borderRadius: radius.md,
+    padding: spacing.lg,
+    fontSize: fontSize.bodyLg,
+    backgroundColor: colors.surfaceAlt,
   },
   textArea: {
     height: 100,
@@ -301,52 +299,48 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     opacity: 0.5,
   },
-  marginTop: {
-    marginTop: 10,
-  },
   createButton: {
-    backgroundColor: '#dc267f',
+    backgroundColor: colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 18,
-    borderRadius: 12,
-    marginTop: 20,
-    gap: 12,
+    borderRadius: radius.md,
+    marginTop: spacing.xl,
+    gap: spacing.md,
   },
   createButtonDisabled: {
-    backgroundColor: '#dc267f',
     opacity: 0.7,
   },
   createButtonText: {
-    color: '#fff',
-    fontSize: 18,
+    color: colors.onPrimary,
+    fontSize: fontSize.title,
     fontWeight: 'bold',
   },
   examples: {
-    paddingHorizontal: 20,
-    marginTop: 20,
+    paddingHorizontal: spacing.xl,
+    marginTop: spacing.xl,
   },
   examplesTitle: {
-    fontSize: 18,
+    fontSize: fontSize.title,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 12,
+    color: colors.text,
+    marginBottom: spacing.md,
   },
   exampleCard: {
-    backgroundColor: '#f8f9fa',
-    padding: 20,
-    borderRadius: 12,
+    backgroundColor: colors.surfaceAlt,
+    padding: spacing.xl,
+    borderRadius: radius.md,
     alignItems: 'center',
-    marginRight: 12,
+    marginRight: spacing.md,
     minWidth: 120,
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: colors.border,
   },
   exampleText: {
-    marginTop: 8,
-    fontSize: 14,
-    color: '#333',
+    marginTop: spacing.sm,
+    fontSize: fontSize.body,
+    color: colors.text,
     fontWeight: '500',
   },
 });

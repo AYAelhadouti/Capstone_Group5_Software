@@ -1,9 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, SafeAreaView, ScrollView,
-  TouchableOpacity, ActivityIndicator, Alert,
+  View, Text, StyleSheet, SafeAreaView, ScrollView, Alert,
 } from 'react-native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 import { useRemoteRefresh, isFetchingFromCloud } from '../services/AutoBackup';
 import { useProjects } from '../contexts/ProjectContext';
@@ -12,6 +10,8 @@ import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
 import { openCountingSession } from '../lib/openCountingSession';
 import useStore from '../store/useStore';
+import { Button, Card, LoadingState, ProgressBar, ScreenHeader } from '../components/DashboardUI';
+import { colors, fontSize, spacing } from '../theme/tokens';
 
 export default function SubprojectDetailScreen() {
   const navigation = useNavigation();
@@ -75,10 +75,7 @@ export default function SubprojectDetailScreen() {
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
-        <View style={styles.center}>
-          <ActivityIndicator size="large" color="#dc267f" />
-          <Text style={styles.loadingText}>Loading...</Text>
-        </View>
+        <LoadingState label="Loading..." />
       </SafeAreaView>
     );
   }
@@ -94,18 +91,14 @@ export default function SubprojectDetailScreen() {
   return (
     <SafeAreaView style={styles.container}>
 
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>{subproject.name}</Text>
-        <LanguageToggle />
-      </View>
+      <ScreenHeader title={subproject.name} right={<LanguageToggle />} />
 
       <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 110 }}>
 
         {!activeSession ? (
-          <TouchableOpacity
+          <Button
+            label="Start Session"
+            icon="play-circle"
             style={styles.startSessionButton}
             onPress={async () => {
               const result = await openCountingSession(navigation, {
@@ -120,25 +113,20 @@ export default function SubprojectDetailScreen() {
                 Alert.alert(t('error_title'), t('counter_start_session_error'));
               }
             }}
-          >
-            <MaterialCommunityIcons name="play-circle" size={26} color="#fff" />
-            <Text style={styles.startSessionText}>Start Session</Text>
-          </TouchableOpacity>
+          />
         ) : null}
 
         {hasProgress && targetStitches > 0 && (
-          <View style={styles.progressCard}>
+          <Card style={styles.progressCard}>
             <View style={styles.progressHeader}>
               <Text style={styles.progressLabel}>Progress</Text>
               <Text style={styles.progressPercent}>{progress}%</Text>
             </View>
-            <View style={styles.progressBarBg}>
-              <View style={[styles.progressBarFill, { width: `${progress}%` }]} />
-            </View>
+            <ProgressBar value={progress} height={8} />
             <Text style={styles.progressSub}>
               {subproject.stitches || 0} / {targetStitches} stitches
             </Text>
-          </View>
+          </Card>
         )}
 
         <PatternSection
@@ -147,7 +135,7 @@ export default function SubprojectDetailScreen() {
         />
 
         {(hasProgress || subproject.description || subproject.notes) ? (
-          <View style={styles.card}>
+          <Card style={styles.card}>
             {hasProgress ? (
               <Text style={styles.cardTitle}>Progress</Text>
             ) : null}
@@ -172,7 +160,7 @@ export default function SubprojectDetailScreen() {
                 <Text style={styles.notesText}>{subproject.notes}</Text>
               </View>
             ) : null}
-          </View>
+          </Card>
         ) : null}
 
       </ScrollView>
@@ -181,92 +169,25 @@ export default function SubprojectDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F5F5' },
-  startSessionButton: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: '#dc267f', borderRadius: 14, paddingVertical: 14,
-    marginBottom: 20, gap: 10,
-    shadowColor: '#dc267f', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 4,
-  },
-  startSessionText: { color: '#fff', fontSize: 17, fontWeight: 'bold' },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { marginTop: 12, fontSize: 15, color: '#666' },
-  header: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingHorizontal: 16, paddingVertical: 12,
-    backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEE', elevation: 2,
-  },
-  backButton: { padding: 8 },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: 'bold', color: '#333', textAlign: 'center', marginHorizontal: 8 },
-  content: { flex: 1, padding: 16 },
-  progressCard: {
-    backgroundColor: '#FFF', borderRadius: 12, padding: 16, marginBottom: 16, elevation: 2,
-  },
-  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 8 },
-  progressLabel: { fontSize: 14, fontWeight: '600', color: '#333' },
-  progressPercent: { fontSize: 14, fontWeight: 'bold', color: '#dc267f' },
-  progressBarBg: { height: 8, backgroundColor: '#F0F0F0', borderRadius: 4, overflow: 'hidden' },
-  progressBarFill: { height: 8, backgroundColor: '#dc267f', borderRadius: 4 },
-  progressSub: { fontSize: 12, color: '#999', marginTop: 6, textAlign: 'center' },
-  counterSection: {
-    backgroundColor: '#FFF', borderRadius: 16, padding: 20, marginBottom: 16, elevation: 2,
-  },
-  counterTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginBottom: 20, textAlign: 'center' },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  bottomRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    marginBottom: 20, paddingHorizontal: 4,
-  },
-  controlButton: {
-    alignItems: 'center', justifyContent: 'center', borderRadius: 12,
-    paddingVertical: 12, paddingHorizontal: 8, width: '30%', minHeight: 100,
-  },
-  addButton: { backgroundColor: '#27A37E' },
-  removeButton: { backgroundColor: '#e15554' },
-  pauseButton: { backgroundColor: '#5DA9E9' },
-  pauseButtonActive: { backgroundColor: '#27A37E' },
-  resetButton: { backgroundColor: '#FDCA40' },
-  disabledButton: { backgroundColor: '#e0e0e0' },
-  pausedButton: { backgroundColor: '#e0e0e0' },
-  totalContainer: { alignItems: 'center', justifyContent: 'center', width: '35%', paddingVertical: 10 },
-  totalLabel: { fontSize: 12, color: '#666', fontWeight: '600', textTransform: 'uppercase' },
-  totalNumber: { fontSize: 48, fontWeight: 'bold', color: '#dc267f', marginVertical: 5 },
-  pausedNumber: { color: '#ccc' },
-  editHint: { fontSize: 10, color: '#999', fontStyle: 'italic', marginTop: 4 },
-  editContainer: { alignItems: 'center', marginVertical: 4 },
-  editInput: {
-    fontSize: 38, fontWeight: 'bold', color: '#dc267f',
-    borderWidth: 2, borderColor: '#dc267f', borderRadius: 8,
-    paddingHorizontal: 10, paddingVertical: 4, textAlign: 'center', minWidth: 100,
-  },
-  editButtons: { flexDirection: 'row', marginTop: 8, gap: 10 },
-  confirmBtn: {
-    backgroundColor: '#27A37E', width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center',
-  },
-  confirmBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  cancelBtn: {
-    backgroundColor: '#F44336', width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center',
-  },
-  cancelBtnText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  btnText: { color: '#fff', fontSize: 14, fontWeight: '600', textAlign: 'center', marginTop: 6 },
-  pausedBtnText: { color: '#aaa' },
-  disabledText: { color: '#aaa' },
-  pauseIndicatorContainer: { width: '35%', alignItems: 'center', justifyContent: 'center' },
-  pausedIndicator: { paddingHorizontal: 15, paddingVertical: 6, backgroundColor: '#FF9800', borderRadius: 15 },
-  pausedText: { color: '#fff', fontSize: 11, fontWeight: 'bold', textTransform: 'uppercase' },
-  card: {
-    backgroundColor: '#FFF', borderRadius: 12, padding: 20, marginBottom: 20, elevation: 2,
-  },
-  cardTitle: { fontSize: 20, fontWeight: 'bold', color: '#333', marginBottom: 6 },
-  cardDesc: { fontSize: 14, color: '#666', marginBottom: 16 },
+  container: { flex: 1, backgroundColor: colors.bg },
+  startSessionButton: { marginBottom: spacing.xl },
+  content: { flex: 1, padding: spacing.lg },
+  progressCard: { marginBottom: spacing.lg },
+  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.sm },
+  progressLabel: { fontSize: fontSize.body, fontWeight: '600', color: colors.text },
+  progressPercent: { fontSize: fontSize.body, fontWeight: 'bold', color: colors.primary },
+  progressSub: { fontSize: fontSize.caption, color: colors.textFaint, marginTop: 6, textAlign: 'center' },
+  card: { padding: spacing.xl, marginBottom: spacing.xl },
+  cardTitle: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6 },
+  cardDesc: { fontSize: fontSize.body, color: colors.textMuted, marginBottom: spacing.lg },
   statsRow: {
     flexDirection: 'row', justifyContent: 'space-around',
-    paddingTop: 16, borderTopWidth: 1, borderTopColor: '#F0F0F0',
+    paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border,
   },
   statBox: { alignItems: 'center' },
-  statNumber: { fontSize: 26, fontWeight: 'bold', color: '#dc267f' },
-  statLabel: { fontSize: 13, color: '#666', marginTop: 4 },
-  notesSection: { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#F0F0F0' },
-  notesLabel: { fontSize: 13, fontWeight: '600', color: '#555', marginBottom: 6 },
-  notesText: { fontSize: 14, color: '#333', lineHeight: 20 },
+  statNumber: { fontSize: 26, fontWeight: 'bold', color: colors.primary },
+  statLabel: { fontSize: 13, color: colors.textMuted, marginTop: spacing.xs },
+  notesSection: { marginTop: spacing.lg, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: colors.border },
+  notesLabel: { fontSize: 13, fontWeight: '600', color: colors.textMuted, marginBottom: 6 },
+  notesText: { fontSize: fontSize.body, color: colors.text, lineHeight: 20 },
 });

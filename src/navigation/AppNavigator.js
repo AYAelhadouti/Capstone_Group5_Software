@@ -1,5 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { colors } from '../theme/tokens';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import OTPVerificationScreen from '../screens/OTPVerificationScreen';
@@ -22,9 +23,9 @@ export default function AppNavigator() {
       initialRouteName="Login"
       screenOptions={{
         headerStyle: {
-          backgroundColor: '#fff',
+          backgroundColor: colors.surface,
         },
-        headerTintColor: '#333',
+        headerTintColor: colors.text,
         headerTitleStyle: {
           fontWeight: '600',
         },

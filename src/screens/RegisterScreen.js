@@ -8,6 +8,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAuth } from '../contexts/AuthContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
@@ -121,12 +122,12 @@ export default function RegisterScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
             <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()} disabled={isLoading}>
-              <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
+              <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
             </TouchableOpacity>
             <Text style={styles.title}>{t('register_title')}</Text>
             <LanguageToggle />
@@ -138,7 +139,7 @@ export default function RegisterScreen({ navigation }) {
                 {t('register_name_placeholder')} <Text style={styles.required}>*</Text>
               </Text>
               <View style={[styles.inputContainer, touchedFields.name && errors.name && styles.inputContainerError]}>
-                <MaterialCommunityIcons name="account" size={20} color="#999" style={styles.inputIcon} />
+                <MaterialCommunityIcons name="account" size={20} color={colors.textFaint} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder={t('register_name_placeholder')}
@@ -148,7 +149,7 @@ export default function RegisterScreen({ navigation }) {
                   editable={!isLoading}
                 />
                 {touchedFields.name && formData.name.trim() && !errors.name && (
-                  <MaterialCommunityIcons name="check-circle" size={20} color="#4CAF50" style={styles.validationIcon} />
+                  <MaterialCommunityIcons name="check-circle" size={20} color={colors.success} style={styles.validationIcon} />
                 )}
               </View>
               {touchedFields.name && errors.name ? <Text style={styles.errorText}>{errors.name}</Text> : null}
@@ -157,7 +158,7 @@ export default function RegisterScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Email <Text style={styles.required}>*</Text></Text>
               <View style={[styles.inputContainer, touchedFields.email && errors.email && styles.inputContainerError, touchedFields.email && isEmailValid && styles.inputContainerSuccess]}>
-                <MaterialCommunityIcons name="email" size={20} color="#999" style={styles.inputIcon} />
+                <MaterialCommunityIcons name="email" size={20} color={colors.textFaint} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder={t('register_email_placeholder')}
@@ -168,8 +169,8 @@ export default function RegisterScreen({ navigation }) {
                   autoCapitalize="none"
                   editable={!isLoading}
                 />
-                {touchedFields.email && isEmailValid && <MaterialCommunityIcons name="check-circle" size={20} color="#4CAF50" style={styles.validationIcon} />}
-                {touchedFields.email && errors.email && <MaterialCommunityIcons name="alert-circle" size={20} color="#FF6B6B" style={styles.validationIcon} />}
+                {touchedFields.email && isEmailValid && <MaterialCommunityIcons name="check-circle" size={20} color={colors.success} style={styles.validationIcon} />}
+                {touchedFields.email && errors.email && <MaterialCommunityIcons name="alert-circle" size={20} color={colors.danger} style={styles.validationIcon} />}
               </View>
               {touchedFields.email && errors.email
                 ? <Text style={styles.errorText}>{errors.email}</Text>
@@ -183,7 +184,7 @@ export default function RegisterScreen({ navigation }) {
                 {t('register_password_placeholder')} <Text style={styles.required}>*</Text>
               </Text>
               <View style={[styles.inputContainer, touchedFields.password && errors.password && styles.inputContainerError]}>
-                <MaterialCommunityIcons name="lock" size={20} color="#999" style={styles.inputIcon} />
+                <MaterialCommunityIcons name="lock" size={20} color={colors.textFaint} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder={t('register_password_placeholder')}
@@ -194,7 +195,7 @@ export default function RegisterScreen({ navigation }) {
                   editable={!isLoading}
                 />
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)} disabled={isLoading}>
-                  <MaterialCommunityIcons name={showPassword ? 'eye-off' : 'eye'} size={20} color="#999" style={styles.validationIcon} />
+                  <MaterialCommunityIcons name={showPassword ? 'eye-off' : 'eye'} size={20} color={colors.textFaint} style={styles.validationIcon} />
                 </TouchableOpacity>
               </View>
               {touchedFields.password && errors.password
@@ -209,7 +210,7 @@ export default function RegisterScreen({ navigation }) {
                 {t('register_confirm_placeholder')} <Text style={styles.required}>*</Text>
               </Text>
               <View style={[styles.inputContainer, touchedFields.confirmPassword && errors.confirmPassword && styles.inputContainerError]}>
-                <MaterialCommunityIcons name="lock-check" size={20} color="#999" style={styles.inputIcon} />
+                <MaterialCommunityIcons name="lock-check" size={20} color={colors.textFaint} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder={t('register_confirm_placeholder')}
@@ -219,7 +220,7 @@ export default function RegisterScreen({ navigation }) {
                   editable={!isLoading}
                 />
                 <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)} disabled={isLoading}>
-                  <MaterialCommunityIcons name={showConfirmPassword ? 'eye-off' : 'eye'} size={20} color="#999" style={styles.validationIcon} />
+                  <MaterialCommunityIcons name={showConfirmPassword ? 'eye-off' : 'eye'} size={20} color={colors.textFaint} style={styles.validationIcon} />
                 </TouchableOpacity>
               </View>
               {touchedFields.confirmPassword && errors.confirmPassword
@@ -232,7 +233,7 @@ export default function RegisterScreen({ navigation }) {
             {formData.password.length > 0 && (
               <View style={styles.passwordStrength}>
                 <View style={[styles.strengthBar, {
-                  backgroundColor: formData.password.length < 6 ? '#FF6B6B' : formData.password.length < 10 ? '#FFA726' : '#4CAF50',
+                  backgroundColor: formData.password.length < 6 ? colors.danger : formData.password.length < 10 ? colors.warning : colors.success,
                   width: formData.password.length < 6 ? '33%' : formData.password.length < 10 ? '66%' : '100%'
                 }]} />
                 <Text style={styles.strengthText}>{pwStrengthLabel()}</Text>
@@ -245,10 +246,10 @@ export default function RegisterScreen({ navigation }) {
               disabled={!isFormValid() || isLoading}
             >
               {isLoading ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={colors.onPrimary} />
               ) : (
                 <>
-                  <MaterialCommunityIcons name="account-plus" size={20} color="#fff" />
+                  <MaterialCommunityIcons name="account-plus" size={20} color={colors.onPrimary} />
                   <Text style={styles.registerButtonText}>{t('register_btn')}</Text>
                 </>
               )}
@@ -267,32 +268,32 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: colors.surface },
   keyboardView: { flex: 1 },
-  scrollContent: { flexGrow: 1, paddingBottom: 20 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
-  backButton: { padding: 8 },
-  title: { fontSize: 18, fontWeight: '600', color: '#333' },
-  form: { padding: 20 },
-  inputGroup: { marginBottom: 20 },
-  label: { fontSize: 14, fontWeight: '600', color: '#333', marginBottom: 8, marginLeft: 4 },
-  required: { color: '#FF6B6B' },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#e0e0e0', borderRadius: 12, backgroundColor: '#f8f9fa', paddingHorizontal: 12 },
-  inputContainerError: { borderColor: '#FF6B6B', borderWidth: 1, backgroundColor: '#fff8f8' },
-  inputContainerSuccess: { borderColor: '#4CAF50', backgroundColor: '#f0f9f0' },
-  inputIcon: { marginRight: 8 },
-  input: { flex: 1, paddingVertical: 14, fontSize: 15, color: '#333' },
-  validationIcon: { marginLeft: 8 },
-  errorText: { color: '#FF6B6B', fontSize: 13, marginTop: 6, marginLeft: 4 },
-  successText: { color: '#4CAF50', fontSize: 13, marginTop: 6, marginLeft: 4, fontWeight: '500' },
-  hintText: { color: '#999', fontSize: 12, marginTop: 6, marginLeft: 4, fontStyle: 'italic' },
-  passwordStrength: { marginTop: 8, marginBottom: 16, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  scrollContent: { flexGrow: 1, paddingBottom: spacing.xl },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  backButton: { padding: spacing.sm },
+  title: { fontSize: fontSize.title, fontWeight: '600', color: colors.text },
+  form: { padding: spacing.xl },
+  inputGroup: { marginBottom: spacing.xl },
+  label: { fontSize: fontSize.body, fontWeight: '600', color: colors.text, marginBottom: spacing.sm, marginLeft: spacing.xs },
+  required: { color: colors.danger },
+  inputContainer: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.border, borderRadius: radius.md, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.md },
+  inputContainerError: { borderColor: colors.danger, borderWidth: 1, backgroundColor: colors.dangerSoft },
+  inputContainerSuccess: { borderColor: colors.success, backgroundColor: colors.successSoft },
+  inputIcon: { marginRight: spacing.sm },
+  input: { flex: 1, paddingVertical: 14, fontSize: 15, color: colors.text },
+  validationIcon: { marginLeft: spacing.sm },
+  errorText: { color: colors.danger, fontSize: 13, marginTop: 6, marginLeft: spacing.xs },
+  successText: { color: colors.success, fontSize: 13, marginTop: 6, marginLeft: spacing.xs, fontWeight: '500' },
+  hintText: { color: colors.textFaint, fontSize: fontSize.caption, marginTop: 6, marginLeft: spacing.xs, fontStyle: 'italic' },
+  passwordStrength: { marginTop: spacing.sm, marginBottom: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   strengthBar: { height: 4, borderRadius: 2, flex: 1 },
-  strengthText: { fontSize: 12, color: '#666', width: 50 },
-  registerButton: { backgroundColor: '#dc267f', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 12, marginTop: 24, marginBottom: 16, gap: 8, shadowColor: '#dc267f', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 5 },
+  strengthText: { fontSize: fontSize.caption, color: colors.textMuted, width: 50 },
+  registerButton: { backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.lg, borderRadius: radius.md, marginTop: spacing.xxl, marginBottom: spacing.lg, gap: spacing.sm, shadowColor: colors.primary, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8, elevation: 5 },
   registerButtonDisabled: { shadowOpacity: 0.1, elevation: 2 },
-  registerButtonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
-  loginLink: { alignItems: 'center', padding: 12 },
-  loginLinkText: { fontSize: 15, color: '#666' },
-  loginLinkBold: { color: '#dc267f', fontWeight: '600' },
+  registerButtonText: { color: colors.onPrimary, fontSize: fontSize.bodyLg, fontWeight: '600' },
+  loginLink: { alignItems: 'center', padding: spacing.md },
+  loginLinkText: { fontSize: 15, color: colors.textMuted },
+  loginLinkBold: { color: colors.primary, fontWeight: '600' },
 });

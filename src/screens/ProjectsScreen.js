@@ -1,89 +1,76 @@
 import React, { useRef, useState } from 'react';
-import {
-  View, Text, StyleSheet, SafeAreaView, ScrollView,
-  TouchableOpacity, Alert, Animated,
-} from 'react-native';
+import { View, Text, StyleSheet, SafeAreaView, ScrollView, TouchableOpacity, Alert, Animated } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import Swipeable from 'react-native-gesture-handler/Swipeable';
 import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
-import Swipeable from 'react-native-gesture-handler/Swipeable';
+import { Button, Card, EmptyState, LoadingState, ScreenHeader, SectionTitle } from '../components/DashboardUI';
 import { formatDateEastern } from '../lib/easternTime';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 
 const ProjectItem = ({ item, onPress, onDelete, t, language }) => {
   const navigation = useNavigation();
   const swipeableRef = useRef(null);
-  const [isSwiped, setIsSwiped] = useState(false);
+
+  const confirmDelete = () =>
+    Alert.alert(t('projects_delete_title'), `${t('projects_delete_msg')} "${item.name}" ?`, [
+      { text: t('projects_delete_cancel'), style: 'cancel' },
+      { text: t('projects_delete_confirm'), style: 'destructive', onPress: () => onDelete(item.id) },
+    ]);
+
+  const openOptions = () =>
+    Alert.alert(t('projects_options'), `${t('projects_options_msg')} "${item.name}" ?`, [
+      { text: t('projects_delete_cancel'), style: 'cancel' },
+      { text: t('projects_delete_confirm'), style: 'destructive', onPress: () => onDelete(item.id) },
+      { text: t('projects_edit'), onPress: () => navigation.navigate('EditProject', { projectId: item.id }) },
+    ]);
 
   const renderRightActions = (progress, dragX) => {
     const scale = dragX.interpolate({ inputRange: [-100, 0], outputRange: [1, 0], extrapolate: 'clamp' });
     return (
       <TouchableOpacity
-        style={styles.deleteButton}
+        style={styles.deleteAction}
         onPress={() => {
           swipeableRef.current?.close();
-          Alert.alert(t('projects_delete_title'), `${t('projects_delete_msg')} "${item.name}" ?`, [
-            { text: t('projects_delete_cancel'), style: 'cancel' },
-            { text: t('projects_delete_confirm'), style: 'destructive', onPress: () => onDelete(item.id) },
-          ]);
+          confirmDelete();
         }}
       >
         <Animated.View style={{ transform: [{ scale }] }}>
-          <MaterialCommunityIcons name="trash-can" size={24} color="#FFF" />
+          <MaterialCommunityIcons name="trash-can" size={24} color={colors.onPrimary} />
         </Animated.View>
       </TouchableOpacity>
     );
   };
 
-  const CardContent = () => (
-    <>
-      <View style={styles.projectHeader}>
-        <MaterialCommunityIcons name="folder" size={24} color="#dc267f" />
-        <Text style={styles.projectName} numberOfLines={1}>{item.name}</Text>
-        <View style={[styles.statusBadge, { backgroundColor: item.status === 'active' ? '#4CAF50' : '#FF9800' }]}>
-          <Text style={styles.statusText}>{item.status === 'active' ? t('projects_status_active') : t('projects_status_done')}</Text>
-        </View>
-      </View>
-      {item.description && <Text style={styles.projectDescription} numberOfLines={2}>{item.description}</Text>}
-      <View style={styles.projectStats}>
-        <View style={styles.statItem}>
-          <MaterialCommunityIcons name="calendar" size={16} color="#666" />
-          <Text style={styles.statText}>{item.created_at || item.createdAt ? formatDateEastern(item.created_at || item.createdAt, language) || 'N/A' : 'N/A'}</Text>
-        </View>
-      </View>
-    </>
-  );
+  const isActive = item.status === 'active';
+  const createdAt = item.created_at || item.createdAt;
 
-  try {
-    return (
-      <Swipeable ref={swipeableRef} renderRightActions={renderRightActions} rightThreshold={40} onSwipeableWillOpen={() => setIsSwiped(true)} onSwipeableWillClose={() => setIsSwiped(false)}>
-        <View style={styles.projectCard}>
-          <TouchableOpacity onPress={onPress} style={styles.projectTouchable}
-            onLongPress={() => Alert.alert(t('projects_options'), `${t('projects_options_msg')} "${item.name}" ?`, [
-              { text: t('projects_delete_cancel'), style: 'cancel' },
-              { text: t('projects_delete_confirm'), style: 'destructive', onPress: () => onDelete(item.id) },
-              { text: t('projects_edit'), onPress: () => navigation.navigate('EditProject', { projectId: item.id }) },
-            ])}
-          >
-            <CardContent />
-          </TouchableOpacity>
-        </View>
-      </Swipeable>
-    );
-  } catch {
-    return (
-      <View style={styles.projectCard}>
-        <TouchableOpacity onPress={onPress} style={styles.projectTouchable}><CardContent /></TouchableOpacity>
-        <TouchableOpacity style={styles.deleteButtonSmall} onPress={() => Alert.alert(t('projects_delete_title'), `${t('projects_delete_msg')} "${item.name}" ?`, [
-          { text: t('projects_delete_cancel'), style: 'cancel' },
-          { text: t('projects_delete_confirm'), style: 'destructive', onPress: () => onDelete(item.id) },
-        ])}>
-          <MaterialCommunityIcons name="trash-can-outline" size={20} color="#FF6B6B" />
+  return (
+    <Swipeable ref={swipeableRef} renderRightActions={renderRightActions} rightThreshold={40}>
+      <Card style={styles.projectCard}>
+        <TouchableOpacity onPress={onPress} onLongPress={openOptions}>
+          <View style={styles.projectHeader}>
+            <MaterialCommunityIcons name="folder" size={24} color={colors.primary} />
+            <Text style={styles.projectName} numberOfLines={1}>{item.name}</Text>
+            <View style={[styles.statusBadge, { backgroundColor: isActive ? colors.success : colors.warning }]}>
+              <Text style={styles.statusText}>{isActive ? t('projects_status_active') : t('projects_status_done')}</Text>
+            </View>
+          </View>
+          {item.description ? <Text style={styles.projectDescription} numberOfLines={2}>{item.description}</Text> : null}
+          <View style={styles.projectStats}>
+            <View style={styles.statItem}>
+              <MaterialCommunityIcons name="calendar" size={16} color={colors.textMuted} />
+              <Text style={styles.statText}>
+                {createdAt ? formatDateEastern(createdAt, language) || 'N/A' : 'N/A'}
+              </Text>
+            </View>
+          </View>
         </TouchableOpacity>
-      </View>
-    );
-  }
+      </Card>
+    </Swipeable>
+  );
 };
 
 export default function ProjectsScreen() {
@@ -112,72 +99,78 @@ export default function ProjectsScreen() {
       const result = await deleteProject(projectId);
       if (result.success) Alert.alert('✓', 'Project deleted successfully!');
       else Alert.alert('Error', result.message || 'Unable to delete the project');
-    } catch { Alert.alert('Error', 'An error occurred during deletion'); }
+    } catch {
+      Alert.alert('Error', 'An error occurred during deletion');
+    }
   };
 
-  const renderProjectItem = (item) => (
-    <ProjectItem
-      key={String(item.id)}
-      item={item}
-      t={t}
-      language={language}
-      onPress={() => navigation.navigate('ProjectDetail', { projectId: item.id, projectName: item.name, description: item.description, status: item.status })}
-      onDelete={handleDeleteProject}
-    />
-  );
+  const openProject = (item) =>
+    navigation.navigate('ProjectDetail', {
+      projectId: item.id,
+      projectName: item.name,
+      description: item.description,
+      status: item.status,
+    });
+
+  const goToCreate = () => navigation.navigate('CreateProject');
+
+  const renderEmpty = () => {
+    const noProjectsAtAll = projects.length === 0;
+    return (
+      <EmptyState
+        icon="folder-open"
+        title={noProjectsAtAll ? t('projects_no_projects') : t('projects_filter_empty')}
+        text={noProjectsAtAll ? t('projects_create_first') : t('projects_filter_empty_hint')}
+        action={noProjectsAtAll ? <Button label={t('projects_new')} icon="plus" onPress={goToCreate} /> : null}
+      />
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-          <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>{t('projects_title')}</Text>
-        <View style={styles.headerRight}>
-          <LanguageToggle style={{ marginRight: 8 }} />
-          <TouchableOpacity style={styles.addButton} onPress={() => navigation.navigate('CreateProject')}>
-            <MaterialCommunityIcons name="plus" size={24} color="#fff" />
-          </TouchableOpacity>
-        </View>
-      </View>
+      <ScreenHeader
+        title={t('projects_title')}
+        right={
+          <>
+            <LanguageToggle style={{ marginRight: spacing.sm }} />
+            <TouchableOpacity style={styles.addButton} onPress={goToCreate}>
+              <MaterialCommunityIcons name="plus" size={24} color={colors.onPrimary} />
+            </TouchableOpacity>
+          </>
+        }
+      />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>{t('projects_title')} ({filteredProjects.length})</Text>
-            <TouchableOpacity style={styles.filterButton} onPress={openFilter}>
-              <MaterialCommunityIcons
-                name={statusFilter === 'all' ? 'filter-outline' : 'filter'}
-                size={20}
-                color="#dc267f"
-              />
-            </TouchableOpacity>
-          </View>
+          <SectionTitle
+            title={`${t('projects_title')} (${filteredProjects.length})`}
+            right={
+              <TouchableOpacity style={styles.filterButton} onPress={openFilter}>
+                <MaterialCommunityIcons
+                  name={statusFilter === 'all' ? 'filter-outline' : 'filter'}
+                  size={20}
+                  color={colors.primary}
+                />
+              </TouchableOpacity>
+            }
+          />
 
           {isLoading ? (
-            <View style={styles.loadingContainer}>
-              <MaterialCommunityIcons name="loading" size={40} color="#dc267f" />
-              <Text style={styles.loadingText}>{t('projects_loading')}</Text>
-            </View>
+            <LoadingState label={t('projects_loading')} />
           ) : filteredProjects.length === 0 ? (
-            <View style={styles.emptyContainer}>
-              <MaterialCommunityIcons name="folder-open" size={80} color="#ddd" />
-              <Text style={styles.emptyTitle}>{projects.length === 0 ? t('projects_no_projects') : t('projects_filter_empty')}</Text>
-              {projects.length === 0 ? (
-                <>
-                  <Text style={styles.emptyText}>{t('projects_create_first')}</Text>
-                  <TouchableOpacity style={styles.createButton} onPress={() => navigation.navigate('CreateProject')}>
-                    <MaterialCommunityIcons name="plus" size={20} color="#fff" />
-                    <Text style={styles.createButtonText}>{t('projects_new')}</Text>
-                  </TouchableOpacity>
-                </>
-              ) : (
-                <Text style={styles.emptyText}>{t('projects_filter_empty_hint')}</Text>
-              )}
-            </View>
+            renderEmpty()
           ) : (
             <View style={styles.listContainer}>
-              {filteredProjects.map(renderProjectItem)}
+              {filteredProjects.map((item) => (
+                <ProjectItem
+                  key={String(item.id)}
+                  item={item}
+                  t={t}
+                  language={language}
+                  onPress={() => openProject(item)}
+                  onDelete={handleDeleteProject}
+                />
+              ))}
             </View>
           )}
         </View>
@@ -187,35 +180,40 @@ export default function ProjectsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F5F5' },
-  scrollContent: { padding: 16, paddingBottom: 24 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEE' },
-  backButton: { padding: 8 },
-  headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#333', flex: 1, marginLeft: 4 },
-  headerRight: { flexDirection: 'row', alignItems: 'center' },
-  addButton: { backgroundColor: '#dc267f', width: 40, height: 40, borderRadius: 20, justifyContent: 'center', alignItems: 'center' },
-  section: { marginBottom: 24 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  sectionTitle: { fontSize: 18, fontWeight: 'bold', color: '#333' },
-  filterButton: { padding: 8 },
-  loadingContainer: { alignItems: 'center', justifyContent: 'center', padding: 40 },
-  loadingText: { marginTop: 12, fontSize: 16, color: '#666' },
-  emptyContainer: { backgroundColor: '#FFF', borderRadius: 12, padding: 40, alignItems: 'center', justifyContent: 'center', elevation: 2 },
-  emptyTitle: { fontSize: 24, fontWeight: 'bold', color: '#999', marginTop: 20, marginBottom: 12 },
-  emptyText: { fontSize: 16, color: '#AAA', textAlign: 'center', marginBottom: 30, lineHeight: 24 },
-  createButton: { backgroundColor: '#dc267f', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 14, borderRadius: 12, gap: 8 },
-  createButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  listContainer: { paddingBottom: 8 },
-  projectCard: { backgroundColor: '#FFF', borderRadius: 12, padding: 16, marginBottom: 12, elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, position: 'relative' },
-  projectTouchable: { flex: 1 },
-  projectHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
-  projectName: { flex: 1, fontSize: 18, fontWeight: 'bold', color: '#333', marginLeft: 12 },
-  statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-  statusText: { color: '#FFF', fontSize: 12, fontWeight: '600' },
-  projectDescription: { fontSize: 14, color: '#666', lineHeight: 20, marginBottom: 12 },
-  projectStats: { flexDirection: 'row', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: '#F0F0F0', paddingTop: 12 },
+  container: { flex: 1, backgroundColor: colors.bg },
+  scrollContent: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  addButton: {
+    backgroundColor: colors.primary,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  section: { marginBottom: spacing.xxl },
+  filterButton: { padding: spacing.sm },
+  listContainer: { paddingBottom: spacing.sm },
+  projectCard: { marginBottom: spacing.md },
+  projectHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md },
+  projectName: { flex: 1, fontSize: fontSize.title, fontWeight: '700', color: colors.text, marginLeft: spacing.md },
+  statusBadge: { paddingHorizontal: 10, paddingVertical: spacing.xs, borderRadius: radius.md },
+  statusText: { color: colors.onPrimary, fontSize: fontSize.caption, fontWeight: '600' },
+  projectDescription: { fontSize: fontSize.body, color: colors.textMuted, lineHeight: 20, marginBottom: spacing.md },
+  projectStats: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingTop: spacing.md,
+  },
   statItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  statText: { fontSize: 12, color: '#666' },
-  deleteButton: { backgroundColor: '#FF6B6B', justifyContent: 'center', alignItems: 'center', width: 80, height: '100%', borderRadius: 12, marginLeft: 8 },
-  deleteButtonSmall: { position: 'absolute', top: 16, right: 16, padding: 8 },
+  statText: { fontSize: fontSize.caption, color: colors.textMuted },
+  deleteAction: {
+    backgroundColor: colors.danger,
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: 80,
+    borderRadius: radius.md,
+    marginLeft: spacing.sm,
+  },
 });

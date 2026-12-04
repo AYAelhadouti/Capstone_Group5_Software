@@ -5,6 +5,8 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { colors, fontSize, radius, shadow, spacing } from '../theme/tokens';
+import { Card, ScreenHeader } from '../components/DashboardUI';
 import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
@@ -254,13 +256,11 @@ export default function CounterScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={handleBack}>
-          <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>{name || 'Counter'}</Text>
-        <LanguageToggle style={styles.langToggle} />
-      </View>
+      <ScreenHeader
+        title={name || 'Counter'}
+        onBack={handleBack}
+        right={<LanguageToggle style={styles.langToggle} />}
+      />
 
       <View style={styles.body}>
         <ScrollView
@@ -268,7 +268,7 @@ export default function CounterScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-        <View style={styles.counterCard}>
+        <Card style={styles.counterCard}>
           <Text style={styles.counterTitle}>{t('counter_row')}</Text>
           <View style={styles.counterRow}>
             <TouchableOpacity
@@ -276,7 +276,7 @@ export default function CounterScreen() {
               onPress={handleRemoveRow}
               disabled={localRows === 0}
             >
-              <MaterialCommunityIcons name="minus-circle" size={32} color={localRows === 0 ? '#aaa' : '#fff'} />
+              <MaterialCommunityIcons name="minus-circle" size={32} color={localRows === 0 ? colors.textFaint : colors.onPrimary} />
               <Text style={[styles.btnText, localRows === 0 && styles.btnTextDisabled]}>{t('counter_remove')}</Text>
             </TouchableOpacity>
 
@@ -299,13 +299,13 @@ export default function CounterScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity style={[styles.btn, styles.btnGreen]} onPress={handleAddRow}>
-              <MaterialCommunityIcons name="plus-circle" size={32} color="#fff" />
+              <MaterialCommunityIcons name="plus-circle" size={32} color={colors.onPrimary} />
               <Text style={styles.btnText}>{t('counter_add')}</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </Card>
 
-        <View style={styles.counterCard}>
+        <Card style={styles.counterCard}>
           <Text style={styles.counterTitle}>{t('counter_stitch')}</Text>
           <View style={styles.counterRow}>
             <TouchableOpacity
@@ -313,7 +313,7 @@ export default function CounterScreen() {
               onPress={handleRemoveStitch}
               disabled={localStitches === 0}
             >
-              <MaterialCommunityIcons name="minus-circle" size={32} color={localStitches === 0 ? '#aaa' : '#fff'} />
+              <MaterialCommunityIcons name="minus-circle" size={32} color={localStitches === 0 ? colors.textFaint : colors.onPrimary} />
               <Text style={[styles.btnText, localStitches === 0 && styles.btnTextDisabled]}>{t('counter_remove')}</Text>
             </TouchableOpacity>
 
@@ -336,11 +336,11 @@ export default function CounterScreen() {
             </TouchableOpacity>
 
             <TouchableOpacity style={[styles.btn, styles.btnGreen]} onPress={handleAddStitch}>
-              <MaterialCommunityIcons name="plus-circle" size={32} color="#fff" />
+              <MaterialCommunityIcons name="plus-circle" size={32} color={colors.onPrimary} />
               <Text style={styles.btnText}>{t('counter_add')}</Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </Card>
         </ScrollView>
 
         <View style={styles.sessionEndSection}>
@@ -390,7 +390,7 @@ export default function CounterScreen() {
             <MaterialCommunityIcons
               name="stop-circle-outline"
               size={22}
-              color={currentSessionId ? '#c45c5c' : '#bbb'}
+              color={currentSessionId ? colors.danger : colors.textFaint}
             />
             <Text
               style={[
@@ -405,7 +405,7 @@ export default function CounterScreen() {
 
         {bleConnected ? (
           <View style={styles.pauseSection}>
-            <View style={styles.pauseCard}>
+            <Card>
               <TouchableOpacity
                 style={[styles.pauseMainButton, isPaused ? styles.pauseMainButtonResume : styles.pauseMainButtonPause]}
                 onPress={handleTogglePause}
@@ -414,20 +414,20 @@ export default function CounterScreen() {
                 <MaterialCommunityIcons
                   name={isPaused ? 'play-circle' : 'pause-circle'}
                   size={26}
-                  color="#fff"
+                  color={colors.onPrimary}
                 />
                 <Text style={styles.pauseMainButtonText}>
                   {isPaused ? t('counter_resume') : t('counter_pause')}
                 </Text>
               </TouchableOpacity>
-            </View>
+            </Card>
           </View>
         ) : null}
 
         <View style={styles.bleFooter}>
-          <View style={styles.bleCard}>
+          <Card>
             <View style={styles.bleHeaderRow}>
-              <MaterialCommunityIcons name="bluetooth" size={22} color="#dc267f" />
+              <MaterialCommunityIcons name="bluetooth" size={22} color={colors.primary} />
               <Text style={styles.bleTitle}>{t('counter_ble_title')}</Text>
             </View>
             <View style={styles.bleStatusRow}>
@@ -468,19 +468,19 @@ export default function CounterScreen() {
             >
               {bleConnected ? (
                 <>
-                  <MaterialCommunityIcons name="bluetooth-off" size={20} color="#555" />
+                  <MaterialCommunityIcons name="bluetooth-off" size={20} color={colors.textMuted} />
                   <Text style={styles.bleButtonTextSecondary}>{t('counter_ble_disconnect')}</Text>
                 </>
               ) : bleConnecting ? (
-                <ActivityIndicator size="small" color="#fff" />
+                <ActivityIndicator size="small" color={colors.onPrimary} />
               ) : (
                 <>
-                  <MaterialCommunityIcons name="bluetooth-connect" size={20} color="#fff" />
+                  <MaterialCommunityIcons name="bluetooth-connect" size={20} color={colors.onPrimary} />
                   <Text style={styles.bleButtonText}>{t('counter_ble_connect')}</Text>
                 </>
               )}
             </TouchableOpacity>
-          </View>
+          </Card>
         </View>
       </View>
     </SafeAreaView>
@@ -488,21 +488,18 @@ export default function CounterScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F5F5' },
+  container: { flex: 1, backgroundColor: colors.bg },
   body: { flex: 1 },
   scroll: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#EEE', elevation: 2 },
-  backButton: { padding: 8, width: 40 },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: 'bold', color: '#333', textAlign: 'center' },
   langToggle: { flexShrink: 0, minWidth: 40, alignItems: 'center', justifyContent: 'center' },
-  content: { padding: 16, paddingBottom: 24, flexGrow: 1 },
+  content: { padding: spacing.lg, paddingBottom: spacing.xxl, flexGrow: 1 },
   sessionEndSection: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 8,
-    backgroundColor: '#F5F5F5',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+    backgroundColor: colors.bg,
     borderTopWidth: 1,
-    borderTopColor: '#e8e8e8',
+    borderTopColor: colors.border,
     alignItems: 'center',
   },
   sessionEndButton: {
@@ -513,129 +510,99 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 400,
     paddingVertical: 14,
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.xl,
     borderRadius: 14,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1.5,
-    borderColor: '#e8b4b4',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    borderColor: colors.danger,
+    ...shadow,
   },
   sessionEndButtonText: {
-    fontSize: 16,
+    fontSize: fontSize.bodyLg,
     fontWeight: '700',
-    color: '#c45c5c',
+    color: colors.danger,
   },
   sessionEndButtonDisabled: {
-    borderColor: '#e8e8e8',
-    backgroundColor: '#fafafa',
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceAlt,
     opacity: 1,
   },
   sessionEndButtonTextDisabled: {
-    color: '#bbb',
+    color: colors.textFaint,
   },
   pauseSection: {
-    paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 8,
-    backgroundColor: '#F5F5F5',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+    backgroundColor: colors.bg,
     borderTopWidth: 1,
-    borderTopColor: '#e8e8e8',
-  },
-  pauseCard: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#f0e6ec',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 6,
-    elevation: 2,
+    borderTopColor: colors.border,
   },
   pauseMainButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    borderRadius: 12,
+    borderRadius: radius.md,
     paddingVertical: 15,
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.xl,
   },
-  pauseMainButtonPause: { backgroundColor: '#5DA9E9' },
-  pauseMainButtonResume: { backgroundColor: '#27A37E' },
-  pauseMainButtonText: { color: '#fff', fontSize: 17, fontWeight: '700' },
+  pauseMainButtonPause: { backgroundColor: colors.info },
+  pauseMainButtonResume: { backgroundColor: colors.success },
+  pauseMainButtonText: { color: colors.onPrimary, fontSize: 17, fontWeight: '700' },
   bleFooter: {
     borderTopWidth: 1,
-    borderTopColor: '#e8e8e8',
-    backgroundColor: '#F5F5F5',
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
-  bleCard: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    padding: 18,
-    marginBottom: 0,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    borderWidth: 1,
-    borderColor: '#f0e6ec',
+    borderTopColor: colors.border,
+    backgroundColor: colors.bg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
   },
   bleHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-  bleTitle: { fontSize: 16, fontWeight: '700', color: '#333', flex: 1 },
+  bleTitle: { fontSize: fontSize.bodyLg, fontWeight: '700', color: colors.text, flex: 1 },
   bleStatusRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
   bleStatusDot: { width: 10, height: 10, borderRadius: 5, marginRight: 10 },
-  bleDotOff: { backgroundColor: '#bbb' },
-  bleDotConnecting: { backgroundColor: '#e6a336' },
-  bleDotOn: { backgroundColor: '#27A37E' },
-  bleStatusText: { fontSize: 15, fontWeight: '600', color: '#444', flex: 1 },
+  bleDotOff: { backgroundColor: colors.textFaint },
+  bleDotConnecting: { backgroundColor: colors.warning },
+  bleDotOn: { backgroundColor: colors.success },
+  bleStatusText: { fontSize: 15, fontWeight: '600', color: colors.text, flex: 1 },
   batteryRow: { marginBottom: 14 },
   bleButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    backgroundColor: '#dc267f',
+    backgroundColor: colors.primary,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: radius.md,
   },
   bleButtonSecondary: {
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.border,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.borderStrong,
   },
   bleButtonDisabled: {
     opacity: 0.85,
   },
-  bleButtonText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  bleButtonTextSecondary: { color: '#555', fontSize: 16, fontWeight: '700' },
-  bleFootnote: { marginTop: 12, fontSize: 12, color: '#999', lineHeight: 17, textAlign: 'center' },
-  counterCard: { backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 16, elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8 },
-  counterTitle: { fontSize: 16, fontWeight: '600', color: '#333', marginBottom: 16, textAlign: 'center' },
+  bleButtonText: { color: colors.onPrimary, fontSize: fontSize.bodyLg, fontWeight: '700' },
+  bleButtonTextSecondary: { color: colors.textMuted, fontSize: fontSize.bodyLg, fontWeight: '700' },
+  counterCard: { padding: spacing.xl, marginBottom: spacing.lg },
+  counterTitle: { fontSize: fontSize.bodyLg, fontWeight: '600', color: colors.text, marginBottom: spacing.lg, textAlign: 'center' },
   counterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   countDisplay: { alignItems: 'center', flex: 1 },
-  countNumber: { fontSize: 52, fontWeight: 'bold', color: '#dc267f' },
-  countLabel: { fontSize: 13, color: '#666', fontWeight: '600', marginTop: 2 },
-  editHint: { fontSize: 10, color: '#bbb', fontStyle: 'italic', marginTop: 4 },
+  countNumber: { fontSize: 52, fontWeight: 'bold', color: colors.primary },
+  countLabel: { fontSize: 13, color: colors.textMuted, fontWeight: '600', marginTop: 2 },
+  editHint: { fontSize: 10, color: colors.textFaint, fontStyle: 'italic', marginTop: spacing.xs },
   editWrap: { alignItems: 'center' },
-  editInput: { fontSize: 40, fontWeight: 'bold', color: '#dc267f', borderWidth: 2, borderColor: '#dc267f', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4, textAlign: 'center', minWidth: 100, backgroundColor: '#fff' },
-  editActions: { flexDirection: 'row', marginTop: 8, gap: 10 },
-  confirmBtn: { backgroundColor: '#27A37E', width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  cancelBtn: { backgroundColor: '#F44336', width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  confirmText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  btn: { alignItems: 'center', justifyContent: 'center', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 8, width: '30%', minHeight: 90 },
-  btnGreen: { backgroundColor: '#27A37E' },
-  btnRed: { backgroundColor: '#e15554' },
-  btnDisabled: { backgroundColor: '#e0e0e0' },
-  btnText: { color: '#fff', fontSize: 13, fontWeight: '600', marginTop: 6, textAlign: 'center' },
-  btnTextDisabled: { color: '#aaa' },
+  editInput: { fontSize: 40, fontWeight: 'bold', color: colors.primary, borderWidth: 2, borderColor: colors.primary, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: spacing.xs, textAlign: 'center', minWidth: 100, backgroundColor: colors.surface },
+  editActions: { flexDirection: 'row', marginTop: spacing.sm, gap: 10 },
+  confirmBtn: { backgroundColor: colors.success, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  cancelBtn: { backgroundColor: colors.danger, width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  confirmText: { color: colors.onPrimary, fontSize: fontSize.bodyLg, fontWeight: 'bold' },
+  btn: { alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, paddingVertical: spacing.md, paddingHorizontal: spacing.sm, width: '30%', minHeight: 90 },
+  btnGreen: { backgroundColor: colors.success },
+  btnRed: { backgroundColor: colors.danger },
+  btnDisabled: { backgroundColor: colors.border },
+  btnText: { color: colors.onPrimary, fontSize: 13, fontWeight: '600', marginTop: 6, textAlign: 'center' },
+  btnTextDisabled: { color: colors.textFaint },
 });

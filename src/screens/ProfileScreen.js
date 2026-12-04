@@ -17,6 +17,8 @@ import * as Sharing from 'expo-sharing';
 import { restoreUserData } from '../services/BackupService';
 import autoBackup, { useBackupStatus } from '../services/AutoBackup';
 import BackupStatus from '../components/BackupStatus';
+import { Button, Card, SectionTitle } from '../components/DashboardUI';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 
 export default function ProfileScreen({ navigation }) {
   const { currentUser, logout, updateProfile } = useAuth();
@@ -238,13 +240,11 @@ export default function ProfileScreen({ navigation }) {
   if (!currentUser) {
     return (
       <SafeAreaView style={styles.container}>
-        <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+        <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
         <View style={styles.errorContainer}>
-          <MaterialCommunityIcons name="alert-circle" size={64} color="#F44336" />
+          <MaterialCommunityIcons name="alert-circle" size={64} color={colors.danger} />
           <Text style={styles.errorText}>{t('profile_user_not_signed')}</Text>
-          <TouchableOpacity style={styles.loginButton} onPress={() => navigation?.navigate('Login')}>
-            <Text style={styles.loginButtonText}>{t('profile_sign_in')}</Text>
-          </TouchableOpacity>
+          <Button label={t('profile_sign_in')} onPress={() => navigation?.navigate('Login')} />
         </View>
       </SafeAreaView>
     );
@@ -252,24 +252,24 @@ export default function ProfileScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
 
       <View style={styles.topBar}>
         <LanguageToggle />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.profileHeader}>
+        <Card style={styles.profileHeader}>
           <View style={styles.avatarContainer}>
             {avatarUri ? (
               <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
             ) : (
               <View style={styles.avatar}>
-                <MaterialCommunityIcons name="account" size={60} color="#dc267f" />
+                <MaterialCommunityIcons name="account" size={60} color={colors.primary} />
               </View>
             )}
             <TouchableOpacity style={styles.editAvatarButton} onPress={openEditModal}>
-              <MaterialCommunityIcons name="pencil" size={20} color="#fff" />
+              <MaterialCommunityIcons name="pencil" size={20} color={colors.onPrimary} />
             </TouchableOpacity>
           </View>
           <Text style={styles.userName}>{currentUser.name || 'User'}</Text>
@@ -290,37 +290,37 @@ export default function ProfileScreen({ navigation }) {
               <Text style={styles.statLabel}>{t('profile_completed')}</Text>
             </View>
           </View>
-        </View>
+        </Card>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('profile_my_account')}</Text>
+        <Card style={styles.section}>
+          <SectionTitle title={t('profile_my_account')} />
           <TouchableOpacity style={styles.menuItem} onPress={openEditModal}>
-            <MaterialCommunityIcons name="account-edit" size={24} color="#666" />
+            <MaterialCommunityIcons name="account-edit" size={24} color={colors.textMuted} />
             <Text style={styles.menuText}>{t('profile_edit_profile')}</Text>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textFaint} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('ForgotPassword')}>
-            <MaterialCommunityIcons name="lock" size={24} color="#666" />
+            <MaterialCommunityIcons name="lock" size={24} color={colors.textMuted} />
             <Text style={styles.menuText}>{t('profile_change_password')}</Text>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textFaint} />
           </TouchableOpacity>
-        </View>
+        </Card>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('profile_my_projects')}</Text>
+        <Card style={styles.section}>
+          <SectionTitle title={t('profile_my_projects')} />
           <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Projects')}>
-            <MaterialCommunityIcons name="folder" size={24} color="#666" />
+            <MaterialCommunityIcons name="folder" size={24} color={colors.textMuted} />
             <Text style={styles.menuText}>{t('profile_view_projects')}</Text>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textFaint} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('Analytics')}>
-            <MaterialCommunityIcons name="chart-bar" size={24} color="#666" />
+            <MaterialCommunityIcons name="chart-bar" size={24} color={colors.textMuted} />
             <Text style={styles.menuText}>{t('profile_detailed_stats')}</Text>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textFaint} />
           </TouchableOpacity>
-        </View>
+        </Card>
 
-        <View style={styles.accountInfo}>
+        <Card style={styles.accountInfo}>
           <Text style={styles.infoTitle}>{t('profile_account_info')}</Text>
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>{t('profile_member_since')}</Text>
@@ -329,23 +329,23 @@ export default function ProfileScreen({ navigation }) {
           <View style={styles.infoRow}>
             <Text style={styles.infoLabel}>{t('profile_email_verified')}</Text>
             <View style={styles.verifiedBadge}>
-              <MaterialCommunityIcons name="check-circle" size={16} color="#4CAF50" />
+              <MaterialCommunityIcons name="check-circle" size={16} color={colors.success} />
               <Text style={styles.verifiedText}>{t('profile_yes')}</Text>
             </View>
           </View>
-        </View>
+        </Card>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('profile_help')}</Text>
+        <Card style={styles.section}>
+          <SectionTitle title={t('profile_help')} />
           <TouchableOpacity style={styles.menuItem} onPress={handleContactUs}>
-            <MaterialCommunityIcons name="email" size={24} color="#666" />
+            <MaterialCommunityIcons name="email" size={24} color={colors.textMuted} />
             <Text style={styles.menuText}>{t('profile_contact')}</Text>
-            <MaterialCommunityIcons name="chevron-right" size={24} color="#999" />
+            <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textFaint} />
           </TouchableOpacity>
-        </View>
+        </Card>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{t('profile_data_title')}</Text>
+        <Card style={styles.section}>
+          <SectionTitle title={t('profile_data_title')} />
           <Text style={styles.backupMeta}>
             {t('profile_last_backup')}{' '}
             {lastBackupAt
@@ -360,10 +360,10 @@ export default function ProfileScreen({ navigation }) {
             disabled={backupBusy != null}
           >
             {backupBusy === 'backup' ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={colors.onPrimary} />
             ) : (
               <>
-                <MaterialCommunityIcons name="cloud-upload" size={22} color="#fff" />
+                <MaterialCommunityIcons name="cloud-upload" size={22} color={colors.onPrimary} />
                 <Text style={styles.backupButtonText}>{t('profile_backup')}</Text>
               </>
             )}
@@ -374,23 +374,25 @@ export default function ProfileScreen({ navigation }) {
             disabled={backupBusy != null}
           >
             {backupBusy === 'restore' ? (
-              <ActivityIndicator color="#dc267f" />
+              <ActivityIndicator color={colors.primary} />
             ) : (
               <>
-                <MaterialCommunityIcons name="cloud-download" size={22} color="#dc267f" />
+                <MaterialCommunityIcons name="cloud-download" size={22} color={colors.primary} />
                 <Text style={styles.restoreButtonText}>{t('profile_restore')}</Text>
               </>
             )}
           </TouchableOpacity>
           <TouchableOpacity style={styles.exportButton} onPress={shareDb} disabled={backupBusy != null}>
-            <MaterialCommunityIcons name="database-export" size={22} color="#fff" />
+            <MaterialCommunityIcons name="database-export" size={22} color={colors.onPrimary} />
             <Text style={styles.exportButtonText}>{t('profile_export_db')}</Text>
           </TouchableOpacity>
-        </View>
+        </Card>
 
-        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-          <MaterialCommunityIcons name="logout" size={24} color="#F44336" />
-          <Text style={styles.logoutText}>{t('profile_sign_out')}</Text>
+        <TouchableOpacity onPress={handleLogout}>
+          <Card style={styles.logoutButton}>
+            <MaterialCommunityIcons name="logout" size={24} color={colors.danger} />
+            <Text style={styles.logoutText}>{t('profile_sign_out')}</Text>
+          </Card>
         </TouchableOpacity>
 
         <View style={styles.footer}>
@@ -412,7 +414,7 @@ export default function ProfileScreen({ navigation }) {
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>{t('profile_edit_profile')}</Text>
               <TouchableOpacity onPress={() => setEditVisible(false)} disabled={isSaving}>
-                <MaterialCommunityIcons name="close" size={24} color="#666" />
+                <MaterialCommunityIcons name="close" size={24} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
 
@@ -421,11 +423,11 @@ export default function ProfileScreen({ navigation }) {
                 <Image source={{ uri: editAvatar }} style={styles.modalAvatarImage} />
               ) : (
                 <View style={styles.modalAvatarPlaceholder}>
-                  <MaterialCommunityIcons name="account" size={60} color="#dc267f" />
+                  <MaterialCommunityIcons name="account" size={60} color={colors.primary} />
                 </View>
               )}
               <View style={styles.modalCameraButton}>
-                <MaterialCommunityIcons name="camera" size={18} color="#fff" />
+                <MaterialCommunityIcons name="camera" size={18} color={colors.onPrimary} />
               </View>
             </TouchableOpacity>
             <Text style={styles.modalAvatarHint}>Tap to change photo</Text>
@@ -433,13 +435,13 @@ export default function ProfileScreen({ navigation }) {
             <View style={styles.modalInputGroup}>
               <Text style={styles.modalLabel}>Display Name</Text>
               <View style={styles.modalInputRow}>
-                <MaterialCommunityIcons name="account" size={20} color="#999" style={{ marginRight: 10 }} />
+                <MaterialCommunityIcons name="account" size={20} color={colors.textFaint} style={{ marginRight: 10 }} />
                 <TextInput
                   style={styles.modalInput}
                   value={editName}
                   onChangeText={setEditName}
                   placeholder="Enter your name"
-                  placeholderTextColor="#bbb"
+                  placeholderTextColor={colors.textFaint}
                   autoCorrect={false}
                   editable={!isSaving}
                 />
@@ -452,10 +454,10 @@ export default function ProfileScreen({ navigation }) {
               disabled={isSaving}
             >
               {isSaving ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={colors.onPrimary} />
               ) : (
                 <>
-                  <MaterialCommunityIcons name="content-save" size={20} color="#fff" />
+                  <MaterialCommunityIcons name="content-save" size={20} color={colors.onPrimary} />
                   <Text style={styles.modalSaveText}>Save Changes</Text>
                 </>
               )}
@@ -476,67 +478,64 @@ export default function ProfileScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
-  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16, paddingVertical: 10, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
-  scrollContent: { padding: 16, paddingBottom: 40 },
-  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  errorText: { fontSize: 18, color: '#333', marginTop: 16, marginBottom: 24 },
-  loginButton: { backgroundColor: '#dc267f', paddingHorizontal: 32, paddingVertical: 12, borderRadius: 8 },
-  loginButtonText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
+  container: { flex: 1, backgroundColor: colors.surfaceAlt },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: spacing.lg, paddingVertical: 10, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
+  scrollContent: { padding: spacing.lg, paddingBottom: 40 },
+  errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.xl },
+  errorText: { fontSize: fontSize.title, color: colors.text, marginTop: spacing.lg, marginBottom: spacing.xxl },
 
-  profileHeader: { alignItems: 'center', backgroundColor: '#fff', borderRadius: 20, padding: 24, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
-  avatarContainer: { position: 'relative', marginBottom: 16 },
+  profileHeader: { alignItems: 'center', borderRadius: 20, padding: spacing.xxl, marginBottom: spacing.xl },
+  avatarContainer: { position: 'relative', marginBottom: spacing.lg },
   avatarImage: { width: 100, height: 100, borderRadius: 50 },
-  avatar: { width: 100, height: 100, borderRadius: 50, backgroundColor: '#F3E5F5', justifyContent: 'center', alignItems: 'center' },
-  editAvatarButton: { position: 'absolute', bottom: 0, right: 0, backgroundColor: '#dc267f', width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', borderWidth: 3, borderColor: '#fff' },
-  userName: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 4 },
-  userEmail: { fontSize: 16, color: '#666', marginBottom: 24 },
-  statsContainer: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', paddingHorizontal: 20 },
+  avatar: { width: 100, height: 100, borderRadius: 50, backgroundColor: colors.primarySoft, justifyContent: 'center', alignItems: 'center' },
+  editAvatarButton: { position: 'absolute', bottom: 0, right: 0, backgroundColor: colors.primary, width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center', borderWidth: 3, borderColor: colors.surface },
+  userName: { fontSize: 24, fontWeight: 'bold', color: colors.text, marginBottom: spacing.xs },
+  userEmail: { fontSize: fontSize.bodyLg, color: colors.textMuted, marginBottom: spacing.xxl },
+  statsContainer: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', paddingHorizontal: spacing.xl },
   statItem: { alignItems: 'center', flex: 1 },
-  statNumber: { fontSize: 24, fontWeight: 'bold', color: '#dc267f' },
-  statLabel: { fontSize: 14, color: '#666', marginTop: 4 },
-  statDivider: { width: 1, height: 40, backgroundColor: '#eee' },
+  statNumber: { fontSize: 24, fontWeight: 'bold', color: colors.primary },
+  statLabel: { fontSize: fontSize.body, color: colors.textMuted, marginTop: spacing.xs },
+  statDivider: { width: 1, height: 40, backgroundColor: colors.border },
 
-  section: { backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
-  sectionTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginBottom: 16 },
-  menuItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
-  menuText: { flex: 1, fontSize: 16, color: '#333', marginLeft: 16 },
-  accountInfo: { backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2 },
-  infoTitle: { fontSize: 16, fontWeight: '600', color: '#333', marginBottom: 16 },
-  infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
-  infoLabel: { fontSize: 14, color: '#666' },
-  infoValue: { fontSize: 14, color: '#333', fontWeight: '500' },
-  verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  verifiedText: { fontSize: 14, color: '#4CAF50', fontWeight: '500' },
-  backupMeta: { fontSize: 14, color: '#333', fontWeight: '600', marginBottom: 8 },
-  backupHint: { fontSize: 13, color: '#777', lineHeight: 18, marginBottom: 16 },
-  backupButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#dc267f', borderRadius: 12, paddingVertical: 14, marginBottom: 10, gap: 10 },
-  backupButtonText: { fontSize: 16, fontWeight: '700', color: '#fff' },
-  restoreButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', borderRadius: 12, paddingVertical: 14, marginBottom: 10, gap: 10, borderWidth: 2, borderColor: '#dc267f' },
-  restoreButtonText: { fontSize: 16, fontWeight: '700', color: '#dc267f' },
-  exportButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#6c757d', borderRadius: 12, paddingVertical: 14, gap: 10 },
-  exportButtonText: { fontSize: 16, fontWeight: '600', color: '#fff' },
-  logoutButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2, gap: 12 },
-  logoutText: { fontSize: 18, fontWeight: '600', color: '#F44336' },
-  footer: { alignItems: 'center', padding: 20 },
-  version: { color: '#999', fontSize: 12, marginBottom: 8 },
+  section: { padding: spacing.xl, marginBottom: spacing.lg },
+  menuItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.border },
+  menuText: { flex: 1, fontSize: fontSize.bodyLg, color: colors.text, marginLeft: spacing.lg },
+  accountInfo: { padding: spacing.xl, marginBottom: spacing.xl },
+  infoTitle: { fontSize: fontSize.bodyLg, fontWeight: '600', color: colors.text, marginBottom: spacing.lg },
+  infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  infoLabel: { fontSize: fontSize.body, color: colors.textMuted },
+  infoValue: { fontSize: fontSize.body, color: colors.text, fontWeight: '500' },
+  verifiedBadge: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  verifiedText: { fontSize: fontSize.body, color: colors.success, fontWeight: '500' },
+  backupMeta: { fontSize: fontSize.body, color: colors.text, fontWeight: '600', marginBottom: spacing.sm },
+  backupHint: { fontSize: 13, color: colors.textMuted, lineHeight: 18, marginBottom: spacing.lg },
+  backupButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 14, marginBottom: 10, gap: 10 },
+  backupButtonText: { fontSize: fontSize.bodyLg, fontWeight: '700', color: colors.onPrimary },
+  restoreButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface, borderRadius: radius.md, paddingVertical: 14, marginBottom: 10, gap: 10, borderWidth: 2, borderColor: colors.primary },
+  restoreButtonText: { fontSize: fontSize.bodyLg, fontWeight: '700', color: colors.primary },
+  exportButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.textMuted, borderRadius: radius.md, paddingVertical: 14, gap: 10 },
+  exportButtonText: { fontSize: fontSize.bodyLg, fontWeight: '600', color: colors.onPrimary },
+  logoutButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: spacing.xl, marginBottom: spacing.xl, gap: spacing.md },
+  logoutText: { fontSize: fontSize.title, fontWeight: '600', color: colors.danger },
+  footer: { alignItems: 'center', padding: spacing.xl },
+  version: { color: colors.textFaint, fontSize: fontSize.caption, marginBottom: spacing.sm },
 
   modalOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' },
-  modalSheet: { backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 24, paddingBottom: 40 },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 },
-  modalTitle: { fontSize: 20, fontWeight: 'bold', color: '#333' },
-  modalAvatarWrapper: { alignSelf: 'center', position: 'relative', marginBottom: 8 },
+  modalSheet: { backgroundColor: colors.surface, borderTopLeftRadius: spacing.xxl, borderTopRightRadius: spacing.xxl, padding: spacing.xxl, paddingBottom: 40 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.xxl },
+  modalTitle: { fontSize: 20, fontWeight: 'bold', color: colors.text },
+  modalAvatarWrapper: { alignSelf: 'center', position: 'relative', marginBottom: spacing.sm },
   modalAvatarImage: { width: 110, height: 110, borderRadius: 55 },
-  modalAvatarPlaceholder: { width: 110, height: 110, borderRadius: 55, backgroundColor: '#F3E5F5', justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#eee' },
-  modalCameraButton: { position: 'absolute', bottom: 4, right: 4, backgroundColor: '#dc267f', width: 34, height: 34, borderRadius: 17, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#fff' },
-  modalAvatarHint: { textAlign: 'center', fontSize: 12, color: '#999', marginBottom: 24 },
-  modalInputGroup: { marginBottom: 24 },
-  modalLabel: { fontSize: 14, fontWeight: '600', color: '#333', marginBottom: 10 },
-  modalInputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#ddd', borderRadius: 12, paddingHorizontal: 14, backgroundColor: '#f9f9f9' },
-  modalInput: { flex: 1, height: 52, fontSize: 16, color: '#333' },
-  modalSaveButton: { backgroundColor: '#dc267f', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 12, gap: 10, marginBottom: 12 },
+  modalAvatarPlaceholder: { width: 110, height: 110, borderRadius: 55, backgroundColor: colors.primarySoft, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: colors.border },
+  modalCameraButton: { position: 'absolute', bottom: 4, right: 4, backgroundColor: colors.primary, width: 34, height: 34, borderRadius: 17, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: colors.surface },
+  modalAvatarHint: { textAlign: 'center', fontSize: fontSize.caption, color: colors.textFaint, marginBottom: spacing.xxl },
+  modalInputGroup: { marginBottom: spacing.xxl },
+  modalLabel: { fontSize: fontSize.body, fontWeight: '600', color: colors.text, marginBottom: 10 },
+  modalInputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: colors.borderStrong, borderRadius: radius.md, paddingHorizontal: 14, backgroundColor: colors.surfaceAlt },
+  modalInput: { flex: 1, height: 52, fontSize: fontSize.bodyLg, color: colors.text },
+  modalSaveButton: { backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.lg, borderRadius: radius.md, gap: 10, marginBottom: spacing.md },
   modalSaveButtonDisabled: { opacity: 0.6 },
-  modalSaveText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  modalCancelButton: { alignItems: 'center', paddingVertical: 12 },
-  modalCancelText: { fontSize: 16, color: '#999' },
+  modalSaveText: { color: colors.onPrimary, fontSize: fontSize.bodyLg, fontWeight: 'bold' },
+  modalCancelButton: { alignItems: 'center', paddingVertical: spacing.md },
+  modalCancelText: { fontSize: fontSize.bodyLg, color: colors.textFaint },
 });

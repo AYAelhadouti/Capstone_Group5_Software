@@ -1,36 +1,32 @@
 import { MD3LightTheme } from 'react-native-paper';
-
-const PINK = '#dc267f';
-const PINK_DARK = '#b81d68';
-const PINK_SOFT = '#fdeaf3';
-const PINK_SOFTER = '#fff5f9';
+import { colors } from './tokens';
 
 const paperTheme = {
   ...MD3LightTheme,
   colors: {
     ...MD3LightTheme.colors,
-    primary: PINK,
-    onPrimary: '#ffffff',
-    primaryContainer: PINK_SOFT,
-    onPrimaryContainer: PINK_DARK,
-    secondary: PINK,
-    onSecondary: '#ffffff',
-    secondaryContainer: PINK_SOFT,
-    onSecondaryContainer: PINK_DARK,
-    tertiary: PINK,
-    onTertiary: '#ffffff',
-    tertiaryContainer: PINK_SOFT,
-    onTertiaryContainer: PINK_DARK,
-    surfaceVariant: PINK_SOFTER,
-    onSurfaceVariant: '#6b6472',
-    outline: '#ddd6e1',
-    outlineVariant: '#ece8ee',
-    inversePrimary: '#f48fb1',
+    primary: colors.primary,
+    onPrimary: colors.onPrimary,
+    primaryContainer: colors.primarySoft,
+    onPrimaryContainer: colors.primaryDark,
+    secondary: colors.primary,
+    onSecondary: colors.onPrimary,
+    secondaryContainer: colors.primarySoft,
+    onSecondaryContainer: colors.primaryDark,
+    tertiary: colors.primary,
+    onTertiary: colors.onPrimary,
+    tertiaryContainer: colors.primarySoft,
+    onTertiaryContainer: colors.primaryDark,
+    surfaceVariant: colors.primarySofter,
+    onSurfaceVariant: colors.textMuted,
+    outline: colors.borderStrong,
+    outlineVariant: colors.border,
+    inversePrimary: colors.primaryLight,
     elevation: {
       ...MD3LightTheme.colors.elevation,
-      level1: PINK_SOFTER,
-      level2: PINK_SOFTER,
-      level3: PINK_SOFT,
+      level1: colors.primarySofter,
+      level2: colors.primarySofter,
+      level3: colors.primarySoft,
     },
   },
 };

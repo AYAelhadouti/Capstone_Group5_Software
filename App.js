@@ -10,6 +10,7 @@ import { LanguageProvider, useLanguage } from './src/contexts/LanguageContext';
 import { PaperProvider } from 'react-native-paper';
 import paperTheme from './src/theme/paperTheme';
 import useStore from './src/store/useStore';
+import { colors } from './src/theme/tokens';
 import './src/lib/polyfills';
 
 import LoginScreen from './src/screens/LoginScreen';
@@ -40,7 +41,7 @@ const TAB_LABELS = {
 function LoadingScreen() {
   return (
     <View style={styles.loadingContainer}>
-      <ActivityIndicator size="large" color="#dc267f" />
+      <ActivityIndicator size="large" color={colors.primary} />
       <Text style={styles.loadingText}>Loading...</Text>
     </View>
   );
@@ -61,11 +62,11 @@ function MainTabs() {
           else if (route.name === 'Profile') iconName = 'account';
           return <MaterialCommunityIcons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: '#dc267f',
-        tabBarInactiveTintColor: '#999',
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textFaint,
         tabBarStyle: {
-          backgroundColor: '#fff',
-          borderTopColor: '#eee',
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
           height: 60,
           paddingBottom: 8,
           paddingTop: 8,
@@ -106,7 +107,7 @@ function ActiveSessionBar({ routeName }) {
       }}
     >
       <View style={styles.sessionBarIcon}>
-        <MaterialCommunityIcons name="play-circle" size={22} color="#fff" />
+        <MaterialCommunityIcons name="play-circle" size={22} color={colors.onPrimary} />
       </View>
       <View style={styles.sessionBarText}>
         <Text style={styles.sessionBarTitle}>{t('session_bar_title')}</Text>
@@ -141,7 +142,7 @@ function AppNavigation() {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          cardStyle: { backgroundColor: '#fff' },
+          cardStyle: { backgroundColor: colors.surface },
         }}
       >
         {!currentUser ? (
@@ -193,12 +194,12 @@ const styles = StyleSheet.create({
     bottom: 16,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#dc267f',
+    backgroundColor: colors.primary,
     borderRadius: 16,
     paddingVertical: 12,
     paddingHorizontal: 14,
     gap: 10,
-    shadowColor: '#000',
+    shadowColor: colors.text,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -214,18 +215,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sessionBarText: { flex: 1 },
-  sessionBarTitle: { color: '#fff', fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
-  sessionBarName: { color: '#fff', fontSize: 15, fontWeight: '700', marginTop: 1 },
-  sessionBarReturn: { color: '#fff', fontSize: 13, fontWeight: '700' },
+  sessionBarTitle: { color: colors.onPrimary, fontSize: 12, fontWeight: '700', letterSpacing: 0.3 },
+  sessionBarName: { color: colors.onPrimary, fontSize: 15, fontWeight: '700', marginTop: 1 },
+  sessionBarReturn: { color: colors.onPrimary, fontSize: 13, fontWeight: '700' },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F8F9FA',
+    backgroundColor: colors.surfaceAlt,
   },
   loadingText: {
     marginTop: 16,
     fontSize: 16,
-    color: '#666',
+    color: colors.textMuted,
   },
 });

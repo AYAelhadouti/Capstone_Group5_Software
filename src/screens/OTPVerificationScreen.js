@@ -8,6 +8,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 
 export default function OTPVerificationScreen({ navigation, route }) {
   const { user, signInWithOTP } = useAuth();
@@ -95,7 +96,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
       <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
         <Text style={styles.successTitle}>{language === 'fr' ? 'Email vérifié!' : 'Email Verified!'}</Text>
         <Text style={styles.successText}>{language === 'fr' ? 'Votre email a été vérifié avec succès.' : 'Your email has been verified successfully.'}</Text>
-        <ActivityIndicator size="small" color="#dc267f" style={{ marginTop: 20 }} />
+        <ActivityIndicator size="small" color={colors.primary} style={{ marginTop: spacing.xl }} />
         <Text style={styles.redirectText}>{language === 'fr' ? 'Redirection...' : 'Redirecting...'}</Text>
       </View>
     );
@@ -107,7 +108,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
         <View style={styles.langRow}><LanguageToggle /></View>
 
         <View style={styles.content}>
-          <MaterialCommunityIcons name="email-lock" size={80} color="#dc267f" />
+          <MaterialCommunityIcons name="email-lock" size={80} color={colors.primary} />
           <Text style={styles.title}>{language === 'fr' ? 'Vérification par code' : 'Code Verification'}</Text>
           <Text style={styles.message}>
             {language === 'fr' ? 'Nous avons envoyé un code à 8 chiffres à' : 'We sent an 8-digit code to'}{'\n'}
@@ -132,7 +133,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
           </View>
 
           <TouchableOpacity style={[styles.verifyButton, verifying && styles.buttonDisabled]} onPress={verifyOTP} disabled={verifying}>
-            {verifying ? <ActivityIndicator size="small" color="#fff" /> : (
+            {verifying ? <ActivityIndicator size="small" color={colors.onPrimary} /> : (
               <Text style={styles.verifyButtonText}>{language === 'fr' ? 'Vérifier le code' : 'Verify Code'}</Text>
             )}
           </TouchableOpacity>
@@ -144,7 +145,7 @@ export default function OTPVerificationScreen({ navigation, route }) {
               </Text>
             ) : (
               <TouchableOpacity onPress={resendOTP} disabled={resending}>
-                {resending ? <ActivityIndicator size="small" color="#dc267f" /> : (
+                {resending ? <ActivityIndicator size="small" color={colors.primary} /> : (
                   <Text style={styles.resendText}>{language === 'fr' ? 'Renvoyer le code' : 'Resend Code'}</Text>
                 )}
               </TouchableOpacity>
@@ -161,25 +162,25 @@ export default function OTPVerificationScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: colors.surface },
   scrollContent: { flexGrow: 1, justifyContent: 'center' },
-  langRow: { flexDirection: 'row', justifyContent: 'flex-end', padding: 12 },
-  content: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#333', marginTop: 20, marginBottom: 10 },
-  message: { fontSize: 16, color: '#666', textAlign: 'center', lineHeight: 24, marginBottom: 30 },
-  emailText: { fontWeight: 'bold', color: '#dc267f', fontSize: 16 },
+  langRow: { flexDirection: 'row', justifyContent: 'flex-end', padding: spacing.md },
+  content: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+  title: { fontSize: 24, fontWeight: 'bold', color: colors.text, marginTop: spacing.xl, marginBottom: 10 },
+  message: { fontSize: fontSize.bodyLg, color: colors.textMuted, textAlign: 'center', lineHeight: 24, marginBottom: 30 },
+  emailText: { fontWeight: 'bold', color: colors.primary, fontSize: fontSize.bodyLg },
   otpContainer: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginVertical: 20, gap: 8, flexWrap: 'wrap', paddingHorizontal: 10 },
-  otpInput: { width: 45, height: 55, borderWidth: 2, borderColor: '#e0e0e0', borderRadius: 12, textAlign: 'center', fontSize: 22, fontWeight: 'bold', color: '#333', backgroundColor: '#f9f9f9' },
-  otpInputFilled: { borderColor: '#dc267f', backgroundColor: '#fff' },
-  verifyButton: { backgroundColor: '#dc267f', paddingHorizontal: 40, paddingVertical: 15, borderRadius: 12, width: '100%', marginTop: 20, marginBottom: 15 },
+  otpInput: { width: 45, height: 55, borderWidth: 2, borderColor: colors.border, borderRadius: radius.md, textAlign: 'center', fontSize: 22, fontWeight: 'bold', color: colors.text, backgroundColor: colors.surfaceAlt },
+  otpInputFilled: { borderColor: colors.primary, backgroundColor: colors.surface },
+  verifyButton: { backgroundColor: colors.primary, paddingHorizontal: 40, paddingVertical: 15, borderRadius: radius.md, width: '100%', marginTop: 20, marginBottom: 15 },
   buttonDisabled: { opacity: 0.6 },
-  verifyButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold', textAlign: 'center' },
+  verifyButtonText: { color: colors.onPrimary, fontSize: fontSize.title, fontWeight: 'bold', textAlign: 'center' },
   resendContainer: { marginVertical: 15, minHeight: 40, justifyContent: 'center' },
-  timerText: { color: '#999', fontSize: 14 },
-  resendText: { color: '#dc267f', fontSize: 16, fontWeight: '500', textDecorationLine: 'underline' },
-  successTitle: { fontSize: 28, fontWeight: 'bold', color: '#4CAF50', marginBottom: 10 },
-  successText: { fontSize: 18, color: '#666', textAlign: 'center', lineHeight: 24 },
-  redirectText: { fontSize: 14, color: '#dc267f', marginTop: 10, fontStyle: 'italic' },
-  backButton: { marginTop: 20, padding: 10 },
-  backButtonText: { color: '#999', fontSize: 14 },
+  timerText: { color: colors.textFaint, fontSize: fontSize.body },
+  resendText: { color: colors.primary, fontSize: fontSize.bodyLg, fontWeight: '500', textDecorationLine: 'underline' },
+  successTitle: { fontSize: 28, fontWeight: 'bold', color: colors.success, marginBottom: 10 },
+  successText: { fontSize: fontSize.title, color: colors.textMuted, textAlign: 'center', lineHeight: 24 },
+  redirectText: { fontSize: fontSize.body, color: colors.primary, marginTop: 10, fontStyle: 'italic' },
+  backButton: { marginTop: spacing.xl, padding: 10 },
+  backButtonText: { color: colors.textFaint, fontSize: fontSize.body },
 });

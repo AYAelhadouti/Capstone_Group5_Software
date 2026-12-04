@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { colors, fontSize, spacing } from '../theme/tokens';
 
 const LOW_BATTERY = 20;
 
@@ -12,10 +13,10 @@ function getIcon(level) {
 }
 
 function getColor(level) {
-  if (level == null) return '#999';
-  if (level <= LOW_BATTERY) return '#D32F2F';
-  if (level <= 50) return '#F57C00';
-  return '#27A37E';
+  if (level == null) return colors.textFaint;
+  if (level <= LOW_BATTERY) return colors.danger;
+  if (level <= 50) return colors.warning;
+  return colors.success;
 }
 
 export default function BatteryIndicator({ level, label = 'Battery', lowText = 'Low battery - please charge the hook' }) {
@@ -36,8 +37,8 @@ export default function BatteryIndicator({ level, label = 'Battery', lowText = '
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  label: { fontSize: 15, fontWeight: '600', color: '#444', flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  label: { fontSize: 15, fontWeight: '600', color: colors.text, flex: 1 },
   value: { fontSize: 15, fontWeight: '700' },
-  warning: { marginTop: 6, fontSize: 12, color: '#D32F2F' },
+  warning: { marginTop: 6, fontSize: fontSize.caption, color: colors.danger },
 });
