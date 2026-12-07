@@ -1,4 +1,3 @@
-// src/screens/HomeScreen.js 
 import React, { useEffect, useState } from 'react';
 import {
   View, Text, StyleSheet, SafeAreaView, StatusBar,
@@ -9,10 +8,11 @@ import { useAuth } from '../contexts/AuthContext';
 import { useProjects } from '../contexts/ProjectContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 
 export default function HomeScreen({ navigation }) {
   const { currentUser } = useAuth();
-  const { projects, loadProjects, isLoading } = useProjects();
+  const { projects, loadProjects } = useProjects();
   const { t } = useLanguage();
   const [recentProjects, setRecentProjects] = useState([]);
 
@@ -31,10 +31,10 @@ export default function HomeScreen({ navigation }) {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'completed': return '#4CAF50';
-      case 'in_progress': return '#2196F3';
-      case 'paused': return '#FF9800';
-      default: return '#9E9E9E';
+      case 'completed': return colors.success;
+      case 'in_progress': return colors.info;
+      case 'paused': return colors.warning;
+      default: return colors.textFaint;
     }
   };
 
@@ -49,16 +49,15 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#dc267f" />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.primary} />
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>{t('home_title')}</Text>
           <View style={styles.headerRight}>
             <LanguageToggle dark style={styles.langToggle} />
             {currentUser && (
               <TouchableOpacity style={styles.profileButton} onPress={() => navigation.navigate('Profile')}>
-                <MaterialCommunityIcons name="account" size={24} color="#fff" />
+                <MaterialCommunityIcons name="account" size={24} color={colors.onPrimary} />
               </TouchableOpacity>
             )}
           </View>
@@ -68,66 +67,20 @@ export default function HomeScreen({ navigation }) {
           {currentUser ? (
             <>
               <Text style={styles.welcome}>{t('home_hello')}, {currentUser.name}!</Text>
-              <Text style={styles.subtitle}>{t('home_subtitle')}</Text>
-              
-              <View style={styles.statsCard}>
-                <Text style={styles.statsTitle}>{t('home_stats_title')}</Text>
-                <View style={styles.statsRow}>
-                  <View style={styles.stat}>
-                    <Text style={styles.statNumber}>{projects.length}</Text>
-                    <Text style={styles.statLabel}>{t('home_stats_projects')}</Text>
-                  </View>
-                  <View style={styles.stat}>
-                    <Text style={styles.statNumber}>
-                      {projects.reduce((total, p) => total + (p.stitches || 0), 0)}
-                    </Text>
-                    <Text style={styles.statLabel}>{t('home_stats_stitches')}</Text>
-                  </View>
-                  <View style={styles.stat}>
-                    <Text style={styles.statNumber}>
-                      {projects.filter(p => p.status === 'active').length}
-                    </Text>
-                    <Text style={styles.statLabel}>{t('home_stats_active')}</Text>
-                  </View>
-                </View>
-              </View>
 
-              <View style={styles.quickActions}>
-                <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('CreateProject')}>
-                  <MaterialCommunityIcons name="folder-plus" size={32} color="#dc267f" />
-                  <Text style={styles.actionText}>{t('home_new_project')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('Profile')}>
-                  <MaterialCommunityIcons name="account" size={32} color="#dc267f" />
-                  <Text style={styles.actionText}>{t('home_my_profile')}</Text>
-                </TouchableOpacity>
-              </View>
+              {recentProjects.length > 0 ? (
+                <View style={styles.recentSection}>
+                  <TouchableOpacity style={styles.recentHeader} onPress={() => navigation.navigate('Projects')} activeOpacity={0.8}>
+                    <View style={styles.recentTitleRow}>
+                      <MaterialCommunityIcons name="history" size={22} color={colors.primary} />
+                      <Text style={styles.recentTitle}>{t('home_recent_projects')}</Text>
+                    </View>
+                    <View style={styles.goToButton}>
+                      <Text style={styles.goToButtonText}>{t('home_view_all')}</Text>
+                      <MaterialCommunityIcons name="chevron-right" size={18} color={colors.onPrimary} />
+                    </View>
+                  </TouchableOpacity>
 
-              <View style={styles.recentSection}>
-                <TouchableOpacity style={styles.recentHeader} onPress={() => navigation.navigate('Projects')} activeOpacity={0.8}>
-                  <View style={styles.recentTitleRow}>
-                    <MaterialCommunityIcons name="history" size={22} color="#dc267f" />
-                    <Text style={styles.recentTitle}>{t('home_recent_projects')}</Text>
-                  </View>
-                  <View style={styles.goToButton}>
-                    <Text style={styles.goToButtonText}>{t('home_view_all')}</Text>
-                    <MaterialCommunityIcons name="chevron-right" size={18} color="#fff" />
-                  </View>
-                </TouchableOpacity>
-
-                {isLoading ? (
-                  <View style={styles.emptyState}>
-                    <Text style={styles.emptyText}>{t('home_loading')}</Text>
-                  </View>
-                ) : recentProjects.length === 0 ? (
-                  <View style={styles.emptyState}>
-                    <MaterialCommunityIcons name="folder-open-outline" size={40} color="#ccc" />
-                    <Text style={styles.emptyText}>{t('home_no_projects')}</Text>
-                    <TouchableOpacity onPress={() => navigation.navigate('CreateProject')}>
-                      <Text style={styles.emptyLink}>{t('home_create_first')}</Text>
-                    </TouchableOpacity>
-                  </View>
-                ) : (
                   <View style={styles.projectList}>
                     {recentProjects.map((project) => (
                       <TouchableOpacity
@@ -138,7 +91,7 @@ export default function HomeScreen({ navigation }) {
                       >
                         <View style={styles.projectCardLeft}>
                           <View style={styles.projectIconBg}>
-                            <MaterialCommunityIcons name="folder" size={20} color="#dc267f" />
+                            <MaterialCommunityIcons name="folder" size={20} color={colors.primary} />
                           </View>
                           <View style={styles.projectInfo}>
                             <Text style={styles.projectName} numberOfLines={1}>
@@ -150,11 +103,22 @@ export default function HomeScreen({ navigation }) {
                             </View>
                           </View>
                         </View>
-                        <MaterialCommunityIcons name="chevron-right" size={20} color="#ccc" />
+                        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.borderStrong} />
                       </TouchableOpacity>
                     ))}
                   </View>
-                )}
+                </View>
+              ) : null}
+
+              <View style={styles.quickActions}>
+                <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('CreateProject')}>
+                  <MaterialCommunityIcons name="folder-plus" size={32} color={colors.primary} />
+                  <Text style={styles.actionText}>{t('home_new_project')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.actionButton} onPress={() => navigation.navigate('Profile')}>
+                  <MaterialCommunityIcons name="account" size={32} color={colors.primary} />
+                  <Text style={styles.actionText}>{t('home_my_profile')}</Text>
+                </TouchableOpacity>
               </View>
             </>
           ) : (
@@ -176,63 +140,50 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
+  container: { flex: 1, backgroundColor: colors.surfaceAlt },
   scrollContent: { flexGrow: 1 },
   header: {
-    backgroundColor: '#dc267f', flexDirection: 'row',
+    backgroundColor: colors.primary, flexDirection: 'row',
     alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 20, paddingVertical: 16,
+    paddingHorizontal: spacing.xl, paddingVertical: spacing.lg,
   },
-  headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#fff' },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  langToggle: { marginRight: 4 },
-  profileButton: { padding: 8 },
-  content: { flex: 1, padding: 20 },
-  welcome: { fontSize: 24, fontWeight: 'bold', color: '#333', marginBottom: 8 },
-  subtitle: { fontSize: 16, color: '#666', marginBottom: 30 },
-  statsCard: {
-    backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 30,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 8, elevation: 2,
-  },
-  statsTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginBottom: 16 },
-  statsRow: { flexDirection: 'row', justifyContent: 'space-around' },
-  stat: { alignItems: 'center' },
-  statNumber: { fontSize: 28, fontWeight: 'bold', color: '#dc267f' },
-  statLabel: { fontSize: 14, color: '#666', marginTop: 4 },
-  quickActions: { flexDirection: 'row', justifyContent: 'space-around', flexWrap: 'wrap', marginBottom: 25, gap: 16 },
+  headerTitle: { fontSize: 20, fontWeight: 'bold', color: colors.onPrimary },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  langToggle: { marginRight: spacing.xs },
+  profileButton: { padding: spacing.sm },
+  content: { flex: 1, padding: spacing.xl },
+  welcome: { fontSize: 24, fontWeight: 'bold', color: colors.text, marginBottom: spacing.xl },
+  quickActions: { flexDirection: 'row', justifyContent: 'space-around', flexWrap: 'wrap', marginBottom: 25, gap: spacing.lg },
   actionButton: {
-    alignItems: 'center', backgroundColor: '#fff', padding: 20, borderRadius: 12, minWidth: 100,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 2,
-    flex: 1, marginHorizontal: 4,
+    alignItems: 'center', backgroundColor: colors.surface, padding: spacing.xl, borderRadius: radius.md, minWidth: 100,
+    shadowColor: colors.text, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 2,
+    flex: 1, marginHorizontal: spacing.xs,
   },
-  actionText: { marginTop: 8, fontSize: 14, color: '#333', fontWeight: '500' },
+  actionText: { marginTop: spacing.sm, fontSize: fontSize.body, color: colors.text, fontWeight: '500' },
   recentSection: { marginBottom: 30 },
   recentHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
   recentTitleRow: { flexDirection: 'row', alignItems: 'center' },
-  recentTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginLeft: 6 },
-  goToButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#dc267f', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 },
-  goToButtonText: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  recentTitle: { fontSize: fontSize.title, fontWeight: '600', color: colors.text, marginLeft: 6 },
+  goToButton: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary, paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: 20 },
+  goToButtonText: { color: colors.onPrimary, fontSize: 13, fontWeight: '600' },
   projectList: { gap: 10 },
   projectCard: {
-    backgroundColor: '#fff', borderRadius: 12, padding: 14, flexDirection: 'row',
+    backgroundColor: colors.surface, borderRadius: radius.md, padding: 14, flexDirection: 'row',
     alignItems: 'center', justifyContent: 'space-between',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2, marginBottom: 8,
+    shadowColor: colors.text, shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.08, shadowRadius: 4, elevation: 2, marginBottom: spacing.sm,
   },
   projectCardLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-  projectIconBg: { width: 40, height: 40, borderRadius: 10, backgroundColor: '#fce4ec', alignItems: 'center', justifyContent: 'center', marginRight: 12 },
+  projectIconBg: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
   projectInfo: { flex: 1 },
-  projectName: { fontSize: 15, fontWeight: '600', color: '#333', marginBottom: 4 },
+  projectName: { fontSize: 15, fontWeight: '600', color: colors.text, marginBottom: spacing.xs },
   projectMeta: { flexDirection: 'row', alignItems: 'center' },
   statusDot: { width: 7, height: 7, borderRadius: 4, marginRight: 5 },
-  projectStatus: { fontSize: 12, color: '#888' },
-  emptyState: { alignItems: 'center', paddingVertical: 24, backgroundColor: '#fff', borderRadius: 12 },
-  emptyText: { fontSize: 14, color: '#aaa', marginTop: 8 },
-  emptyLink: { fontSize: 14, color: '#dc267f', fontWeight: '600', marginTop: 8 },
+  projectStatus: { fontSize: fontSize.caption, color: colors.textFaint },
   notLoggedIn: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingVertical: 60 },
-  notLoggedInTitle: { fontSize: 32, fontWeight: 'bold', color: '#333', marginTop: 20, marginBottom: 16 },
-  notLoggedInText: { fontSize: 16, color: '#666', textAlign: 'center', marginBottom: 30, paddingHorizontal: 20, lineHeight: 24 },
-  loginButton: { backgroundColor: '#dc267f', paddingHorizontal: 32, paddingVertical: 16, borderRadius: 12, marginBottom: 16, width: '80%', alignItems: 'center' },
-  loginButtonText: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
-  registerButton: { backgroundColor: '#fff', borderWidth: 2, borderColor: '#dc267f', paddingHorizontal: 32, paddingVertical: 16, borderRadius: 12, width: '80%', alignItems: 'center' },
-  registerButtonText: { color: '#dc267f', fontSize: 18, fontWeight: 'bold' },
+  notLoggedInTitle: { fontSize: 32, fontWeight: 'bold', color: colors.text, marginTop: spacing.xl, marginBottom: spacing.lg },
+  notLoggedInText: { fontSize: fontSize.bodyLg, color: colors.textMuted, textAlign: 'center', marginBottom: 30, paddingHorizontal: spacing.xl, lineHeight: 24 },
+  loginButton: { backgroundColor: colors.primary, paddingHorizontal: 32, paddingVertical: spacing.lg, borderRadius: radius.md, marginBottom: spacing.lg, width: '80%', alignItems: 'center' },
+  loginButtonText: { color: colors.onPrimary, fontSize: fontSize.title, fontWeight: 'bold' },
+  registerButton: { backgroundColor: colors.surface, borderWidth: 2, borderColor: colors.primary, paddingHorizontal: 32, paddingVertical: spacing.lg, borderRadius: radius.md, width: '80%', alignItems: 'center' },
+  registerButtonText: { color: colors.primary, fontSize: fontSize.title, fontWeight: 'bold' },
 });

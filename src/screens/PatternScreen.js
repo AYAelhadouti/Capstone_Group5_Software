@@ -1,4 +1,3 @@
-// src/screens/PatternScreen.js
 import React from 'react';
 import {
   View, Text, StyleSheet, ScrollView, SafeAreaView,
@@ -9,6 +8,8 @@ import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { useLanguage } from '../contexts/LanguageContext';
 import LanguageToggle from '../components/LanguageToggle';
+import { Card } from '../components/DashboardUI';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 
 export default function PatternScreen() {
   const { t } = useLanguage();
@@ -26,23 +27,20 @@ export default function PatternScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#fff" />
+      <StatusBar barStyle="dark-content" backgroundColor={colors.surface} />
 
-      {/* Top bar with language toggle */}
       <View style={styles.topBar}>
         <Text style={styles.topBarTitle}>{t('pattern_title')}</Text>
         <LanguageToggle />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Debug: Export DB */}
         <TouchableOpacity style={styles.debugButton} onPress={shareDb}>
-          <MaterialCommunityIcons name="database-export" size={18} color="#fff" />
+          <MaterialCommunityIcons name="database-export" size={18} color={colors.onPrimary} />
           <Text style={styles.debugButtonText}>Export SQLite Database</Text>
         </TouchableOpacity>
 
-        {/* Current Stats */}
-        <View style={styles.statsCard}>
+        <Card style={styles.card}>
           <View style={styles.statRow}>
             <View style={styles.stat}>
               <Text style={styles.statNumber}>4</Text>
@@ -53,10 +51,9 @@ export default function PatternScreen() {
               <Text style={styles.statLabel}>{t('counter_stitches')}</Text>
             </View>
           </View>
-        </View>
+        </Card>
 
-        {/* Pattern Chart */}
-        <View style={styles.card}>
+        <Card style={styles.card}>
           <Text style={styles.cardTitle}>Pattern Chart</Text>
           <View style={styles.chartContainer}>
             <View style={styles.chartRow}>
@@ -67,18 +64,16 @@ export default function PatternScreen() {
             </View>
           </View>
           <Text style={styles.chartNote}>SC = Single Crochet, DC = Double Crochet</Text>
-        </View>
+        </Card>
 
-        {/* Notes */}
-        <View style={styles.card}>
+        <Card style={styles.card}>
           <Text style={styles.cardTitle}>Notes</Text>
-          <View style={styles.notesContainer}><MaterialCommunityIcons name="note-text" size={24} color="#dc267f" /><Text style={styles.notesText}>Using chunky yarn with 6mm hook</Text></View>
-          <View style={styles.notesContainer}><MaterialCommunityIcons name="palette" size={24} color="#dc267f" /><Text style={styles.notesText}>Color: Sky Blue</Text></View>
-          <View style={styles.notesContainer}><MaterialCommunityIcons name="ruler" size={24} color="#dc267f" /><Text style={styles.notesText}>Target size: 40x60 inches</Text></View>
-        </View>
+          <View style={styles.notesContainer}><MaterialCommunityIcons name="note-text" size={24} color={colors.primary} /><Text style={styles.notesText}>Using chunky yarn with 6mm hook</Text></View>
+          <View style={styles.notesContainer}><MaterialCommunityIcons name="palette" size={24} color={colors.primary} /><Text style={styles.notesText}>Color: Sky Blue</Text></View>
+          <View style={styles.notesContainer}><MaterialCommunityIcons name="ruler" size={24} color={colors.primary} /><Text style={styles.notesText}>Target size: 40x60 inches</Text></View>
+        </Card>
 
-        {/* Instructions */}
-        <View style={styles.card}>
+        <Card style={styles.card}>
           <Text style={styles.cardTitle}>Instructions</Text>
           {['Chain 100 stitches','Single crochet in each chain','Repeat for 12 rows','Fasten off and weave ends'].map((step, i) => (
             <View key={i} style={styles.instructionStep}>
@@ -86,34 +81,33 @@ export default function PatternScreen() {
               <Text style={styles.stepText}>{step}</Text>
             </View>
           ))}
-        </View>
+        </Card>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
-  topBarTitle: { fontSize: 20, fontWeight: 'bold', color: '#333' },
-  scrollContent: { padding: 20, paddingBottom: 40 },
-  debugButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#6c757d', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 16, marginBottom: 20 },
-  debugButtonText: { color: '#fff', fontSize: 14, fontWeight: '600' },
-  statsCard: { backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 20, elevation: 3 },
+  container: { flex: 1, backgroundColor: colors.surfaceAlt },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.xl, paddingVertical: spacing.md, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
+  topBarTitle: { fontSize: 20, fontWeight: 'bold', color: colors.text },
+  scrollContent: { padding: spacing.xl, paddingBottom: 40 },
+  debugButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, backgroundColor: colors.textMuted, borderRadius: 10, paddingVertical: 10, paddingHorizontal: spacing.lg, marginBottom: spacing.xl },
+  debugButtonText: { color: colors.onPrimary, fontSize: fontSize.body, fontWeight: '600' },
   statRow: { flexDirection: 'row', justifyContent: 'space-around' },
   stat: { alignItems: 'center' },
-  statNumber: { fontSize: 36, fontWeight: 'bold', color: '#dc267f' },
-  statLabel: { fontSize: 14, color: '#666', marginTop: 4 },
-  card: { backgroundColor: '#fff', borderRadius: 16, padding: 20, marginBottom: 20, elevation: 3 },
-  cardTitle: { fontSize: 18, fontWeight: '600', color: '#333', marginBottom: 15 },
+  statNumber: { fontSize: 36, fontWeight: 'bold', color: colors.primary },
+  statLabel: { fontSize: fontSize.body, color: colors.textMuted, marginTop: spacing.xs },
+  card: { padding: spacing.xl, marginBottom: spacing.xl },
+  cardTitle: { fontSize: fontSize.title, fontWeight: '600', color: colors.text, marginBottom: 15 },
   chartContainer: { alignItems: 'center', marginBottom: 10 },
-  chartRow: { flexDirection: 'row', marginBottom: 8 },
-  chartItem: { width: 40, height: 40, backgroundColor: '#dc267f', borderRadius: 6, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4 },
-  chartText: { fontSize: 12, fontWeight: 'bold', color: '#f9f9f9' },
-  chartNote: { fontSize: 12, color: '#999', textAlign: 'center', marginTop: 10 },
-  notesContainer: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
-  notesText: { marginLeft: 12, fontSize: 16, color: '#333' },
-  instructionStep: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f0f0f0' },
-  stepNumber: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#dc267f', color: '#fff', textAlign: 'center', lineHeight: 30, fontWeight: 'bold', marginRight: 12 },
-  stepText: { fontSize: 16, color: '#333', flex: 1 },
+  chartRow: { flexDirection: 'row', marginBottom: spacing.sm },
+  chartItem: { width: 40, height: 40, backgroundColor: colors.primary, borderRadius: 6, alignItems: 'center', justifyContent: 'center', marginHorizontal: spacing.xs },
+  chartText: { fontSize: fontSize.caption, fontWeight: 'bold', color: colors.onPrimary },
+  chartNote: { fontSize: fontSize.caption, color: colors.textFaint, textAlign: 'center', marginTop: 10 },
+  notesContainer: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
+  notesText: { marginLeft: spacing.md, fontSize: fontSize.bodyLg, color: colors.text },
+  instructionStep: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border },
+  stepNumber: { width: 30, height: 30, borderRadius: 15, backgroundColor: colors.primary, color: colors.onPrimary, textAlign: 'center', lineHeight: 30, fontWeight: 'bold', marginRight: spacing.md },
+  stepText: { fontSize: fontSize.bodyLg, color: colors.text, flex: 1 },
 });

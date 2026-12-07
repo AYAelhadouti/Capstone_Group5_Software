@@ -1,4 +1,3 @@
-// src/screens/ForgotPasswordScreen.js
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, TextInput, TouchableOpacity,
@@ -7,6 +6,7 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { supabase } from '../lib/supabase';
+import { colors, fontSize, radius, spacing } from '../theme/tokens';
 
 export default function ForgotPasswordScreen({ navigation }) {
   const [password, setPassword] = useState('');
@@ -50,46 +50,43 @@ export default function ForgotPasswordScreen({ navigation }) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
 
-          {/* Back button */}
           <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()} disabled={isLoading}>
-            <MaterialCommunityIcons name="arrow-left" size={24} color="#333" />
+            <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
           </TouchableOpacity>
 
-          <MaterialCommunityIcons name="lock-reset" size={64} color="#dc267f" style={styles.icon} />
+          <MaterialCommunityIcons name="lock-reset" size={64} color={colors.primary} style={styles.icon} />
           <Text style={styles.title}>Change Password</Text>
           <Text style={styles.subtitle}>Enter and confirm your new password.</Text>
 
-          {/* New password */}
           <View style={styles.inputRow}>
-            <MaterialCommunityIcons name="lock" size={20} color="#999" style={styles.inputIcon} />
+            <MaterialCommunityIcons name="lock" size={20} color={colors.textFaint} style={styles.inputIcon} />
             <TextInput
               style={styles.input}
               placeholder="New password"
-              placeholderTextColor="#bbb"
+              placeholderTextColor={colors.textFaint}
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
               editable={!isLoading}
             />
             <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-              <MaterialCommunityIcons name={showPassword ? 'eye-off' : 'eye'} size={20} color="#999" />
+              <MaterialCommunityIcons name={showPassword ? 'eye-off' : 'eye'} size={20} color={colors.textFaint} />
             </TouchableOpacity>
           </View>
 
-          {/* Confirm password */}
           <View style={styles.inputRow}>
-            <MaterialCommunityIcons name="lock-check" size={20} color="#999" style={styles.inputIcon} />
+            <MaterialCommunityIcons name="lock-check" size={20} color={colors.textFaint} style={styles.inputIcon} />
             <TextInput
               style={styles.input}
               placeholder="Confirm new password"
-              placeholderTextColor="#bbb"
+              placeholderTextColor={colors.textFaint}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               secureTextEntry={!showConfirm}
               editable={!isLoading}
             />
             <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)}>
-              <MaterialCommunityIcons name={showConfirm ? 'eye-off' : 'eye'} size={20} color="#999" />
+              <MaterialCommunityIcons name={showConfirm ? 'eye-off' : 'eye'} size={20} color={colors.textFaint} />
             </TouchableOpacity>
           </View>
 
@@ -98,9 +95,9 @@ export default function ForgotPasswordScreen({ navigation }) {
             onPress={handleSave}
             disabled={isLoading}
           >
-            {isLoading ? <ActivityIndicator color="#fff" /> : (
+            {isLoading ? <ActivityIndicator color={colors.onPrimary} /> : (
               <>
-                <MaterialCommunityIcons name="content-save" size={18} color="#fff" />
+                <MaterialCommunityIcons name="content-save" size={18} color={colors.onPrimary} />
                 <Text style={styles.primaryBtnText}>Save New Password</Text>
               </>
             )}
@@ -117,18 +114,18 @@ export default function ForgotPasswordScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  content: { flexGrow: 1, padding: 24, paddingTop: 16 },
-  backBtn: { padding: 8, alignSelf: 'flex-start', marginBottom: 8 },
+  container: { flex: 1, backgroundColor: colors.surface },
+  content: { flexGrow: 1, padding: spacing.xxl, paddingTop: spacing.lg },
+  backBtn: { padding: spacing.sm, alignSelf: 'flex-start', marginBottom: spacing.sm },
   icon: { alignSelf: 'center', marginBottom: 20, marginTop: 16 },
-  title: { fontSize: 26, fontWeight: 'bold', color: '#333', textAlign: 'center', marginBottom: 10 },
-  subtitle: { fontSize: 15, color: '#666', textAlign: 'center', marginBottom: 32, lineHeight: 22 },
-  inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#ddd', borderRadius: 12, paddingHorizontal: 14, marginBottom: 16, backgroundColor: '#f9f9f9' },
+  title: { fontSize: 26, fontWeight: 'bold', color: colors.text, textAlign: 'center', marginBottom: 10 },
+  subtitle: { fontSize: 15, color: colors.textMuted, textAlign: 'center', marginBottom: 32, lineHeight: 22 },
+  inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: colors.borderStrong, borderRadius: radius.md, paddingHorizontal: 14, marginBottom: spacing.lg, backgroundColor: colors.surfaceAlt },
   inputIcon: { marginRight: 10 },
-  input: { flex: 1, height: 52, fontSize: 16, color: '#333' },
-  primaryBtn: { backgroundColor: '#dc267f', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 16, borderRadius: 12, marginTop: 8, gap: 10 },
+  input: { flex: 1, height: 52, fontSize: fontSize.bodyLg, color: colors.text },
+  primaryBtn: { backgroundColor: colors.primary, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.lg, borderRadius: radius.md, marginTop: spacing.sm, gap: 10 },
   btnDisabled: { opacity: 0.6 },
-  primaryBtnText: { color: '#fff', fontSize: 17, fontWeight: 'bold' },
-  cancelBtn: { alignItems: 'center', marginTop: 16 },
-  cancelText: { color: '#999', fontSize: 15 },
+  primaryBtnText: { color: colors.onPrimary, fontSize: 17, fontWeight: 'bold' },
+  cancelBtn: { alignItems: 'center', marginTop: spacing.lg },
+  cancelText: { color: colors.textFaint, fontSize: 15 },
 });
