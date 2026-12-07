@@ -172,6 +172,9 @@ export default function CounterScreen() {
             await hookService.startStreaming(id);
             console.log("notifications started");
 
+            hookService.isPaused = isPaused;
+            await hookService.sendPauseState();
+
             setBleConnected(true);
         } catch (error) {
             console.error("BLE connection error:", error);
@@ -238,6 +241,9 @@ export default function CounterScreen() {
     stitchesRef.current = next;
     setLocalStitches(next); setTempStitches(next.toString()); logStitch(1);
     await save({ stitches: next });
+    if (bleConnected && connectedId) {
+      await hookService.writeCountToDevice(connectedId, next);
+    }
   };
   const handleRemoveStitch = async () => {
     if (localStitches === 0) return;
@@ -245,6 +251,9 @@ export default function CounterScreen() {
     stitchesRef.current = next;
     setLocalStitches(next); setTempStitches(next.toString()); logStitch(-1);
     await save({ stitches: next });
+    if (bleConnected && connectedId) {
+      await hookService.writeCountToDevice(connectedId, next);
+    }
   };
   const handleSaveStitches = async () => {
     const val = parseInt(tempStitches) || 0;
@@ -252,6 +261,9 @@ export default function CounterScreen() {
     stitchesRef.current = val;
     setLocalStitches(val); setIsEditingStitches(false);
     await save({ stitches: val });
+    if (bleConnected && connectedId) {
+      await hookService.writeCountToDevice(connectedId, val);
+    }
   };
 
   const toggleBleConnected = () => {
