@@ -31,7 +31,8 @@ describe('DatabaseService', () => {
 
     const execSqls = fakeDb.execAsync.mock.calls.map((c) => c[0]);
 
-    expect(execSqls.some((s) => s.includes('CREATE TABLE IF NOT EXISTS users'))).toBe(true);
+    expect(execSqls.some((s) => s.includes('DROP TABLE IF EXISTS users'))).toBe(true);
+    expect(execSqls.some((s) => s.includes('CREATE TABLE IF NOT EXISTS users'))).toBe(false);
     expect(execSqls.some((s) => s.includes('CREATE TABLE IF NOT EXISTS projects'))).toBe(true);
     expect(execSqls.some((s) => s.includes('CREATE TABLE IF NOT EXISTS sessions'))).toBe(true);
     expect(execSqls.some((s) => s.includes('CREATE TABLE IF NOT EXISTS subprojects'))).toBe(true);
@@ -91,7 +92,7 @@ describe('DatabaseService', () => {
       runAsync: jest.fn().mockResolvedValue({ lastInsertRowId: 42 }),
       getAllAsync: jest.fn().mockImplementation(async (sql) => {
         if (sql.includes('FROM projects WHERE id = ?')) {
-          return [{ id: 42, name: 'P1', user_id: 7, hook_size: '6.0' }];
+          return [{ id: 42, name: 'P1', user_id: 7 }];
         }
         return [];
       }),
@@ -99,11 +100,9 @@ describe('DatabaseService', () => {
 
     const result = await databaseService.createProject(7, {
       name: 'P1',
-      hookSize: '6.0',
       description: 'Desc',
       targetStitches: 100,
       targetRows: 50,
-      color: '#ff00ff',
       patternUrl: 'https://example.com/pattern',
       notes: 'Note',
       stitches: 1,
@@ -124,7 +123,6 @@ describe('DatabaseService', () => {
 
     const result = await databaseService.createProject(7, {
       name: 'P1',
-      hookSize: '6.0',
       targetStitches: 100,
       targetRows: 50,
       status: 'active',
@@ -136,7 +134,6 @@ describe('DatabaseService', () => {
         id: 42,
         user_id: 7,
         name: 'P1',
-        hook_size: '6.0',
         target_stitches: 100,
         target_rows: 50,
         status: 'active',

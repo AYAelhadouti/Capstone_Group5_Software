@@ -29,21 +29,21 @@ class DatabaseService {
   notifyChange(sql) {
     if (this.muteChanges > 0 || this.changeListeners.size === 0) return;
     const m = /^\s*(INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+(\w+)/i.exec(sql);
-    if (!m || m[2].toLowerCase() === 'users') return;
+    if (!m) return;
     this.changeListeners.forEach((fn) => { try { fn(m[2]); } catch (e) {} });
   }
 
   async initializeDatabase() {
     try {
-      console.log('Initialisation de la base de données...');
+      console.log('Initializing database...');
       this.db = await SQLite.openDatabaseAsync('SmartCrochetDB');
-      console.log('Base de données ouverte');
+      console.log('Database opened');
       await this.createTables();
       this.isInitialized = true;
-      console.log('Base de données initialisée avec succès');
+      console.log('Database initialized successfully');
       return true;
     } catch (error) {
-      console.error('Erreur initialisation DB:', error);
+      console.error('Database initialization error:', error);
       this.isInitialized = false;
       throw error;
     }
@@ -51,16 +51,7 @@ class DatabaseService {
 
   async createTables() {
     try {
-      await this.db.execAsync(`
-        CREATE TABLE IF NOT EXISTS users (
-          id INTEGER PRIMARY KEY AUTOINCREMENT,
-          email TEXT UNIQUE NOT NULL,
-          password TEXT NOT NULL,
-          name TEXT NOT NULL,
-          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        );
-      `);
-      console.log('Table users créée');
+      await this.db.execAsync('DROP TABLE IF EXISTS users');
 
       await this.db.execAsync(`
         CREATE TABLE IF NOT EXISTS projects (
@@ -68,9 +59,6 @@ class DatabaseService {
           user_id INTEGER NOT NULL,
           name TEXT NOT NULL,
           description TEXT,
-          hook_size TEXT,
-          yarn_type TEXT,
-          color TEXT,
           target_stitches INTEGER,
           target_rows INTEGER,
           pattern_url TEXT,
@@ -82,7 +70,7 @@ class DatabaseService {
           updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
       `);
-      console.log('Table projects créée');
+      console.log('Table projects created');
 
       await this.db.execAsync(`
         CREATE TABLE IF NOT EXISTS sessions (
@@ -96,7 +84,7 @@ class DatabaseService {
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         );
       `);
-      console.log('Table sessions créée');
+      console.log('Table sessions created');
 
       await this.db.execAsync(`
         CREATE TABLE IF NOT EXISTS subprojects (
@@ -115,7 +103,7 @@ class DatabaseService {
           FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
         );
       `);
-      console.log('Table subprojects créée');
+      console.log('Table subprojects created');
 
       await this.db.execAsync(`
         CREATE TABLE IF NOT EXISTS stitch_events (
@@ -126,7 +114,7 @@ class DatabaseService {
           FOREIGN KEY (session_id) REFERENCES sessions(id)
         );
       `);
-      console.log('Table stitch_events créée');
+      console.log('Table stitch_events created');
 
       await this.migratePatternRows();
       await this.migrateStitchEvents();
@@ -156,7 +144,7 @@ class DatabaseService {
       } catch (e) {}
 
     } catch (error) {
-      console.error('Erreur création tables:', error);
+      console.error('Error creating tables:', error);
       throw error;
     }
   }
@@ -233,7 +221,7 @@ class DatabaseService {
       const projects = await this.query(`SELECT * FROM projects WHERE id = ?`, [projectId]);
       return projects.length > 0 ? projects[0] : null;
     } catch (error) {
-      console.error('Erreur récupération projet:', error);
+      console.error('Error fetching project:', error);
       return null;
     }
   }
@@ -247,7 +235,7 @@ class DatabaseService {
       );
       return { success: true, projects: projects || [] };
     } catch (error) {
-      console.error('Erreur récupération projets:', error);
+      console.error('Error fetching projects:', error);
       return { success: false, message: error.message, projects: [] };
     }
   }
@@ -257,16 +245,13 @@ class DatabaseService {
       await this.ensureInitialized();
       const result = await this.insertWithNewId('projects',
         `INSERT INTO projects (
-          user_id, name, description, hook_size, yarn_type, color,
+          user_id, name, description,
           target_stitches, target_rows, pattern_url, notes, stitches, rows, status
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           userId,
           projectData.name,
           projectData.description || '',
-          projectData.hookSize || '5.0',
-          projectData.yarnType || '',
-          projectData.color || '',
           projectData.targetStitches || null,
           projectData.targetRows || null,
           projectData.patternUrl || '',
@@ -289,9 +274,6 @@ class DatabaseService {
           user_id: userId,
           name: projectData.name,
           description: projectData.description || '',
-          hook_size: projectData.hookSize || '5.0',
-          yarn_type: projectData.yarnType || '',
-          color: projectData.color || '',
           target_stitches: projectData.targetStitches || null,
           target_rows: projectData.targetRows || null,
           pattern_url: projectData.patternUrl || '',
@@ -305,7 +287,7 @@ class DatabaseService {
         message: 'Project created successfully'
       };
     } catch (error) {
-      console.error('Erreur création projet:', error);
+      console.error('Error creating project:', error);
       return { success: false, message: 'Error creating project: ' + error.message };
     }
   }
@@ -313,16 +295,13 @@ class DatabaseService {
   async updateProject(projectId, updates) {
     try {
       await this.ensureInitialized();
-      console.log('Mise à jour projet ID:', projectId, updates);
+      console.log('Updating project ID:', projectId, updates);
 
       const dbFields = [];
       const values = [];
 
       if (updates.name !== undefined)          { dbFields.push('name = ?');           values.push(updates.name); }
       if (updates.description !== undefined)   { dbFields.push('description = ?');    values.push(updates.description); }
-      if (updates.hookSize !== undefined)      { dbFields.push('hook_size = ?');      values.push(updates.hookSize); }
-      if (updates.yarnType !== undefined)      { dbFields.push('yarn_type = ?');      values.push(updates.yarnType); }
-      if (updates.color !== undefined)         { dbFields.push('color = ?');          values.push(updates.color); }
       if (updates.targetStitches !== undefined){ dbFields.push('target_stitches = ?');values.push(updates.targetStitches); }
       if (updates.targetRows !== undefined)    { dbFields.push('target_rows = ?');    values.push(updates.targetRows); }
       if (updates.patternUrl !== undefined)    { dbFields.push('pattern_url = ?');    values.push(updates.patternUrl); }
@@ -344,7 +323,7 @@ class DatabaseService {
 
       return { success: true, message: 'Project updated successfully' };
     } catch (error) {
-      console.error('Erreur mise à jour projet:', error);
+      console.error('Error updating project:', error);
       return { success: false, message: 'Error updating project: ' + error.message };
     }
   }
@@ -372,7 +351,7 @@ class DatabaseService {
   async deleteProject(projectId) {
     try {
       await this.ensureInitialized();
-      console.log('Suppression projet ID:', projectId);
+      console.log('Deleting project ID:', projectId);
 
       await this.rememberDeletion('projects', projectId);
       await this.executeSql('DELETE FROM stitch_events WHERE CAST(project_id AS INTEGER) = ?', [projectId]);
@@ -382,7 +361,7 @@ class DatabaseService {
 
       return { success: true, message: 'Project deleted successfully', changes: result.changes };
     } catch (error) {
-      console.error('Erreur suppression projet:', error);
+      console.error('Error deleting project:', error);
       return { success: false, message: 'Error deleting project: ' + error.message };
     }
   }
@@ -396,7 +375,7 @@ class DatabaseService {
       );
       return { success: true, subprojects: subprojects || [] };
     } catch (error) {
-      console.error('Erreur récupération sous-projets:', error);
+      console.error('Error fetching subprojects:', error);
       return { success: false, message: error.message, subprojects: [] };
     }
   }
@@ -407,7 +386,7 @@ class DatabaseService {
       const rows = await this.query(`SELECT * FROM subprojects WHERE id = ?`, [subprojectId]);
       return rows.length > 0 ? rows[0] : null;
     } catch (error) {
-      console.error('Erreur récupération sous-projet:', error);
+      console.error('Error fetching subproject:', error);
       return null;
     }
   }
@@ -424,7 +403,7 @@ class DatabaseService {
       );
       return { success: true, subprojects: subprojects || [] };
     } catch (error) {
-      console.error('Erreur récupération sous-projets utilisateur:', error);
+      console.error('Error fetching user subprojects:', error);
       return { success: false, message: error.message, subprojects: [] };
     }
   }
@@ -474,7 +453,7 @@ class DatabaseService {
         message: 'Subproject created successfully'
       };
     } catch (error) {
-      console.error('Erreur création sous-projet:', error);
+      console.error('Error creating subproject:', error);
       return { success: false, message: 'Error creating subproject: ' + error.message };
     }
   }
@@ -508,7 +487,7 @@ class DatabaseService {
 
       return { success: true, message: 'Subproject updated successfully' };
     } catch (error) {
-      console.error('Erreur mise à jour sous-projet:', error);
+      console.error('Error updating subproject:', error);
       return { success: false, message: 'Error updating subproject: ' + error.message };
     }
   }
@@ -521,37 +500,8 @@ class DatabaseService {
       const result = await this.executeSql('DELETE FROM subprojects WHERE id = ?', [subprojectId]);
       return { success: true, message: 'Subproject deleted successfully', changes: result.changes };
     } catch (error) {
-      console.error('Erreur suppression sous-projet:', error);
+      console.error('Error deleting subproject:', error);
       return { success: false, message: 'Error deleting subproject: ' + error.message };
-    }
-  }
-
-  async createUser(email, password, name) {
-    try {
-      await this.ensureInitialized();
-      const result = await this.executeSql(
-        'INSERT INTO users (email, password, name) VALUES (?, ?, ?)',
-        [email, password, name]
-      );
-      return { success: true, userId: result.lastInsertRowId };
-    } catch (error) {
-      if (error.message.includes('UNIQUE')) {
-        return { success: false, message: 'This email is already in use' };
-      }
-      return { success: false, message: error.message };
-    }
-  }
-
-  async getUserByEmail(email) {
-    try {
-      await this.ensureInitialized();
-      const users = await this.query('SELECT * FROM users WHERE email = ?', [email]);
-      if (users.length > 0) {
-        return { success: true, user: users[0] };
-      }
-      return { success: false, message: 'User not found' };
-    } catch (error) {
-      return { success: false, message: error.message };
     }
   }
 
@@ -628,17 +578,6 @@ class DatabaseService {
     } catch (error) {
       console.error('Error loading stitch events:', error);
       return { success: false, message: error.message, events: [] };
-    }
-  }
-
-  async logStitchEvent(sessionId, stitchCount) {
-    try {
-        await this.executeSql(
-            `INSERT INTO stitch_events (session_id, stitch_count) VALUES (?, ?)`,
-            [sessionId, stitchCount]
-        );
-    } catch (error) {
-        console.error('Error logging stitch event:', error);
     }
   }
 
@@ -829,17 +768,14 @@ class DatabaseService {
         for (const project of projects) {
           const result = await this.insertKeepingId('projects',
             `INSERT INTO projects (
-              user_id, name, description, hook_size, yarn_type, color,
+              user_id, name, description,
               target_stitches, target_rows, pattern_url, notes, stitches, rows, status,
               pattern_rows, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               userId,
               project.name,
               project.description || '',
-              project.hook_size || '5.0',
-              project.yarn_type || '',
-              project.color || '',
               project.target_stitches ?? null,
               project.target_rows ?? null,
               project.pattern_url || '',

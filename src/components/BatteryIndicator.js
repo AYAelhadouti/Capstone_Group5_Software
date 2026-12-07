@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors, fontSize, spacing } from '../theme/tokens';
 
-const LOW_BATTERY = 20;
+const LOW_BATTERY = 30;
 
 function getIcon(level) {
   if (level == null) return 'battery-unknown';

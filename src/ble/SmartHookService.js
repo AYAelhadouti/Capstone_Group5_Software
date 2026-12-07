@@ -2,6 +2,8 @@ import { BleManager } from 'react-native-ble-plx';
 
 const SERVICE_UUID = '3fef7f66-b8a3-4c26-ba26-4aa6442d980b';
 const COUNTER_CHARACTERISTIC_UUID = '2807becc-e2e0-464b-aaf4-e6752ec49e79';
+const PAUSE_CHARACTERISTIC_UUID = 'e085e3fb-d793-4edc-8df9-5f8631f24f1d';
+const BATTERY_CHARACTERISTIC_UUID = 'b8c9c0b3-3812-4fa6-8fb9-fb8cd2afa1c7';
 
 function base64ToBytes(b64) {
     const bin = atob(b64);
@@ -21,8 +23,12 @@ class SmartHookService {
         this.manager = new BleManager();
         this.stitch_count = 0;
         this.isPaused = false;
-        this.handlerUpdate = null;
+        this.counterSubscription = null;
+        this.batterySubscription = null;
+        this.disconnectSubscription = null;
         this.onCountUpdate = null;
+        this.onBatteryUpdate = null;
+        this.onDisconnect = null;
         this.connected = false;
         this.connectedDeviceId = null;
 
@@ -34,10 +40,10 @@ class SmartHookService {
     pause() {
         this.isPaused = true;
         this.sendPauseState();
-        console.log('Smart Hook Serive: crochet count tracking paused');
+        console.log('Smart Hook Service: crochet count tracking paused');
     }
 
-    async unpause(peripheralId) {
+    async unpause() {
         this.isPaused = false;
         this.sendPauseState();
     }
@@ -53,7 +59,7 @@ class SmartHookService {
             const device = await this.manager.connectToDevice(id);
             await device.writeCharacteristicWithResponseForService(
                 SERVICE_UUID,
-                COUNTER_CHARACTERISTIC_UUID,
+                PAUSE_CHARACTERISTIC_UUID,
                 base64
             );
             console.log(`Hook state updated: ${this.isPaused ? 'Paused' : 'Running'}`);
@@ -67,8 +73,71 @@ class SmartHookService {
         return count >>> 0;
     }
 
-    setupListeners(onCountUpdate) {
+    parseBattery(bytes) {
+        return Math.max(0, Math.min(100, bytes[0] ?? 0));
+    }
+
+    setupListeners(onCountUpdate, onBatteryUpdate, onDisconnect) {
         this.onCountUpdate = onCountUpdate;
+        this.onBatteryUpdate = onBatteryUpdate;
+        this.onDisconnect = onDisconnect;
+    }
+
+    removeSubscriptions() {
+        if (this.counterSubscription) {
+            this.counterSubscription.remove();
+            this.counterSubscription = null;
+        }
+        if (this.batterySubscription) {
+            this.batterySubscription.remove();
+            this.batterySubscription = null;
+        }
+        if (this.disconnectSubscription) {
+            this.disconnectSubscription.remove();
+            this.disconnectSubscription = null;
+        }
+    }
+
+    watchForDisconnect(deviceId) {
+        if (this.disconnectSubscription) {
+            this.disconnectSubscription.remove();
+        }
+        this.disconnectSubscription = this.manager.onDeviceDisconnected(deviceId, (error) => {
+            console.log('Smart Hook disconnected', error ?? '');
+            this.removeSubscriptions();
+            this.connected = false;
+            this.connectedDeviceId = null;
+            this.onDisconnect?.();
+        });
+    }
+
+    async startBatteryUpdates(device) {
+        const handleBattery = (characteristic) => {
+            if (!characteristic?.value) return;
+            this.onBatteryUpdate?.(this.parseBattery(base64ToBytes(characteristic.value)));
+        };
+
+        try {
+            handleBattery(await device.readCharacteristicForService(SERVICE_UUID, BATTERY_CHARACTERISTIC_UUID));
+        } catch (error) {
+            console.log('Error reading battery: ', error);
+        }
+
+        if (this.batterySubscription) {
+            this.batterySubscription.remove();
+        }
+
+        this.batterySubscription = device.monitorCharacteristicForService(
+            SERVICE_UUID,
+            BATTERY_CHARACTERISTIC_UUID,
+            (error, characteristic) => {
+                if (error) {
+                    console.log('Error on battery notification: ', error);
+                    return;
+                }
+                handleBattery(characteristic);
+            }
+        );
     }
 
     async startStreaming(peripheralId) {
@@ -76,11 +145,11 @@ class SmartHookService {
             const device = await this.manager.connectToDevice(peripheralId);
             await device.discoverAllServicesAndCharacteristics();
 
-            if (this.handlerUpdate) {
-                this.handlerUpdate.remove();
+            if (this.counterSubscription) {
+                this.counterSubscription.remove();
             }
 
-            this.handlerUpdate = device.monitorCharacteristicForService(
+            this.counterSubscription = device.monitorCharacteristicForService(
                 SERVICE_UUID,
                 COUNTER_CHARACTERISTIC_UUID,
                 (error, characteristic) => {
@@ -99,6 +168,8 @@ class SmartHookService {
             );
 
             console.log('Notifications started for counter updates');
+
+            await this.startBatteryUpdates(device);
         } catch (error) {
             console.log('Error enabling notifications: ', error);
         }
@@ -114,6 +185,7 @@ class SmartHookService {
                 COUNTER_CHARACTERISTIC_UUID,
                 base64
             );
+            this.stitch_count = newCount;
             console.log('Count updated on smart hook device: ', newCount);
         } catch (error) {
             console.error('Failed to sync count to smart hook device', error);
@@ -135,7 +207,7 @@ class SmartHookService {
                 reject(new Error('Device not found'));
             }, 15000);
 
-            this.manager.startDeviceScan(null, { allowDuplicates: false }, (error, device) => {
+            this.manager.startDeviceScan([SERVICE_UUID], { allowDuplicates: false }, (error, device) => {
                 if (settled) return;
                 if (error) {
                     settled = true;
@@ -144,9 +216,7 @@ class SmartHookService {
                     reject(error);
                     return;
                 }
-
-                const name = device.name || device.localName;
-                if (name !== 'Smart_Hook') return;
+                if (!device) return;
 
                 settled = true;
                 clearTimeout(timeoutId);
@@ -156,9 +226,11 @@ class SmartHookService {
                     try {
                         console.log('8. Connecting...');
                         const connected = await device.connect();
+                        await connected.discoverAllServicesAndCharacteristics();
                         console.log('9. Connected!');
                         this.connected = true;
                         this.connectedDeviceId = connected.id;
+                        this.watchForDisconnect(connected.id);
                         resolve(connected.id);
                     } catch (err) {
                         console.error('10. Connection failed:', err);
@@ -172,10 +244,7 @@ class SmartHookService {
     async disconnect(deviceId) {
         const id = deviceId ?? this.connectedDeviceId;
         if (!id) return;
-        if (this.handlerUpdate) {
-            this.handlerUpdate.remove();
-            this.handlerUpdate = null;
-        }
+        this.removeSubscriptions();
         await this.manager.cancelDeviceConnection(id).catch(() => {});
         this.connected = false;
         this.connectedDeviceId = null;

@@ -121,20 +121,29 @@ export default function CounterScreen() {
 
   React.useEffect(() => {
 
-    hookService.setupListeners((newCount) => {
-      const delta = newCount - stitchesRef.current;
-      stitchesRef.current = newCount;
-      logStitchRef.current(delta, 'device');
-      setLocalStitches(newCount);
-      setTempStitches(newCount.toString());
-      
-      save({ stitches: newCount });
-    });
+    hookService.setupListeners(
+      (newCount) => {
+        const delta = newCount - stitchesRef.current;
+        stitchesRef.current = newCount;
+        logStitchRef.current(delta, 'device');
+        setLocalStitches(newCount);
+        setTempStitches(newCount.toString());
+
+        save({ stitches: newCount });
+      },
+      (level) => useStore.getState().setBatteryLevel(level),
+      () => {
+        useEventStore.getState().endSession(eventTargetRef.current.projectId);
+        useStore.getState().setBatteryLevel(null);
+        setBleConnected(false);
+        setConnectedId(null);
+        Alert.alert("Disconnected", "Lost connection to the Smart Hook.");
+      },
+    );
 
     return () => {
-      if (hookService.handlerUpdate) {
-        hookService.handlerUpdate.remove();
-      }
+      hookService.removeSubscriptions();
+      hookService.onDisconnect = null;
     };
   }, []);
 
@@ -144,6 +153,7 @@ export default function CounterScreen() {
 
         await hookService.disconnect(connectedId);
         useEventStore.getState().endSession(eventTargetRef.current.projectId);
+        useStore.getState().setBatteryLevel(null);
         setBleConnected(false);
         setConnectedId(null);
     } else {
@@ -156,16 +166,16 @@ export default function CounterScreen() {
             setConnectedId(id);
             console.log("connectedId set to", connectedId);
 
-            await hookService.startStreaming(id);
-            console.log("notifications started");
-
             await hookService.writeCountToDevice(id, localStitches);
             console.log("count synced to device");
+
+            await hookService.startStreaming(id);
+            console.log("notifications started");
 
             setBleConnected(true);
         } catch (error) {
             console.error("BLE connection error:", error);
-            Alert.alert("Error", "Could not find or connect to Smart_Hook. Is it on?");
+            Alert.alert("Error", "Could not find or connect to the Smart Hook. Is it on?");
         } finally {
             setBleConnecting(false);
         }
@@ -181,11 +191,9 @@ export default function CounterScreen() {
     } else {
       hookService.unpause(connectedId); 
     }
-  };  const batteryLevel = useStore((state) => state.batteryLevel);
+  };
 
-  useEffect(() => {
-    useStore.getState().setBatteryLevel(15);
-  }, []);
+  const batteryLevel = useStore((state) => state.batteryLevel);
 
   const save = async (updates) => {
     try {
